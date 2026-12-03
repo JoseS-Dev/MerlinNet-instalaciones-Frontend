@@ -1,0 +1,170 @@
+@import "tailwindcss";
+
+@theme static {
+  /* ===== Tipografías (cargadas en index.html) ===== */
+  --font-sans: 'Inter', ui-sans-serif, system-ui, sans-serif;
+  --font-display: 'Manrope', ui-sans-serif, system-ui, sans-serif;
+  --font-serif: 'Fraunces', ui-serif, Georgia, serif;
+  --font-mono: 'IBM Plex Mono', ui-monospace, SFMono-Regular, monospace;
+
+  /* ===== Paleta MerlinNet ===== */
+  /* Fondos */
+  --color-merlin-bg: #F7F7F4;
+  --color-merlin-surface: #FFFFFF;
+  --color-merlin-surface-alt: #EFEDE4;
+  --color-merlin-ghost: #FBFBF9;
+
+  /* Tinta / texto */
+  --color-merlin-ink: #0B2436;
+  --color-merlin-ink-2: #123349;
+  --color-merlin-muted: #55676F; /* --ink-soft del sitio */
+  --color-merlin-faint: #5F6F78; /* --ink-faint del sitio */
+
+  /* Acento teal */
+  --color-merlin-accent: #1E7F8C;
+  --color-merlin-accent-2: #2FA5B4;
+  --color-merlin-accent-soft: rgba(30, 127, 138, 0.10);
+
+  /* Acento dorado */
+  --color-merlin-gold: #B8912F;
+  --color-merlin-gold-text: #8C6C1E;
+  --color-merlin-gold-bright: #E0B94B;
+  --color-merlin-gold-soft: rgba(184, 145, 47, 0.12);
+
+  /* Estados */
+  --color-merlin-success: #2E7D5B;
+  --color-merlin-success-soft: rgba(46, 125, 91, 0.10);
+  --color-merlin-danger: #B3261E;
+  --color-merlin-danger-soft: rgba(179, 38, 30, 0.10);
+
+  /* Líneas y bordes */
+  --color-merlin-line: #E1DED3;
+  --color-merlin-line-2: #D3CFC2;
+
+  /* WhatsApp */
+  --color-merlin-whatsapp: #25D366;
+  --color-merlin-whatsapp-ink: #1DA851;
+
+  /* ===== Escala tipográfica ===== */
+  --text-hero: clamp(32px, 5.6vw, 50px);
+  --text-hero--line-height: 1.12;
+  --text-hero--letter-spacing: -0.015em;
+
+  --text-section: clamp(26px, 3.6vw, 38px);
+  --text-section--line-height: 1.15;
+  --text-section--letter-spacing: -0.02em;
+
+  --text-pay: clamp(26px, 3.4vw, 34px);
+  --text-pay--line-height: 1.2;
+
+  --text-body: 16.5px;
+  --text-body--line-height: 1.8;
+
+  --text-lead: 16.5px;
+  --text-lead--line-height: 1.7;
+
+  --text-quote: 20.5px;
+  --text-quote--line-height: 1.55;
+  --text-quote--letter-spacing: -0.01em;
+
+  --text-card-title: 21px;
+  --text-card-title--line-height: 1.2;
+  --text-card-title--letter-spacing: -0.01em;
+
+  --text-price: 27px;
+  --text-price--line-height: 1.1;
+  --text-price--letter-spacing: -0.02em;
+
+  --text-eyebrow: 12px;
+  --text-eyebrow--line-height: 1.4;
+  --text-eyebrow--letter-spacing: 0.16em;
+
+  --text-label: 13px;
+  --text-label--line-height: 1.5;
+  --text-label--letter-spacing: 0.08em;
+
+  /* Tracking auxiliar */
+  --tracking-eyebrow: 0.16em;
+  --tracking-label: 0.08em;
+  --tracking-display: -0.015em;
+  --tracking-title: -0.02em;
+
+  /* ===== Radios ===== */
+  --radius-merlin: 20px;
+  --radius-pill: 999px;
+
+  /* ===== Sombras ===== */
+  --shadow-merlin-sm: 0 2px 10px rgba(11, 36, 54, 0.05);
+  --shadow-merlin: 0 10px 30px rgba(11, 36, 54, 0.08);
+  --shadow-merlin-lg: 0 24px 50px rgba(11, 36, 54, 0.13);
+
+  /* ===== Contenedor ===== */
+  --container-merlin: 1140px;
+
+  /* ===== Animaciones ===== */
+  --animate-network-flow: network-flow 9s linear infinite;
+  --animate-network-flow-slow: network-flow 16s linear infinite;
+  --animate-node-pulse: node-pulse 3.8s ease-in-out infinite;
+  --animate-signal-arc: signal-arc 2.1s ease-in-out infinite;
+  --animate-signal-ping: signal-ping 3.4s cubic-bezier(0, 0, 0.2, 1) infinite;
+  --animate-signal-pulse: signal-pulse 3.2s ease-in-out infinite;
+  --animate-loader-sweep: loader-sweep 1.6s cubic-bezier(0.45, 0, 0.55, 1) infinite;
+}
+
+@keyframes header-menu-in {
+  from {
+    opacity: 0;
+    transform: translateY(-6px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes network-flow {
+  to {
+    stroke-dashoffset: -180;
+  }
+}
+
+@keyframes node-pulse {
+  0%,
+  100% {
+    opacity: 0.45;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+@keyframes scroll-cue {
+  0%,
+  100% {
+    opacity: 0.6;
+    transform: translateY(0);
+  }
+  50% {
+    opacity: 1;
+    transform: translateY(4px);
+  }
+}
+
+html {
+  scrollbar-width: none;
+  scroll-behavior: smooth;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+}
+
+body {
+  margin: 0;
+  background-color: var(--color-merlin-bg);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  overflow-x: clip;
+}
