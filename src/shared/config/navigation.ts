@@ -6,5 +6,5 @@ export const landingLinks = [
     {path: '/#home', name: 'Inicio'},
     {path: '/#beneficios', name: 'Beneficios'},
     {path: '/#equipos', name: 'Equipos'},
-    {path: '/#contacto', name: 'Contacto'},
+    {path: '/#contacto', name: 'Soporte'},
 ]
