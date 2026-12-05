@@ -1,33 +1,19 @@
-import { HardHat, LineChart, ListChecks, ShieldCheck } from "lucide-react"
-
-const benefits = [
-  {
-    icon: ListChecks,
-    title: "Registro en el momento",
-    description:
-      "Levanta la instalación en campo desde el móvil y queda asociada al equipo y a la obra, sin pasar por un Excel a fin de semana.",
-  },
-  {
-    icon: LineChart,
-    title: "Control centralizado",
-    description:
-      "Todo el avance vive en un solo panel. Puedes ver qué instalación está en curso, cuál está detenida y qué falta para cerrarla.",
-  },
-  {
-    icon: ShieldCheck,
-    title: "Trazabilidad de cada obra",
-    description:
-      "Cada instalación queda con responsable, fecha y evidencias. Cuando alguien pregunta por una obra, la respuesta está ahí.",
-  },
-]
+import { HardHat } from "lucide-react"
+import { benefits } from "@/shared/config/marketing"
+import { NetworkCorner } from "@/components/ui/NetworkCorner"
+import { ButtonScroll } from "@/components/ui/ButtonScroll"
 
 export function Beneficies() {
   return (
     <section
       id="beneficios"
       data-header-theme="dark"
-      className="relative isolate flex min-h-[calc(100dvh-6rem)] w-full overflow-hidden bg-merlin-ink"
+      className="relative isolate flex min-h-[calc(100dvh)] w-full overflow-hidden bg-merlin-ink"
     >
+
+      <NetworkCorner corner="bottom-right"/>
+      <NetworkCorner corner="top-left"/>
+
       <div
         aria-hidden="true"
         className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_center,var(--color-merlin-ink)_0%,var(--color-merlin-ink)_45%,transparent_80%)]"
@@ -90,6 +76,7 @@ export function Beneficies() {
             </span>
           </div>
         </aside>
+        <ButtonScroll targetName="equipos" />
       </div>
     </section>
   )
