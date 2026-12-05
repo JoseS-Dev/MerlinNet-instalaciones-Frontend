@@ -22,7 +22,7 @@ export function Header() {
   return (
     <header className="sticky top-0 z-50">
       <div className="relative mx-auto w-full">
-        <div className="flex h-18 items-center border-b-2 border-merlin-accent gap-4 shadow-md shadow-merlin-ink bg-merlin-ink px-4
+        <div className="flex h-18 items-center justify-between border-b-2 border-merlin-accent gap-4 shadow-md shadow-merlin-ink bg-merlin-ink px-4
         sm:h-24 sm:gap-8 sm:px-12">
           <Link
             to="/#home"
@@ -38,7 +38,7 @@ export function Header() {
             />
           </Link>
 
-          <div className="hidden min-w-0 ml-60 flex-1 justify-center lg:flex">
+          <div className="hidden min-w-0 flex-1 justify-center lg:ml-25 lg:flex xl:ml-55">
             <NavBar list={landingLinks} />
           </div>
 
@@ -71,9 +71,9 @@ export function Header() {
               aria-expanded={menuOpen}
               aria-controls="mobile-nav"
               aria-label={menuOpen ? "Cerrar menú" : "Abrir menú"}
-              className="inline-flex size-11 items-center justify-center rounded-full border border-merlin-line text-merlin-ink 
-              transition-colors hover:border-merlin-line-2 hover:bg-merlin-surface-alt focus-visible:outline-none focus-visible:ring-2 
-              focus-visible:ring-merlin-accent focus-visible:ring-offset-2 focus-visible:ring-offset-merlin-surface lg:hidden"
+              className="inline-flex size-11 items-center justify-center rounded-full border border-merlin-surface/20 text-merlin-surface
+              transition-colors hover:border-merlin-surface/40 hover:bg-merlin-ink-2 focus-visible:outline-none focus-visible:ring-2
+              focus-visible:ring-merlin-accent focus-visible:ring-offset-2 focus-visible:ring-offset-merlin-ink lg:hidden"
             >
               {menuOpen ? (
                 <X className="size-5" strokeWidth={1.8} aria-hidden="true" />
@@ -110,13 +110,13 @@ export function Header() {
 
               <a
                   href={TICKETS_URL}
-                  className="hidden h-11 items-center justify-center gap-2 rounded-pill bg-merlin-ink px-5 text-md font-semibold 
-                  text-merlin-surface shadow-[inset_0_1px_0_rgba(255,255,255,0.14)] transition-colors hover:bg-merlin-ink-2 
-                  focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-merlin-accent focus-visible:ring-offset-2 
-                  focus-visible:ring-offset-merlin-surface active:translate-y-px sm:inline-flex"
+                  className="mt-2 flex h-12 w-full items-center justify-center gap-2 rounded-pill bg-merlin-ink px-5 text-sm font-semibold
+                  text-merlin-surface shadow-[inset_0_1px_0_rgba(255,255,255,0.14)] transition-colors hover:bg-merlin-ink-2
+                  focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-merlin-accent focus-visible:ring-offset-2
+                  focus-visible:ring-offset-merlin-surface active:translate-y-px"
               >
                   Tickets
-                  <ArrowRight className="size-5" strokeWidth={1.8} aria-hidden="true" />
+                  <ArrowRight className="size-4" strokeWidth={1.8} aria-hidden="true" />
               </a>
 
             </div>
