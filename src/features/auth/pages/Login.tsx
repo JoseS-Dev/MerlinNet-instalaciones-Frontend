@@ -5,14 +5,20 @@ import { Button } from "@/components/ui/Button"
 import { Card } from "@/components/ui/Card"
 import { Field } from "@/components/ui/Field"
 import { Input } from "@/components/ui/Input"
+import { SweetAlert } from "@/shared/ui/SweetAlert"
+import { useAuth } from "@/app/providers/AuthProvider"
 import type { LoginUserType } from "@/shared/types/auth"
 import { PasswordField } from "@/components/ui/PasswordField"
+import { validateLoginUser } from "@/shared/validate/loginValidation"
+import { hasValidationErrors } from "@/shared/validate/registerValidation"
+import type { validationError } from "@/shared/validate/registerValidation"
 
 const linkClass =
   "text-sm text-merlin-accent underline underline-offset-4 transition-colors duration-200 hover:text-merlin-accent-2"
 
 export function Login(){
-     const [errors, setErrors] = useState<validationError<LoginUserType>>({})
+    const { login } = useAuth()
+    const [errors, setErrors] = useState<validationError<LoginUserType>>({})
     const [submitError, setSubmitError] = useState<string | null>(null)
     const [submitting, setSubmitting] = useState(false)
 
@@ -27,6 +33,37 @@ export function Login(){
       })
     }
 
+    // Handle para hacer el inicio de sesión
+    const handleSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
+      event.preventDefault()
+      setSubmitError(null)
+
+      const formData = new FormData(event.currentTarget)
+      const email = formData.get("email") as string
+      const password = formData.get("password") as string
+
+      const payyload: LoginUserType = { email, password }
+      const validationErrors = validateLoginUser(payyload)
+      setErrors(validationErrors)
+
+      if (hasValidationErrors(validationErrors)) return
+
+      setSubmitting(true)
+      try{
+        const response = await login(payyload)
+        if(!response.success){
+          const message = response.message ?? "No pudimos iniciar sesión. Revisa tus credenciales e inténtalo de nuevo."
+          setSubmitError(message)
+          SweetAlert.error("Error al iniciar sesión", message)
+          return;
+        }
+        await SweetAlert.success("Inicio de sesión exitoso", "Has iniciado sesión correctamente. Redirigiendo...")
+      }
+      finally{
+        setSubmitting(false)
+      }
+    }
+
     return (
         <AuthShell
             showLogo
@@ -38,7 +75,7 @@ export function Login(){
             maxWidth="lg"
         >
             <Card className="w-full p-7 sm:p-10">
-                <form className="flex flex-col gap-6" noValidate>
+                <form className="flex flex-col gap-6" onSubmit={handleSubmit} noValidate>
                   <Field
                     label="Correo electrónico"
                     htmlFor="email"
@@ -65,7 +102,7 @@ export function Login(){
                         </span>
                       </label>
 
-                      <Link to="/solicitar-recuperacion" className={linkClass}>
+                      <Link to="/recuperar-contraseña" className={linkClass}>
                         ¿Olvidaste tu contraseña?
                       </Link>
                     </div>
