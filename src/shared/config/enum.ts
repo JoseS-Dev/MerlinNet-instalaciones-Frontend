@@ -1,7 +1,7 @@
 // Enum para los roles de los usuarios
 export enum UserRole {
     Administrador,
-    Base
+    Usuario
 }
 
 // Enum para los tipos de instalación

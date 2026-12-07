@@ -15,6 +15,7 @@ import {
   Wrench,
   Zap,
 } from "lucide-react"
+import { INVITATION_CODE_LENGTH } from "@/shared/lib/function"
 
 export const benefits = [
   {
@@ -146,3 +147,24 @@ export const quickGuides = [
       "Identifica qué instalaciones están en curso, detenidas o listas para cerrar.",
   },
 ]
+
+export const STEPS = [
+  {
+    id: "code",
+    label: "Código",
+    description: "Valida tu invitación",
+  },
+  {
+    id: "data",
+    label: "Tus datos",
+    description: "Crea tu cuenta",
+  },
+];
+
+/** Convierte los caracteres extraídos en las 8 posiciones fijas del código. */
+export function toSlots(chars: string[]) {
+  return Array.from(
+    { length: INVITATION_CODE_LENGTH },
+    (_, index) => chars[index] ?? "",
+  );
+}

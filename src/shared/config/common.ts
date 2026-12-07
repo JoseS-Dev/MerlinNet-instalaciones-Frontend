@@ -40,3 +40,39 @@ export const INFO_COMPANY = [
     external: true,
   },
 ]
+
+export type PasswordStrength = 0 | 1 | 2 | 3 | 4;
+
+// Método del mailer que se usa para guardar la contraseña nueva
+export type PasswordFormMethod =
+    | "sendResetPasswordEmail"
+    | "sendSetPasswordEmail";
+
+export type PasswordFormOptions = {
+    /** Método del hook de correo que guarda la contraseña nueva. */
+    method: PasswordFormMethod;
+    /** Mensaje que se muestra cuando el enlace no trae email ni token. */
+    invalidLinkMessage: string;
+    /** Mensaje que se muestra si el envío falla sin detalle del servidor. */
+    submitErrorMessage: string;
+    minLength?: number;
+    maxLength?: number;
+};
+
+// Texto que describe el nivel de fuerza actual
+export const strengthLabels: Record<PasswordStrength, string> = {
+    0: "",
+    1: "Contraseña débil",
+    2: "Contraseña aceptable",
+    3: "Contraseña segura",
+    4: "Contraseña robusta",
+};
+
+// Color de las barras conforme al nivel de fuerza
+export const strengthBarColors: Record<Exclude<PasswordStrength, 0>, string> = {
+    1: "bg-merlin-danger",
+    2: "bg-merlin-gold",
+    3: "bg-merlin-accent-2",
+    4: "bg-merlin-success",
+};
+

@@ -10,3 +10,7 @@ export const MAIN_SITE_URL = env.mainSiteUrl
 export const PAYMENT_URL = env.paymentUrl
 export const ADDRESS_URL = env.addressUrl
 export const WHATSAPP_URL = env.whatsappUrl
+
+// Límites de contraseña: los valida el backend en ResetPasswordDto (MinLength 8, MaxLength 20)
+export const PASSWORD_MIN_LENGTH = 8;
+export const PASSWORD_MAX_LENGTH = 20;
