@@ -7,12 +7,12 @@ export interface BaseUserDto {
     lastName: string;
     email: string;
     password: string;
-    phone?: string
+    phone?: string | null;
     verified: boolean;
 }
 
 // Defino la interfaz para la creación de los usuarios bases
-export interface CreateUserBaseDto extends Omit<BaseUserDto, 'role'> {
+export interface CreateUserBaseDto extends Omit<BaseUserDto, 'role' | 'verified'> {
     invitationCode: string;
 }
 
