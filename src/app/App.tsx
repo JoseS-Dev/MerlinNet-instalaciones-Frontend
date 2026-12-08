@@ -5,6 +5,7 @@ import { routesConfig } from './Router'
 import { useRoutes } from 'react-router-dom'
 import { Loader } from '@/components/common/Loader';
 import { AuthProvider } from './providers/AuthProvider';
+import { NotificationsProvider } from './providers/NotificationProvider';
 
 
 AOS.init({
@@ -18,9 +19,11 @@ function App() {
   const routes = useRoutes(routesConfig)
   return (
     <AuthProvider>
-      <Suspense fallback={<Loader />}>
-        {routes}
-      </Suspense>
+      <NotificationsProvider>
+        <Suspense fallback={<Loader />}>
+          {routes}
+        </Suspense>
+      </NotificationsProvider>
     </AuthProvider>
   )
 }

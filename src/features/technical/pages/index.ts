@@ -1,3 +1,5 @@
 export * from './Home'
 export * from './Profile'
 export * from './Notifications'
+export * from './Team'
+export * from './Installation'
