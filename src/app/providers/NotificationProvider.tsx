@@ -1,0 +1,95 @@
+import { createContext, useContext, useEffect, useCallback } from "react";
+import type { Notification } from "@/shared/types";
+import { useAuth } from "./AuthProvider";
+import { useNotification } from "@/features/auth/hooks/auth/notifications/useNotification";
+import { useSocket } from "@/shared/hooks/sockets/useSocket";
+
+const NOTIFICATION_LIMIT = 50;
+
+// Defino el tipo del contexto de notificaciones
+interface NotificationsContextType {
+    notifications: Notification[];
+    isLoading: boolean;
+    unreadCount: number;
+    hasUnread: boolean;
+    markAsRead: (notificationId: number) => Promise<void>;
+    markAllAsRead: () => Promise<void>;
+    refresh: () => Promise<void>;
+}
+
+// Creo el contexto de notificaciones (compartido a nivel de app para consultar el endpoint una sola vez)
+const NotificationsContext = createContext<NotificationsContextType | null>(null);
+
+// Defino el proveedor del contexto de notificaciones
+export function NotificationsProvider({children}: {children: React.ReactNode}){
+    const { user } = useAuth();
+    const userId = user?.id;
+    const { notifications, loading, getAllNotifications, updateNotification, setNotifications, markAllNotificationsAsRead } = useNotification();
+
+    // Recibe las notificaciones nuevas del socket y las agrega al inicio
+    const handleNewNotification = useCallback((newNotification: Notification) => {
+        setNotifications((prev) => [newNotification, ...prev]);
+    }, [setNotifications]);
+
+    // Un solo socket conectado mientras haya sesión activa
+    useSocket(handleNewNotification);
+
+    // Carga las notificaciones del usuario autenticado (solo al montar o al cambiar el usuario)
+    const refresh = useCallback(async () => {
+        if(!userId){
+            setNotifications([]);
+            return;
+        }
+        await getAllNotifications(userId, {page: 1, limit: NOTIFICATION_LIMIT});
+    }, [userId, getAllNotifications, setNotifications]);
+
+    useEffect(() => {
+        void refresh();
+    }, [refresh]);
+
+    // Marca una notificación como leída en el backend y refleja el cambio en la lista local
+    const markAsRead = useCallback(async (notificationId: number) => {
+        const response = await updateNotification(notificationId, {isRead: true});
+        if(response.success){
+            setNotifications((prev) =>
+                prev.map((notification) =>
+                    notification.id === notificationId
+                        ? {...notification, isRead: true}
+                        : notification
+                )
+            );
+        }
+    }, [updateNotification, setNotifications]);
+
+    // Marca todas las notificaciones del usuario como leídas y refleja el cambio en la lista local
+    const markAllAsRead = useCallback(async () => {
+        if(!userId) return;
+        const response = await markAllNotificationsAsRead(userId);
+        if(response.success){
+            setNotifications((prev) => prev.map((notification) => ({...notification, isRead: true})));
+        }
+    }, [userId, markAllNotificationsAsRead, setNotifications]);
+
+    const unreadCount = notifications.filter((notification) => !notification.isRead).length;
+
+    return (
+        <NotificationsContext.Provider value={{
+            notifications,
+            isLoading: loading,
+            unreadCount,
+            hasUnread: unreadCount > 0,
+            markAsRead,
+            markAllAsRead,
+            refresh,
+        }}>
+            {children}
+        </NotificationsContext.Provider>
+    )
+}
+
+// Hook para usar el contexto de notificaciones
+export function useNotificationsContext(){
+    const context = useContext(NotificationsContext);
+    if(!context) throw new Error('El contexto de notificaciones debe ser usado dentro de un NotificationsProvider');
+    return context;
+}

@@ -14,12 +14,15 @@ import {
     AdminProfile,
     AdminSubscription,
     AdminTeam,
-    AdminUsers
+    AdminUsers,
+    AdminNotifications
 } from "@/features/admin/pages";
 import {
     TechnicalHome,
     TechnicalProfile,
-    TechnicalNotifications
+    TechnicalNotifications,
+    TechnicalInstallation,
+    TechnicalTeam
 } from "@/features/technical/pages";
 
 // Rutas de la web
@@ -44,11 +47,14 @@ export const routesConfig = [
     {path: '/admin/suscripciones', element: <AdminSubscription />},
     {path: '/admin/equipos', element: <AdminTeam />},
     {path: '/admin/usuarios', element: <AdminUsers />},
+    {path: '/admin/notificaciones', element: <AdminNotifications />},
 
     // Vista del panel técnico
     {path: '/technical/inicio', element: <TechnicalHome />},
     {path: '/technical/perfil', element: <TechnicalProfile />},
     {path: '/technical/notificaciones', element: <TechnicalNotifications />},
+    {path: '/technical/instalaciones', element: <TechnicalInstallation />},
+    {path: '/technical/equipos', element: <TechnicalTeam />},
 
     {path: '*', element: <NotFound />},
 ]
