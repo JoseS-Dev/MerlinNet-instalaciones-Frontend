@@ -8,6 +8,7 @@ import {
 import { ApiError } from "./error";
 import { PASSWORD_MIN_LENGTH } from "../config/constant";
 import type { PasswordStrength } from "@/shared/config/common"
+import type { User } from "../types";
 
 interface FetchOptions extends RequestInit {
   timeout?: number;
@@ -121,14 +122,27 @@ export async function fetchWithToken(endpoint: string, options: FetchOptions = {
 // Ruta de inicio de cada rol
 const HOME_PATHS: Record<UserRole, string> = {
   [UserRole.Administrador]: '/admin/inicio',
-  [UserRole.Usuario]: '/tecnico/inicio',
+  [UserRole.Usuario]: '/technical/inicio',
+}
+
+export const ROLE_LABEL: Record<UserRole, string> = {
+  [UserRole.Administrador]: "Administrador",
+  [UserRole.Usuario]: "Técnico",
 }
 
 // Prefijos de rutas válidas por rol para no redirigir a un aréa ajena
 const ROLES_ROUTE_PREFIXES: Record<UserRole, string[]> = {
-  [UserRole.Administrador]: ['/admin/inicio', '/admin/perfil'],
-  [UserRole.Usuario]: ['/tecnico/inicio', '/tecnico/perfil'],
+  [UserRole.Administrador]: ['/admin'],
+  [UserRole.Usuario]: ['/technical'],
 }
+
+// Un solo formateador reutilizado en cada render
+const DATE_FORMATTER = new Intl.DateTimeFormat("es-VE", {
+  weekday: "long",
+  day: "numeric",
+  month: "long",
+  year: "numeric",
+})
 
 // Resuelve la ruta de destino validando que pertenezca al área del rol
 export function getHomePath(role: UserRole, from: string | null): string {
@@ -144,6 +158,20 @@ export function getHomePath(role: UserRole, from: string | null): string {
     );
 
     return isAllowed ? from : home;
+}
+
+export function getGreeting(date = new Date()): string {
+  const hour = date.getHours()
+
+  if (hour < 12) return "Buenos días"
+  if (hour < 19) return "Buenas tardes"
+  return "Buenas noches"
+}
+
+export function formatDate(date = new Date()): string {
+  const formatted = DATE_FORMATTER.format(date)
+
+  return formatted.charAt(0).toUpperCase() + formatted.slice(1)
 }
 
 
@@ -192,6 +220,17 @@ export function buildInvitationCode(chars: string) {
   const clean = chars.replace(/[^a-zA-Z0-9]/g, "").toUpperCase()
   return `${INVITATION_CODE_PREFIX}-${clean.slice(0, 4)}-${clean.slice(4, 8)}`
 }
+
+// Iniciales para el avatar cuando el usuario aún no cargó
+export function getInitials(user: User | null): string {
+  const initials = [user?.firstName, user?.lastName]
+    .filter(Boolean)
+    .map((part) => part!.charAt(0))
+    .join("")
+
+  return initials.toUpperCase() || "?"
+}
+
 
 
 

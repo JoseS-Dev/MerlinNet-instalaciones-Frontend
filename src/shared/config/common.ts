@@ -6,6 +6,7 @@ import {
   TICKETS_URL,
   WHATSAPP_URL,
 } from "./constant"
+import { UserRole } from "./enum"
 
 const instagramHandle =
   INSTAGRAM_URL.replace(/\/+$/, "").split("/").pop() ?? "soymerlinnet"
@@ -75,4 +76,15 @@ export const strengthBarColors: Record<Exclude<PasswordStrength, 0>, string> = {
     3: "bg-merlin-accent-2",
     4: "bg-merlin-success",
 };
+
+export const ROLE_LABEL: Record<UserRole, string> = {
+  [UserRole.Administrador]: "Administrador",
+  [UserRole.Usuario]: "Técnico",
+}
+
+// Sección visible sobre el menú; resume el área del usuario
+export const ROLE_SECTION: Record<UserRole, string> = {
+  [UserRole.Administrador]: "Administración",
+  [UserRole.Usuario]: "Operaciones",
+}
 
