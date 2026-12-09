@@ -6,10 +6,10 @@ export function AdminLayout({ children }: { children: React.ReactNode }) {
     return (
         <div className="flex min-h-screen w-full flex-col bg-merlin-bg md:flex-row">
             <SideBar role={UserRole.Administrador} />
-            <main className="min-w-0 flex-1 flex flex-col">
+            <div className="min-w-0 flex-1 flex flex-col">
                 <HeaderInternal role={UserRole.Administrador} />
                 {children}
-            </main>
+            </div>
         </div>
     )
 }
@@ -18,10 +18,10 @@ export function TechnicalLayout({ children }: { children: React.ReactNode }) {
     return (
         <div className="flex min-h-screen w-full flex-col bg-merlin-bg md:flex-row">
             <SideBar role={UserRole.Usuario} />
-            <main className="min-w-0 flex-1 flex flex-col">
+            <div className="min-w-0 flex-1 flex flex-col">
                 <HeaderInternal role={UserRole.Usuario} />
                 {children}
-            </main>
+            </div>
         </div>
     )
 }

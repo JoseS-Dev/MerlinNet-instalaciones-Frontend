@@ -12,8 +12,8 @@ interface NotificationsContextType {
     isLoading: boolean;
     unreadCount: number;
     hasUnread: boolean;
-    markAsRead: (notificationId: number) => Promise<void>;
-    markAllAsRead: () => Promise<void>;
+    markAsRead: (notificationId: number) => Promise<boolean>;
+    markAllAsRead: () => Promise<boolean>;
     refresh: () => Promise<void>;
 }
 
@@ -59,15 +59,17 @@ export function NotificationsProvider({children}: {children: React.ReactNode}){
                 )
             );
         }
+        return response.success;
     }, [updateNotification, setNotifications]);
 
     // Marca todas las notificaciones del usuario como leídas y refleja el cambio en la lista local
     const markAllAsRead = useCallback(async () => {
-        if(!userId) return;
+        if(!userId) return false;
         const response = await markAllNotificationsAsRead(userId);
         if(response.success){
             setNotifications((prev) => prev.map((notification) => ({...notification, isRead: true})));
         }
+        return response.success;
     }, [userId, markAllNotificationsAsRead, setNotifications]);
 
     const unreadCount = notifications.filter((notification) => !notification.isRead).length;
