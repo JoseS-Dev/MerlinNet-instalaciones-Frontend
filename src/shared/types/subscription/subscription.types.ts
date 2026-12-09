@@ -1,9 +1,12 @@
+import { PlanType } from "@/shared/config/enum";
+
 // Defino la interfaz base de la subscription
 export interface BaseSubscriptionDto {
     name: string;
-    description?: string;
+    description?: string | null;
     price: number;
     durationInDays: number;
+    typeSubscription: PlanType;
 }
 
 // Defino la interfaz para la creación de una subscription

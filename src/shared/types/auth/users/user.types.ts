@@ -17,7 +17,9 @@ export interface CreateUserBaseDto extends Omit<BaseUserDto, 'role' | 'verified'
 }
 
 // Defino la interfaz para la creación de los usuarios admin
-export interface CreateUserAdminDto extends BaseUserDto {}
+// El backend exige `password` en el DTO aunque luego genera una temporal;
+// `verified` no forma parte del DTO y el whitelist lo rechazaría.
+export interface CreateUserAdminDto extends Omit<BaseUserDto, 'verified'> {}
 
 // Defino la interfaz para la actualización de los usuarios
 export interface UpdateUserDto extends Partial<BaseUserDto> {}
