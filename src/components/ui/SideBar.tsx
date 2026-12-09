@@ -17,8 +17,7 @@ import { usePersistentState } from "@/shared/hooks/usePersistentState"
 import { SweetAlert } from "@/shared/ui/SweetAlert"
 import { UserRole } from "@/shared/config/enum"
 import { cn } from "@/shared/lib/cn"
-import { ROLE_LABEL, ROLE_SECTION } from "@/shared/config/common"
-import { getInitials } from "@/shared/lib/function"
+import { ROLE_SECTION } from "@/shared/config/common"
 
 interface SideBarProps {
   role: UserRole
@@ -31,7 +30,7 @@ export function SideBar({ role }: SideBarProps) {
     false,
   )
   const [mobileOpen, setMobileOpen] = useState(false)
-  const { user, logout } = useAuth()
+  const { logout } = useAuth()
   const { unreadCount } = useNotificationsContext()
 
   const menuItems = MENU_ITEMS.filter((item) => item.roles.includes(role))
@@ -134,32 +133,6 @@ export function SideBar({ role }: SideBarProps) {
         iconOnly && "flex flex-col items-center",
       )}
     >
-      <div
-        className={cn(
-          "mb-3 flex items-center gap-3",
-          iconOnly ? "justify-center" : "px-1",
-        )}
-      >
-        <span
-          aria-hidden="true"
-          className="grid size-10 shrink-0 place-items-center rounded-full bg-merlin-gold-bright
-          font-display text-sm font-bold text-merlin-ink"
-        >
-          {getInitials(user)}
-        </span>
-
-        {!iconOnly && (
-          <div className="min-w-0">
-            <p className="truncate text-sm font-semibold text-merlin-surface">
-              {user ? `${user.firstName} ${user.lastName}` : "Cargando…"}
-            </p>
-            <p className="truncate text-xs text-merlin-surface/50">
-              {user?.email ?? ROLE_LABEL[role]}
-            </p>
-          </div>
-        )}
-      </div>
-
       <Link
         to="/"
         onClick={() => setMobileOpen(false)}
