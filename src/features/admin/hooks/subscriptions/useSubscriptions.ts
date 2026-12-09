@@ -100,9 +100,13 @@ export function useSubscriptions(){
         try{
             setLoading(true);
             setError(null);
-            const response: ApiResponse<null> = await subscriptionService.deleteSubscription(id);
-            if(response.success) mutationVersion.current += 1;
-            return {success: response.success}
+            const response = await subscriptionService.deleteSubscription(id);
+            // El backend responde 204 sin cuerpo: en ese caso no hay ApiResponse que leer
+            const success = typeof response?.success === 'boolean'
+                ? response.success
+                : response instanceof Response && response.ok;
+            if(success) mutationVersion.current += 1;
+            return {success}
         }
         catch{
             setError('Error al eliminar la suscripción');

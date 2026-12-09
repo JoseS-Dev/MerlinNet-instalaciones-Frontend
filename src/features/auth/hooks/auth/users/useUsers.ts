@@ -118,11 +118,15 @@ export function useUsers(){
         try{
             setLoading(true)
             setError(null)
-            const response: ApiResponse<User> = await userService.deleteUser(id);
-            if(response.success) mutationVersion.current += 1;
-            return {success: response.success, data: response.data}
+            const response = await userService.deleteUser(id)
+            // El backend responde 204 sin cuerpo: en ese caso no hay ApiResponse que leer
+            const success = typeof response?.success === 'boolean'
+                ? response.success
+                : response instanceof Response && response.ok
+            if(success) mutationVersion.current += 1
+            return {success, data: null}
         }
-        catch(error){
+        catch{
             setError("Error al eliminar el usuario")
             return {success: false, data: null}
         }
