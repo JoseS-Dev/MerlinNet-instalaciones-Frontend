@@ -1,26 +1,33 @@
 // Enum para los roles de los usuarios
+// Los valores coinciden con los que envía el backend (strings del enum de Prisma)
 export enum UserRole {
-    Administrador,
-    Usuario
+    Administrador = "Administrador",
+    Usuario = "Usuario"
 }
 
 // Enum para los tipos de instalación
 export enum InstallationType {
-    Residencial,
-    Juridica
+    Residencial = "Residencial",
+    Juridica = "Juridica"
 }
 
 // Enum para los tipos de notificación
 export enum NotificationType {
-    Informativa,
-    Alerta,
-    Recordatorio
+    Informativa = "Informativa",
+    Alerta = "Alerta",
+    Recordatorio = "Recordatorio"
+}
+
+// Enum para los tipos de suscripción
+export enum PlanType {
+    Residencial = "Residencial",
+    Empresarial = "Empresarial",
 }
 
 // Enum para los tipos de invitaciones
 export enum InvitationStatus {
-    Pendiente,
-    Usada,
-    Revocada,
-    Expirada
+    Pendiente = "Pendiente",
+    Usada = "Usada",
+    Revocada = "Revocada",
+    Expirada = "Expirada"
 }

@@ -174,6 +174,59 @@ export function formatDate(date = new Date()): string {
   return formatted.charAt(0).toUpperCase() + formatted.slice(1)
 }
 
+// Fecha corta usada en las tarjetas (p. ej. "15 ene 2026")
+export function formatFullDate(iso: string) {
+  return new Date(iso).toLocaleDateString("es-VE", {
+    day: "2-digit",
+    month: "short",
+    year: "numeric",
+  })
+}
+
+// Precio de una suscripción con el formato de moneda local (p. ej. "$49,99")
+export function formatPrice(value: number): string {
+  return new Intl.NumberFormat("es-VE", {
+    style: "currency",
+    currency: "USD",
+    currencyDisplay: "narrowSymbol",
+    minimumFractionDigits: 0,
+    maximumFractionDigits: 2,
+  }).format(value)
+}
+
+// Etiqueta corta del ciclo de cobro (p. ej. "/mes")
+export function formatBillingPeriod(days: number): string {
+  if (days % 365 === 0) return "/año"
+  if (days % 90 === 0) return "/trimestre"
+  if (days % 30 === 0) return "/mes"
+  return `/${days} días`
+}
+
+// Nombre del ciclo de cobro para las insignias de la carta
+export function getBillingCycleLabel(days: number): string {
+  if (days % 365 === 0) return "Anual"
+  if (days % 90 === 0) return "Trimestral"
+  if (days % 30 === 0) return "Mensual"
+  return `${days} días`
+}
+
+// Fecha relativa para rastrear cuándo se creó un registro
+export function formatRelativeDate(iso: string) {
+  const date = new Date(iso)
+  const startOfDay = (value: Date) =>
+    new Date(value.getFullYear(), value.getMonth(), value.getDate()).getTime()
+  const diffDays = Math.round(
+    (startOfDay(new Date()) - startOfDay(date)) / 86400000,
+  )
+
+  if (diffDays === 0) return "Hoy"
+  if (diffDays === 1) return "Ayer"
+  if (diffDays > 1 && diffDays < 30) return `Hace ${diffDays} días`
+
+  return formatFullDate(iso)
+}
+
+
 
 export function getPasswordStrength(password: string): PasswordStrength {
     if (!password) return 0;
@@ -238,4 +291,30 @@ export function getItemsPerPage(width: number, MAX_ITEMS_PER_PAGE: number) {
   if (width >= 1024) return MAX_ITEMS_PER_PAGE
   if (width >= 640) return 4
   return 2
+}
+
+// Construye los ítems de una paginación numérica con elipsis en los extremos
+export function buildPageItems(
+  current: number,
+  total: number,
+): Array<number | "ellipsis"> {
+  if (total <= 7) {
+    return Array.from({ length: total }, (_, index) => index + 1)
+  }
+
+  const items: Array<number | "ellipsis"> = [1]
+  const start = Math.max(2, current - 1)
+  const end = Math.min(total - 1, current + 1)
+
+  if (start > 2) items.push("ellipsis")
+
+  for (let page = start; page <= end; page += 1) {
+    items.push(page)
+  }
+
+  if (end < total - 1) items.push("ellipsis")
+
+  items.push(total)
+
+  return items
 }

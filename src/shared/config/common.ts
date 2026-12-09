@@ -6,7 +6,8 @@ import {
   TICKETS_URL,
   WHATSAPP_URL,
 } from "./constant"
-import { UserRole } from "./enum"
+import { UserRole, InvitationStatus } from "./enum"
+import type { BadgeVariant } from "@/components/ui/Badge"
 
 const instagramHandle =
   INSTAGRAM_URL.replace(/\/+$/, "").split("/").pop() ?? "soymerlinnet"
@@ -77,6 +78,12 @@ export const strengthBarColors: Record<Exclude<PasswordStrength, 0>, string> = {
     4: "bg-merlin-success",
 };
 
+// Lista de Roles en la plataforma
+export const ROLES = [
+  { value: "Administrador", label: "Administrador" },
+  { value: "Usuario", label: "Técnico" },
+]
+
 export const ROLE_LABEL: Record<UserRole, string> = {
   [UserRole.Administrador]: "Administrador",
   [UserRole.Usuario]: "Técnico",
@@ -86,5 +93,30 @@ export const ROLE_LABEL: Record<UserRole, string> = {
 export const ROLE_SECTION: Record<UserRole, string> = {
   [UserRole.Administrador]: "Administración",
   [UserRole.Usuario]: "Operaciones",
+}
+
+// Filtros para el listado de invitaciones
+export const INVITATION_STATUS_FILTERS = [
+  { value: "todos", label: "Todos los estados" },
+  { value: InvitationStatus.Pendiente, label: "Pendiente" },
+  { value: InvitationStatus.Usada, label: "Usada" },
+  { value: InvitationStatus.Expirada, label: "Expirada" },
+  { value: InvitationStatus.Revocada, label: "Revocada" },
+]
+
+// Variante visual del estado de la invitación
+export const INVITATION_STATUS_VARIANTS: Record<InvitationStatus, BadgeVariant> = {
+  [InvitationStatus.Pendiente]: "gold",
+  [InvitationStatus.Usada]: "success",
+  [InvitationStatus.Expirada]: "neutral",
+  [InvitationStatus.Revocada]: "danger",
+}
+
+// Color del punto del estado
+export const INVITATION_STATUS_DOT: Record<InvitationStatus, string> = {
+  [InvitationStatus.Pendiente]: "bg-merlin-gold",
+  [InvitationStatus.Usada]: "bg-merlin-success",
+  [InvitationStatus.Expirada]: "bg-merlin-faint",
+  [InvitationStatus.Revocada]: "bg-merlin-danger",
 }
 

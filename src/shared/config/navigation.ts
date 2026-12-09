@@ -7,6 +7,7 @@ import {
     MoundShovel,
     Rss,
     Mails,
+    Hammer
 } from "lucide-react"
 import { UserRole } from "./enum"
 
@@ -43,6 +44,7 @@ type MenuItem = {
 export const MENU_ITEMS: MenuItem[] = [
     // Panel de administración
     {icon: Home, label: 'Inicio', href: '/admin/inicio', roles: [UserRole.Administrador]},
+    {icon: Hammer, label: 'Instalaciones', href: '/admin/instalaciones', roles: [UserRole.Administrador]},
     {icon: UsersRound, label: 'Usuarios', href: '/admin/usuarios', roles: [UserRole.Administrador]},
     {icon: UserGroup, label: 'Equipos', href: '/admin/equipos', roles: [UserRole.Administrador]},
     {icon: MoundShovel, label: 'Materiales', href: '/admin/materiales', roles: [UserRole.Administrador]},
