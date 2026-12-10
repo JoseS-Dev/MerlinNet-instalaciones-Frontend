@@ -9,6 +9,7 @@ type MaterialsGridProps = {
   loading?: boolean
   isFiltered: boolean
   onClearFilters: () => void
+  onEdit?: (material: Material) => void
   pagination: {
     currentPage: number
     totalPages: number
@@ -24,6 +25,7 @@ export function MaterialsGrid({
   loading = false,
   isFiltered,
   onClearFilters,
+  onEdit,
   pagination,
 }: MaterialsGridProps) {
   if (loading) {
@@ -35,7 +37,7 @@ export function MaterialsGrid({
         {[0, 1, 2, 3, 4, 5].map((item) => (
           <div
             key={item}
-            className="h-44 animate-pulse rounded-merlin border border-merlin-line
+            className="h-72 animate-pulse rounded-merlin border border-merlin-line
             bg-merlin-surface/60"
           />
         ))}
@@ -71,7 +73,11 @@ export function MaterialsGrid({
     <div className="flex flex-col gap-6">
       <div className="grid gap-4 sm:grid-cols-2 sm:gap-5 lg:grid-cols-3">
         {materials.map((material) => (
-          <MaterialCard key={material.id} material={material} />
+          <MaterialCard
+            key={material.id}
+            material={material}
+            onEdit={onEdit}
+          />
         ))}
       </div>
 
