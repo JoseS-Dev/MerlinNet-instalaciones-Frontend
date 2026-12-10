@@ -7,6 +7,7 @@ function required(name: string, value: string | undefined): string {
 export const env = {
     apiUrl: required("VITE_BACKEND_URL", import.meta.env.VITE_BACKEND_URL),
     wsUrl: required("VITE_WS_URL", import.meta.env.VITE_WS_URL),
+    uploadsUrl: required("VITE_UPLOADS_URL", import.meta.env.VITE_UPLOADS_URL),
     ticketsUrl: required("VITE_SITE_TICKETS_URL", import.meta.env.VITE_SITE_TICKETS_URL),
     supportNumber: required("VITE_SUPPORT_NUMBER", import.meta.env.VITE_SUPPORT_NUMBER),
     supportEmail: required("VITE_SUPPORT_EMAIL", import.meta.env.VITE_SUPPORT_EMAIL),

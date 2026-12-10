@@ -17,6 +17,8 @@ export class InstallationService {
         const queryParams = new URLSearchParams()
         if(params?.page) queryParams.append("page", params.page.toString())
         if(params?.limit) queryParams.append("limit", params.limit.toString())
+        if(params?.search) queryParams.append("search", params.search)
+        if(params?.status !== undefined) queryParams.append("status", params.status.toString())
         const queryString = queryParams.toString() ? `?${queryParams.toString()}` : ""
         const response = await fetchWithToken(`/installation${queryString}`, {
             method: "GET"
@@ -29,6 +31,8 @@ export class InstallationService {
         const queryParams = new URLSearchParams()
         if(params?.page) queryParams.append("page", params.page.toString())
         if(params?.limit) queryParams.append("limit", params.limit.toString())
+        if(params?.search) queryParams.append("search", params.search)
+        if(params?.status !== undefined) queryParams.append("status", params.status.toString())
         const queryString = queryParams.toString() ? `?${queryParams.toString()}` : ""
         const response = await fetchWithToken(`/installation/team/${equipmentId}${queryString}`, {
             method: "GET"

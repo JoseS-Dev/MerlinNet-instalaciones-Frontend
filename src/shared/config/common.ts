@@ -8,6 +8,7 @@ import {
 } from "./constant"
 import { UserRole, InvitationStatus } from "./enum"
 import type { BadgeVariant } from "@/components/ui/Badge"
+import { InstallationType } from "./enum"
 
 const instagramHandle =
   INSTAGRAM_URL.replace(/\/+$/, "").split("/").pop() ?? "soymerlinnet"
@@ -89,6 +90,17 @@ export const ROLE_LABEL: Record<UserRole, string> = {
   [UserRole.Usuario]: "Técnico",
 }
 
+// Unidades de medida disponibles para los materiales
+export const UNIT_OPTIONS = [
+  { value: "unidad", label: "Unidad" },
+  { value: "metros", label: "Metros" },
+  { value: "litro", label: "Litro" },
+  { value: "kilogramo", label: "Kilogramo" },
+  { value: "rollo", label: "Rollo" },
+  { value: "par", label: "Par" },
+  { value: "caja", label: "Caja" },
+]
+
 // Sección visible sobre el menú; resume el área del usuario
 export const ROLE_SECTION: Record<UserRole, string> = {
   [UserRole.Administrador]: "Administración",
@@ -120,3 +132,8 @@ export const INVITATION_STATUS_DOT: Record<InvitationStatus, string> = {
   [InvitationStatus.Revocada]: "bg-merlin-danger",
 }
 
+
+export const INSTALLATION_TYPE_LABELS: Record<InstallationType, string> = {
+  [InstallationType.Residencial]: "Residencial",
+  [InstallationType.Juridica]: "Jurídica",
+}

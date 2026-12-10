@@ -2,6 +2,7 @@ import { env } from './validation/env'
 
 export const API_URL = env.apiUrl
 export const WS_URL = env.wsUrl
+export const UPLOADS_URL = env.uploadsUrl
 export const TICKETS_URL = env.ticketsUrl
 export const SUPPORT_NUMBER = env.supportNumber
 export const SUPPORT_EMAIL = env.supportEmail
