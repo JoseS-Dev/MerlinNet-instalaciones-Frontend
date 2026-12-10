@@ -39,7 +39,7 @@ export function UsersGrid({
         {SKELETON_ITEMS.map((item) => (
           <div
             key={item}
-            className="h-52 animate-pulse rounded-merlin border border-merlin-line
+            className="h-80 animate-pulse rounded-merlin border border-merlin-line
             bg-merlin-surface/60"
           />
         ))}

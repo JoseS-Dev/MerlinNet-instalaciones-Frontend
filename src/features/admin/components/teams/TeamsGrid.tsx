@@ -9,6 +9,9 @@ type TeamsGridProps = {
   loading?: boolean
   isFiltered: boolean
   onClearFilters: () => void
+  onView?: (team: Equipment) => void
+  onEdit?: (team: Equipment) => void
+  onDelete?: (team: Equipment) => void
   pagination: {
     currentPage: number
     totalPages: number
@@ -24,6 +27,9 @@ export function TeamsGrid({
   loading = false,
   isFiltered,
   onClearFilters,
+  onView,
+  onEdit,
+  onDelete,
   pagination,
 }: TeamsGridProps) {
   if (loading) {
@@ -35,7 +41,7 @@ export function TeamsGrid({
         {[0, 1, 2, 3, 4, 5].map((item) => (
           <div
             key={item}
-            className="h-52 animate-pulse rounded-merlin border border-merlin-line
+            className="h-80 animate-pulse rounded-merlin border border-merlin-line
             bg-merlin-surface/60"
           />
         ))}
@@ -71,7 +77,13 @@ export function TeamsGrid({
     <div className="flex flex-col gap-6">
       <div className="grid gap-4 sm:grid-cols-2 sm:gap-5 lg:grid-cols-3">
         {teams.map((team) => (
-          <TeamCard key={team.id} team={team} />
+          <TeamCard
+            key={team.id}
+            team={team}
+            onView={onView}
+            onEdit={onEdit}
+            onDelete={onDelete}
+          />
         ))}
       </div>
 
