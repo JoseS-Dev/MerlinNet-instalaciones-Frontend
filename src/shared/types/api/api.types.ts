@@ -24,6 +24,7 @@ export interface PaginationParams {
     year?: number;
     search?: string;
     role?: UserRole;
+    status?: boolean;
 }
 
 // Interfaz paralosparamentros de paginación para la invitaciones

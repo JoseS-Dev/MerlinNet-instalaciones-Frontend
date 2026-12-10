@@ -1,8 +1,9 @@
 // Defino la interfaz base para los materiales
 export interface BaseMaterialDto {
     name: string;
-    description?: string;
-    unit?: string;
+    // Se acepta `null` para poder vaciar el campo al actualizar un material
+    description?: string | null;
+    unit?: string | null;
 }
 
 // Defino la interfaz para la creación de los materiales

@@ -1,5 +1,6 @@
 import { InstallationType } from '@/shared/config/enum';
 import type { Equipment } from '../../teams/equipments/equipment.types';
+import type { Subscription } from '../../subscription/subscription.types';
 import type { CreateAddressDto, Address } from '../address/address.types';
 import type { CreateTechnicalDataDto, TechnicalData } from '../technical-data/technical-data.types';
 
@@ -18,7 +19,7 @@ export interface BaseInstallationDto {
    hourOfInstallation?: string;
    geoLocationLatitude?: string;
    geoLocationLongitude?: string;
-   typeInstallation: InstallationType;
+   typeOfInstallation: InstallationType;
 }
 
 // Defino la interfaz para la creación de una instalación
@@ -36,7 +37,10 @@ export interface UpdateInstallationDto extends Partial<BaseInstallationDto> {
 // Defino la respuesta de la API para obtener los datos de una instalación
 export interface Installation extends BaseInstallationDto {
     id: number;
+    /** true = Instalada, false = Instalando. */
+    status: boolean;
     team?: Equipment | null;
+    subscriptionPlan?: Subscription | null;
     address?: Address | null;
     technicalData?: TechnicalData | null;
     createdAt: string;
