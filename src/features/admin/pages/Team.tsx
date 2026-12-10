@@ -1,15 +1,32 @@
 import { useEffect, useState } from "react"
 import { Plus, Search } from "lucide-react"
 import { AdminLayout } from "@/app/layouts/GeneralLayout"
+import { SweetAlert } from "@/shared/ui/SweetAlert"
+import { CreateTeamModal } from "../components/teams/CreateTeamModal"
+import { TeamDetailsModal } from "../components/teams/TeamDetailsModal"
 import { TeamsGrid } from "../components/teams/TeamsGrid"
+import { UpdateTeamModal } from "../components/teams/UpdateTeamModal"
 import { useEquipment } from "../hooks/teams/equipments/useEquipment"
 import { useDebouncedValue } from "@/shared/hooks/useDebouncedValue"
+import type {
+  CreateEquipmentDto,
+  Equipment,
+  UpdateEquipmentDto,
+} from "@/shared/types"
 
 // Cuadrillas por página: 3 columnas × 2 filas en escritorio
-const TEAMS_LIMIT = 6
+const TEAMS_LIMIT = 12
 
 export function AdminTeam() {
-  const { equipments, getAllEquipments, total, totalPages } = useEquipment()
+  const {
+    equipments,
+    getAllEquipments,
+    createEquipment,
+    updateEquipment,
+    deleteEquipment,
+    total,
+    totalPages,
+  } = useEquipment()
 
   const [query, setQuery] = useState("")
   const [page, setPage] = useState(1)
@@ -17,6 +34,16 @@ export function AdminTeam() {
 
   // Solo la carga inicial muestra el esqueleto; al paginar se conserva la grilla
   const [isListLoading, setIsListLoading] = useState(true)
+  // Fuerza una recarga después de crear, editar o eliminar una cuadrilla
+  const [reloadKey, setReloadKey] = useState(0)
+
+  const [isCreateOpen, setIsCreateOpen] = useState(false)
+  const [isCreating, setIsCreating] = useState(false)
+  const [isUpdating, setIsUpdating] = useState(false)
+  // Cuadrilla cuyos integrantes se están consultando
+  const [viewingTeam, setViewingTeam] = useState<Equipment | null>(null)
+  // Cuadrilla que se está editando
+  const [editingTeam, setEditingTeam] = useState<Equipment | null>(null)
 
   useEffect(() => {
     void getAllEquipments({
@@ -24,7 +51,7 @@ export function AdminTeam() {
       limit: TEAMS_LIMIT,
       search: debouncedQuery.trim() || undefined,
     }).finally(() => setIsListLoading(false))
-  }, [getAllEquipments, page, debouncedQuery])
+  }, [getAllEquipments, page, debouncedQuery, reloadKey])
 
   const safeTotalPages = Math.max(1, totalPages)
   const currentPage = Math.min(page, safeTotalPages)
@@ -40,6 +67,83 @@ export function AdminTeam() {
   const clearFilters = () => {
     setQuery("")
     setPage(1)
+  }
+
+  const handleCreate = async (team: CreateEquipmentDto) => {
+    setIsCreating(true)
+    const response = await createEquipment(team)
+    setIsCreating(false)
+
+    if (!response.success) {
+      SweetAlert.error(
+        "No se pudo crear la cuadrilla",
+        "Revisa los datos o verifica que el nombre no esté registrado.",
+      )
+      return
+    }
+
+    // Se recarga la primera página para que aparezca la cuadrilla recién creada
+    setPage(1)
+    setReloadKey((current) => current + 1)
+    setIsCreateOpen(false)
+
+    SweetAlert.success(
+      "Cuadrilla creada",
+      "El equipo ya está disponible para asignarlo a las instalaciones.",
+    )
+  }
+
+  const handleUpdate = async (id: number, team: UpdateEquipmentDto) => {
+    setIsUpdating(true)
+    const response = await updateEquipment(id, team)
+    setIsUpdating(false)
+
+    if (!response.success) {
+      SweetAlert.error(
+        "No se pudo actualizar la cuadrilla",
+        "Revisa los datos o verifica que el nombre no esté registrado.",
+      )
+      return
+    }
+
+    setEditingTeam(null)
+    setReloadKey((current) => current + 1)
+
+    SweetAlert.success(
+      "Cuadrilla actualizada",
+      "Los cambios se guardaron correctamente.",
+    )
+  }
+
+  const handleDelete = async (team: Equipment) => {
+    const confirmation = await SweetAlert.confirm(
+      "Eliminar cuadrilla",
+      `¿Estás seguro de que deseas eliminar la cuadrilla "${team.nameTeam}"? Sus integrantes dejarán de estar asociados.`,
+    )
+
+    if (!confirmation.isConfirmed) return
+
+    const response = await deleteEquipment(team.id)
+
+    if (!response.success) {
+      SweetAlert.error(
+        "No se pudo eliminar la cuadrilla",
+        "Inténtalo de nuevo en unos segundos.",
+      )
+      return
+    }
+
+    // Si era el único registro de la página, retrocedo para no quedar en una página vacía
+    if (equipments.length === 1 && page > 1) {
+      setPage((current) => current - 1)
+    } else {
+      setReloadKey((current) => current + 1)
+    }
+
+    SweetAlert.success(
+      "Cuadrilla eliminada",
+      "El equipo se eliminó correctamente.",
+    )
   }
 
   return (
@@ -90,6 +194,7 @@ export function AdminTeam() {
 
               <button
                 type="button"
+                onClick={() => setIsCreateOpen(true)}
                 className="inline-flex h-12 shrink-0 cursor-pointer items-center justify-center gap-2
                 rounded-merlin bg-merlin-accent-2 px-5 font-semibold text-merlin-ink
                 transition-colors duration-200 hover:bg-merlin-accent hover:text-merlin-surface
@@ -108,6 +213,9 @@ export function AdminTeam() {
               loading={isListLoading}
               isFiltered={isFiltered}
               onClearFilters={clearFilters}
+              onView={setViewingTeam}
+              onEdit={setEditingTeam}
+              onDelete={handleDelete}
               pagination={{
                 currentPage,
                 totalPages: safeTotalPages,
@@ -119,6 +227,33 @@ export function AdminTeam() {
             />
           </section>
         </div>
+
+        {isCreateOpen && (
+          <CreateTeamModal
+            isOpen
+            onClose={() => setIsCreateOpen(false)}
+            onCreate={handleCreate}
+            isLoading={isCreating}
+          />
+        )}
+
+        {viewingTeam && (
+          <TeamDetailsModal
+            key={`details-${viewingTeam.id}`}
+            team={viewingTeam}
+            onClose={() => setViewingTeam(null)}
+          />
+        )}
+
+        {editingTeam && (
+          <UpdateTeamModal
+            key={`edit-${editingTeam.id}`}
+            team={editingTeam}
+            onClose={() => setEditingTeam(null)}
+            onUpdate={handleUpdate}
+            isLoading={isUpdating}
+          />
+        )}
       </main>
     </AdminLayout>
   )

@@ -16,7 +16,7 @@ import { UsersGrid } from "../components/users/UsersGrid"
 import type { CreateUserAdminDto } from "@/shared/types"
 
 // Registros por página (la paginación se resuelve en el servidor)
-const USERS_LIMIT = 8
+const USERS_LIMIT = 6
 
 const ROLE_OPTIONS = ROLES.map((role) => ({
   value: role.value,

@@ -168,6 +168,18 @@ export function getGreeting(date = new Date()): string {
   return "Buenas noches"
 }
 
+// Convierte la ruta relativa que devuelve el backend (`/uploads/...`)
+// en una URL absoluta servida por la API
+export function resolveAssetUrl(path: string): string {
+  if (!path) return ""
+
+  if (/^https?:\/\//i.test(path)) return path
+
+  const normalized = path.startsWith("/") ? path : `/${path}`
+
+  return `${API_URL.replace(/\/$/, "")}${normalized}`
+}
+
 export function formatDate(date = new Date()): string {
   const formatted = DATE_FORMATTER.format(date)
 
@@ -180,6 +192,16 @@ export function formatFullDate(iso: string) {
     day: "2-digit",
     month: "short",
     year: "numeric",
+  })
+}
+
+// Fecha de calendario sin desplazamiento por zona horaria (fechas guardadas a medianoche UTC)
+export function formatCalendarDate(iso: string) {
+  return new Date(iso).toLocaleDateString("es-VE", {
+    day: "2-digit",
+    month: "short",
+    year: "numeric",
+    timeZone: "UTC",
   })
 }
 
@@ -284,7 +306,15 @@ export function getInitials(user: User | null): string {
   return initials.toUpperCase() || "?"
 }
 
+// Hora legible de la instalación (si se registró)
+export function formatTime(iso?: string) {
+  if (!iso) return null
 
+  return new Date(iso).toLocaleTimeString("es-VE", {
+    hour: "2-digit",
+    minute: "2-digit",
+  })
+}
 
 
 export function getItemsPerPage(width: number, MAX_ITEMS_PER_PAGE: number) {

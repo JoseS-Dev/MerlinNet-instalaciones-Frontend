@@ -16,7 +16,7 @@ import {
     AdminTeam,
     AdminUsers,
     AdminNotifications,
-    
+    AdminInstallations
 } from "@/features/admin/pages";
 import {
     TechnicalHome,
@@ -25,6 +25,12 @@ import {
     TechnicalInstallation,
     TechnicalTeam
 } from "@/features/technical/pages";
+import {
+    NewInstallations,
+    EditInstallations
+ } from "@/features/installations/pages";
+import { ProtectedRoute } from "./ProtectedRoute";
+import { UserRole } from "@/shared/config/enum";
 
 // Rutas de la web
 export const routesConfig = [
@@ -40,15 +46,25 @@ export const routesConfig = [
     {path: '/cambiar-contraseña', element: <Change />},
     {path: '/recuperar-contraseña', element: <Forgot />},
 
+    {
+        element: <ProtectedRoute allowedRoles={[UserRole.Administrador]}/>,
+        children: [
+            {path: '/admin/materiales', element: <AdminMaterial />},
+            {path: '/admin/invitaciones', element: <AdminInvitation />},
+            {path: '/admin/perfil', element: <AdminProfile />},
+            {path: '/admin/suscripciones', element: <AdminSubscription />},
+            {path: '/admin/equipos', element: <AdminTeam />},
+            {path: '/admin/usuarios', element: <AdminUsers />},
+            {path: '/admin/notificaciones', element: <AdminNotifications />},
+        ]
+    },
+
+    {path: '/admin/instalaciones/nueva', element: <NewInstallations />},
+    {path: '/admin/instalaciones/editar/:id', element: <EditInstallations />},
+
     // Vistas del panel de administración
     {path: '/admin/inicio', element: <AdminHome />},
-    {path: '/admin/materiales', element: <AdminMaterial />},
-    {path: '/admin/invitaciones', element: <AdminInvitation />},
-    {path: '/admin/perfil', element: <AdminProfile />},
-    {path: '/admin/suscripciones', element: <AdminSubscription />},
-    {path: '/admin/equipos', element: <AdminTeam />},
-    {path: '/admin/usuarios', element: <AdminUsers />},
-    {path: '/admin/notificaciones', element: <AdminNotifications />},
+    {path: '/admin/instalaciones', element: <AdminInstallations />},
 
     // Vista del panel técnico
     {path: '/technical/inicio', element: <TechnicalHome />},
