@@ -40,7 +40,7 @@ export function SubscriptionsGrid({
         {[0, 1, 2, 3, 4, 5].map((item) => (
           <div
             key={item}
-            className="h-56 animate-pulse rounded-merlin border border-merlin-line
+            className="h-80 animate-pulse rounded-merlin border border-merlin-line
             bg-merlin-surface/60"
           />
         ))}
