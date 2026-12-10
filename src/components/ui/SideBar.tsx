@@ -46,6 +46,7 @@ export function SideBar({ role }: SideBarProps) {
     if (!response.isConfirmed) return
 
     setMobileOpen(false)
+    await SweetAlert.success("Sesión cerrada", "Has cerrado sesión correctamente.")
     logout()
   }
 

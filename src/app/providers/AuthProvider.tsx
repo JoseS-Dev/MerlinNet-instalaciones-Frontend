@@ -17,9 +17,8 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     const navigate = useNavigate();
     const location = useLocation();
     const userRef = useRef<User | null>(null);
-    const [, setBooting] = useState<boolean>(true);
-    const bootingRef = useRef<boolean>(true);
-    const bootingStateRef = useRef<boolean>(true);
+    const [booting, setBooting] = useState<boolean>(true);
+    const bootingRef = useRef<boolean>(false);
     const { loading, setLoading, loginUser, logoutUser } = useSession();
     
     useEffect(() => {
@@ -27,7 +26,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     }, [user]);
 
     useEffect(() => {
-        const handleUnauthorized = async () => {
+        const handleUnauthorized = (event: Event) => {
             const customEvent = event as CustomEvent<{next: string}>
             const nextPath = customEvent.detail.next || window.location.pathname;
 
@@ -73,13 +72,13 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
             setAccessToken(getAccessToken());
         }
         finally{
+            // Pase lo que pase, el arranque debe terminar para no dejar la UI en espera
             setLoading(false);
             setBooting(false);
-            bootingStateRef.current = false;
         }
     }, [setLoading]);
 
-    // Solo se restuara la sesión una vez al montar el proveedor
+    // Solo se restaura la sesión una vez al montar el proveedor
     useEffect(() => {
         if(bootingRef.current) return;
         bootingRef.current = true;
@@ -144,7 +143,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
             value={{
                 user,
                 accessToken,
-                isLoading: loading,
+                isLoading: booting || loading,
                 login: handleLogin,
                 logout: handleLogout,
                 exitToLanding,
