@@ -35,7 +35,7 @@ export function InvitationsGrid({
         {[0, 1, 2, 3].map((item) => (
           <div
             key={item}
-            className="h-64 animate-pulse rounded-merlin border border-merlin-line
+            className="h-96 animate-pulse rounded-merlin border border-merlin-line
             bg-merlin-surface/60"
           />
         ))}

@@ -18,7 +18,10 @@ interface InvitationCardProps {
   onRevoke?: (invitation: Invitation) => void
 }
 
-// Carta de una invitación para el módulo del administrador
+/**
+ * Carta de una invitación: cabecera con rol destino, vista previa del
+ * código, fechas y personas relacionadas.
+ */
 export function InvitationCard({ invitation, onRevoke }: InvitationCardProps) {
   const isTechnical = invitation.role === UserRole.Usuario
   const RoleIcon = isTechnical ? Wrench : ShieldCheck
@@ -35,108 +38,141 @@ export function InvitationCard({ invitation, onRevoke }: InvitationCardProps) {
 
   return (
     <article
-      className="flex flex-col gap-5 rounded-merlin border border-merlin-line
-      bg-merlin-surface p-4 shadow-merlin-sm transition-colors duration-200
-      hover:border-merlin-accent/40 sm:p-5"
+      className="group relative flex flex-col overflow-hidden rounded-merlin border
+      border-merlin-line bg-merlin-surface shadow-merlin-sm transition-all
+      duration-300 hover:-translate-y-1 hover:border-merlin-accent/40
+      hover:shadow-merlin-lg"
     >
-      <header className="flex items-start justify-between gap-3">
-        <div className="flex items-center gap-3">
+      {/* Franja de acento según el estado de la invitación */}
+      <span
+        aria-hidden="true"
+        className={
+          isPending
+            ? "absolute inset-x-0 top-0 z-10 h-1 bg-linear-to-r from-merlin-gold to-merlin-gold-bright"
+            : "absolute inset-x-0 top-0 z-10 h-1 bg-merlin-accent"
+        }
+      />
+
+      <header
+        className="relative overflow-hidden bg-linear-to-br from-merlin-accent
+        via-merlin-accent-2 to-merlin-ink px-5 pt-6 pb-8"
+      >
+        {/* Textura decorativa de la cabecera */}
+        <RoleIcon
+          aria-hidden="true"
+          className="absolute -right-4 -bottom-8 size-40 text-merlin-surface/15
+          transition-transform duration-500 group-hover:scale-110"
+          strokeWidth={1.1}
+        />
+
+        <div className="relative flex items-start justify-between gap-3">
           <span
             aria-hidden="true"
-            className="grid h-12 w-12 shrink-0 place-items-center rounded-merlin
-            bg-merlin-accent-soft text-merlin-accent"
+            className="grid size-12 shrink-0 place-items-center rounded-merlin
+            bg-merlin-surface/20 text-merlin-surface ring-1 ring-merlin-surface/30
+            backdrop-blur-sm transition-colors duration-300
+            group-hover:bg-merlin-surface/30"
           >
-            <RoleIcon className="h-5 w-5" strokeWidth={1.75} />
+            <RoleIcon className="size-5" strokeWidth={1.75} />
           </span>
 
-          <div className="flex flex-col">
-            <span className="text-xs uppercase tracking-wide text-merlin-faint">
-              Invitación para
-            </span>
-            <span className="font-display text-base font-semibold text-merlin-ink">
-              {roleLabel}
-            </span>
-          </div>
+          <Badge
+            variant={INVITATION_STATUS_VARIANTS[invitation.status]}
+            dot
+            dotClassName={INVITATION_STATUS_DOT[invitation.status]}
+            className="border-transparent bg-merlin-surface/95 shadow-merlin-sm"
+          >
+            {invitation.status}
+          </Badge>
         </div>
 
-        <Badge
-          variant={INVITATION_STATUS_VARIANTS[invitation.status]}
-          dot
-          dotClassName={INVITATION_STATUS_DOT[invitation.status]}
-        >
-          {invitation.status}
-        </Badge>
+        <div className="relative mt-4 flex flex-col gap-1.5">
+          <span
+            className="text-xs font-semibold uppercase tracking-eyebrow
+            text-merlin-surface/75"
+          >
+            Invitación para
+          </span>
+
+          <h3 className="line-clamp-2 font-display text-xl font-semibold leading-snug text-merlin-surface">
+            {roleLabel}
+          </h3>
+        </div>
       </header>
 
-      {/* Vista previa del código: el completo solo se muestra al crearla */}
-      <div
-        className="flex items-center justify-between gap-3 rounded-merlin border
-        border-dashed border-merlin-line-2 bg-merlin-ghost px-4 py-3"
-      >
-        <div className="flex flex-col gap-0.5">
-          <span className="text-xs text-merlin-faint">Código</span>
-          <span
-            className="font-mono text-xl font-semibold tracking-[0.25em] text-merlin-ink"
-            title="Solo se guardan los últimos 4 caracteres del código"
-          >
-            ••••{invitation.codePreview}
-          </span>
-        </div>
-
-        <span className="max-w-28 text-right text-xs leading-snug text-merlin-faint">
-          El código completo solo se muestra al crearla
-        </span>
-      </div>
-
-      <dl className="flex flex-col gap-2.5 border-b border-merlin-line pb-4">
-        <DetailRow label="Creada">
-          {formatFullDate(invitation.createdAt)}
-        </DetailRow>
-
-        <DetailRow label="Caduca">
-          <span
-            className={cn(
-              isOverdue && "font-medium text-merlin-danger",
-              isExpiringSoon && "font-medium text-merlin-gold-text",
-            )}
-          >
-            {formatFullDate(invitation.expiresAt)}
-            {isOverdue && " · ya venció"}
-            {isExpiringSoon &&
-              ` · vence en ${daysLeft} ${daysLeft === 1 ? "día" : "días"}`}
-          </span>
-        </DetailRow>
-
-        <DetailRow label="Creada por">
-          <PersonChip person={invitation.createdBy} />
-        </DetailRow>
-
-        <DetailRow label="Usada por">
-          {invitation.usedBy ? (
-            <PersonChip person={invitation.usedBy} tone="success" />
-          ) : (
-            <span className="text-sm text-merlin-faint">Aún sin usar</span>
-          )}
-        </DetailRow>
-      </dl>
-
-      <footer className="mt-auto flex items-center justify-between gap-3 border-t border-merlin-line pt-4">
-        <div className="flex items-center gap-1">
-          {onRevoke && isPending ? (
-            <IconButton
-              label={`Revocar la invitación ••••${invitation.codePreview}`}
-              size="sm"
-              onClick={() => onRevoke(invitation)}
+      <div className="flex flex-1 flex-col gap-4 p-5">
+        {/* Vista previa del código: el completo solo se muestra al crearla */}
+        <div
+          className="flex items-center justify-between gap-3 rounded-merlin border
+          border-dashed border-merlin-line-2 bg-merlin-ghost px-4 py-3"
+        >
+          <div className="flex flex-col gap-0.5">
+            <span className="text-xs uppercase tracking-eyebrow text-merlin-faint">
+              Código
+            </span>
+            <span
+              className="font-mono text-xl font-semibold tracking-[0.25em] text-merlin-ink"
+              title="Solo se guardan los últimos 4 caracteres del código"
             >
-              <ShieldOff aria-hidden="true" className="h-4 w-4" strokeWidth={1.75} />
-            </IconButton>
-          ) : null}
+              ••••{invitation.codePreview}
+            </span>
+          </div>
+
+          <span className="max-w-28 text-right text-xs leading-snug text-merlin-faint">
+            El código completo solo se muestra al crearla
+          </span>
         </div>
 
-        <span className="text-sm text-merlin-faint">
-          {formatRelativeDate(invitation.createdAt)}
-        </span>
-      </footer>
+        <dl className="flex flex-col gap-2.5">
+          <DetailRow label="Creada">
+            {formatFullDate(invitation.createdAt)}
+          </DetailRow>
+
+          <DetailRow label="Caduca">
+            <span
+              className={cn(
+                isOverdue && "font-medium text-merlin-danger",
+                isExpiringSoon && "font-medium text-merlin-gold-text",
+              )}
+            >
+              {formatFullDate(invitation.expiresAt)}
+              {isOverdue && " · ya venció"}
+              {isExpiringSoon &&
+                ` · vence en ${daysLeft} ${daysLeft === 1 ? "día" : "días"}`}
+            </span>
+          </DetailRow>
+
+          <DetailRow label="Creada por">
+            <PersonChip person={invitation.createdBy} />
+          </DetailRow>
+
+          <DetailRow label="Usada por">
+            {invitation.usedBy ? (
+              <PersonChip person={invitation.usedBy} tone="success" />
+            ) : (
+              <span className="text-sm text-merlin-faint">Aún sin usar</span>
+            )}
+          </DetailRow>
+        </dl>
+
+        <footer className="mt-auto flex items-center justify-between gap-3 pt-1">
+          <div className="flex items-center gap-1">
+            {onRevoke && isPending ? (
+              <IconButton
+                label={`Revocar la invitación ••••${invitation.codePreview}`}
+                size="sm"
+                onClick={() => onRevoke(invitation)}
+              >
+                <ShieldOff aria-hidden="true" className="size-4" strokeWidth={1.75} />
+              </IconButton>
+            ) : null}
+          </div>
+
+          <span className="text-sm text-merlin-faint">
+            {formatRelativeDate(invitation.createdAt)}
+          </span>
+        </footer>
+      </div>
     </article>
   )
 }

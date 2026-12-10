@@ -1,0 +1,99 @@
+import { Wifi } from "lucide-react"
+import { EmptyState } from "@/components/ui/EmptyState"
+import { Pagination } from "@/components/ui/Pagination"
+import type { Installation } from "@/shared/types"
+import { InstallationCard } from "./InstallationCard"
+
+type InstallationsGridProps = {
+  installations: Installation[]
+  loading?: boolean
+  isFiltered: boolean
+  onClearFilters: () => void
+  onView?: (installation: Installation) => void
+  onEdit?: (installation: Installation) => void
+  onDelete?: (installation: Installation) => void
+  pagination: {
+    currentPage: number
+    totalPages: number
+    onPageChange: (page: number) => void
+    firstItem: number
+    lastItem: number
+    total: number
+  }
+}
+
+export function InstallationsGrid({
+  installations,
+  loading = false,
+  isFiltered,
+  onClearFilters,
+  onView,
+  onEdit,
+  onDelete,
+  pagination,
+}: InstallationsGridProps) {
+  if (loading) {
+    return (
+      <div
+        className="grid gap-4 sm:grid-cols-2 sm:gap-5 lg:grid-cols-3"
+        aria-hidden="true"
+      >
+        {[0, 1, 2, 3, 4, 5].map((item) => (
+          <div
+            key={item}
+            className="h-56 animate-pulse rounded-merlin border border-merlin-line
+            bg-merlin-surface/60"
+          />
+        ))}
+      </div>
+    )
+  }
+
+  if (installations.length === 0) {
+    return (
+      <EmptyState
+        icon={<Wifi className="size-12" strokeWidth={1.5} />}
+        title="No encontramos instalaciones"
+        description="Prueba con otra búsqueda o cambia el estado seleccionado."
+        action={
+          isFiltered ? (
+            <button
+              type="button"
+              onClick={onClearFilters}
+              className="rounded-pill border border-merlin-line bg-merlin-surface px-4 py-2
+              text-sm font-medium text-merlin-ink transition-colors duration-200
+              hover:border-merlin-accent hover:text-merlin-accent focus-visible:outline-2
+              focus-visible:outline-offset-2 focus-visible:outline-merlin-accent"
+            >
+              Limpiar filtros
+            </button>
+          ) : undefined
+        }
+      />
+    )
+  }
+
+  return (
+    <div className="flex flex-col gap-6">
+      <div className="grid gap-4 sm:grid-cols-2 sm:gap-5 lg:grid-cols-3">
+        {installations.map((installation) => (
+          <InstallationCard
+            key={installation.id}
+            installation={installation}
+            onView={onView}
+            onEdit={onEdit}
+            onDelete={onDelete}
+          />
+        ))}
+      </div>
+
+      <Pagination
+        currentPage={pagination.currentPage}
+        totalPages={pagination.totalPages}
+        onPageChange={pagination.onPageChange}
+        label="Paginación de instalaciones"
+        summary={`Mostrando ${pagination.firstItem}–${pagination.lastItem} de ${pagination.total} instalaciones`}
+      />
+    </div>
+  )
+}
