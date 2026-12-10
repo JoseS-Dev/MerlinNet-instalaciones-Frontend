@@ -12,6 +12,7 @@ import { Badge } from "@/components/ui/Badge"
 import { Button } from "@/components/ui/Button"
 import { IconButton } from "@/components/ui/IconButton"
 import { formatCalendarDate } from "@/shared/lib/function"
+import { Link } from "react-router-dom"
 import type { Installation } from "@/shared/types"
 
 type InstallationCardProps = {
@@ -187,14 +188,17 @@ export function InstallationCard({
 
         <footer className="mt-auto flex items-center justify-between gap-2 pt-1">
           <div className="flex items-center gap-1">
-            <IconButton
-              label={`Editar instalación de ${installation.nameClient} (próximamente)`}
-              size="sm"
-              onClick={() => onEdit?.(installation)}
-              disabled={!onEdit}
-            >
-              <Pencil aria-hidden="true" className="size-4" strokeWidth={1.75} />
-            </IconButton>
+            
+            <Link to={`/installations/editar/${installation.id}`}>
+              <IconButton
+                label={`Editar instalación de ${installation.nameClient} (próximamente)`}
+                size="sm"
+                onClick={() => onEdit?.(installation)}
+                disabled={!onEdit}
+              >
+                <Pencil aria-hidden="true" className="size-4" strokeWidth={1.75} />
+              </IconButton>
+            </Link>
 
             <IconButton
               label={`Eliminar instalación de ${installation.nameClient}`}
