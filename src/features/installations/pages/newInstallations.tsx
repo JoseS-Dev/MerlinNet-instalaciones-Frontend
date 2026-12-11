@@ -1,50 +1,22 @@
 import { useNavigate } from "react-router-dom"
-import {
-  ArrowLeft,
-  ArrowRight,
-  Construction,
-} from "lucide-react"
+import { ArrowLeft, ArrowRight, Save } from "lucide-react"
 import { Button } from "@/components/ui/Button"
 import { NetworkLines } from "@/components/ui/NetworkLines"
 import { AddressStep } from "@/features/installations/components/AddressStep"
+import { ArchivesStep } from "@/features/installations/components/ArchivesStep"
 import { ClientDataStep } from "@/features/installations/components/ClientDataStep"
 import { InstallationStepper } from "@/features/installations/components/InstallationStepper"
+import { TechnicalDataStep } from "@/features/installations/components/TechnicalDataStep"
 import {
   INSTALLATION_STEPS,
   useInstallationWizard,
 } from "@/features/installations/hooks/useInstallationWizard"
+import { SweetAlert } from "@/shared/ui/SweetAlert"
 import { LogoCenter } from "../components/ContainerLeft/LogoCenter"
 import { NetworkDegraded } from "../components/ContainerLeft/NetworkDegraded"
 import { NewInstallationsHeader } from "../components/ContainerLeft/newInstallationHeader"
 import { NewInstallationsFooter } from "../components/ContainerLeft/NewInstallationFooter"
 
-
-// Placeholder de los pasos que todavía no se han construido
-function StepPlaceholder() {
-  return (
-    <div
-      className="flex h-full min-h-48 flex-col items-center justify-center gap-4
-      rounded-merlin border border-dashed border-merlin-line-2 bg-merlin-surface/60
-      px-6 py-10 text-center"
-    >
-      <span
-        aria-hidden="true"
-        className="grid size-14 place-items-center rounded-merlin
-        bg-merlin-accent-soft text-merlin-accent"
-      >
-        <Construction className="size-7" strokeWidth={1.5} />
-      </span>
-
-      <h3 className="font-display text-lg font-semibold text-merlin-ink">
-        Paso en construcción
-      </h3>
-
-      <p className="max-w-sm text-sm leading-relaxed text-merlin-muted">
-        Este paso se habilitará en la siguiente parte del formulario.
-      </p>
-    </div>
-  )
-}
 
 /**
  * Vista de creación de instalaciones.
@@ -58,11 +30,33 @@ export function NewInstallations() {
   const wizard = useInstallationWizard()
   const totalSteps = INSTALLATION_STEPS.length
 
-  const { step, currentStep, isLastStep, goNext, goBack, goToStep, isCurrentStepValid } =
-    wizard
+  const {
+    step,
+    currentStep,
+    isLastStep,
+    goNext,
+    goBack,
+    goToStep,
+    isCurrentStepValid,
+    isSubmitting,
+    submitError,
+    submitInstallation,
+  } = wizard
 
   // Solo se avanza si el paso actual es válido, y nunca más allá del último
   const nextDisabled = isLastStep || !isCurrentStepValid
+
+  // En el último paso se envía la instalación al backend
+  const handleSave = async () => {
+    const result = await submitInstallation()
+    if (!result.success) return
+
+    await SweetAlert.success(
+      "Instalación creada",
+      "Los datos de la instalación se guardaron correctamente.",
+    )
+    navigate("/admin/instalaciones")
+  }
 
   return (
     <main
@@ -73,8 +67,9 @@ export function NewInstallations() {
       {/* Panel izquierdo: marca                                             */}
       {/* ---------------------------------------------------------------- */}
       <aside
-        className="relative flex flex-col overflow-hidden bg-merlin-ink px-7 py-10
-        text-merlin-surface sm:px-12 lg:h-full lg:w-[38%] lg:px-14 lg:py-14"
+        className="relative flex flex-col gap-6 overflow-hidden bg-merlin-ink px-5 py-7
+        text-merlin-surface sm:gap-8 sm:px-10 sm:py-10
+        lg:h-full lg:w-[38%] lg:gap-0 lg:px-14 lg:py-14"
       >
         {/* Líneas de red decorativas (fondo animado) */}
         <NetworkLines />
@@ -107,7 +102,7 @@ export function NewInstallations() {
                 Paso {step + 1} de {totalSteps}
               </span>
 
-              <h2 className="font-display text-2xl font-semibold text-merlin-ink sm:text-2xl">
+              <h2 className="font-display text-xl font-semibold text-merlin-ink sm:text-2xl">
                 {currentStep.label}
               </h2>
 
@@ -123,41 +118,58 @@ export function NewInstallations() {
 
             {/* Contenido del paso (ocupa el alto restante en escritorio) */}
             <div className="mt-4 flex min-h-0 flex-col lg:flex-1">
-              {step === 1 && <ClientDataStep wizard={wizard} />}
-              {step === 0 && <AddressStep wizard={wizard} />}
-              {step >= 2 && <StepPlaceholder />}
+              {step === 0 && <ClientDataStep wizard={wizard} />}
+              {step === 1 && <AddressStep wizard={wizard} />}
+              {step === 2 && <TechnicalDataStep wizard={wizard} />}
+              {step === 3 && <ArchivesStep wizard={wizard} />}
             </div>
           </div>
         </div>
 
         {/* Acciones del asistente */}
-        <footer className="border-t h-32 flex items-center justify-center border-merlin-line bg-merlin-surface px-5 py-3 sm:px-8">
-          <div className="flex w-full items-center justify-between gap-3">
-            <Button
-              variant="secondary"
-              onClick={goBack}
-              disabled={step === 0}
-              className="w-42 sm:w-64"
-              startIcon={<ArrowLeft aria-hidden="true" className="size-4" strokeWidth={1.75} />}
-            >
-              Anterior
-            </Button>
+        <footer className="border-t border-merlin-line bg-merlin-surface px-4 py-3 sm:px-8">
+          <div className="flex w-full flex-col gap-2">
+            {isLastStep && submitError && (
+              <p role="alert" className="text-xs text-merlin-danger sm:text-sm">
+                {submitError}
+              </p>
+            )}
 
-            <div className="flex items-center gap-3">
-              {!isCurrentStepValid && (
-                <span className="hidden text-sm text-merlin-faint sm:block">
-                  Completa los campos obligatorios
-                </span>
-              )}
-
+            <div className="flex w-full flex-col gap-2 sm:flex-row sm:items-center sm:justify-between sm:gap-3">
               <Button
-                onClick={goNext}
-                disabled={nextDisabled}
-                className="w-42 sm:w-64"
-                endIcon={<ArrowRight aria-hidden="true" className="size-4" strokeWidth={1.75} />}
+                variant="secondary"
+                onClick={goBack}
+                disabled={step === 0 || isSubmitting}
+                className="w-full sm:w-52"
+                startIcon={<ArrowLeft aria-hidden="true" className="size-4" strokeWidth={1.75} />}
               >
-                {isLastStep ? "Finalizar" : "Siguiente"}
+                Anterior
               </Button>
+
+              <div className="flex w-full items-center justify-end gap-3 sm:w-auto">
+                {!isCurrentStepValid && !isLastStep && (
+                  <span className="hidden text-sm text-merlin-faint lg:block">
+                    Completa los campos obligatorios
+                  </span>
+                )}
+
+                <Button
+                  onClick={isLastStep ? handleSave : goNext}
+                  disabled={!isLastStep && nextDisabled}
+                  isLoading={isSubmitting}
+                  loadingLabel="Guardando…"
+                  className="w-full sm:w-64"
+                  endIcon={
+                    isLastStep ? (
+                      <Save aria-hidden="true" className="size-4" strokeWidth={1.75} />
+                    ) : (
+                      <ArrowRight aria-hidden="true" className="size-4" strokeWidth={1.75} />
+                    )
+                  }
+                >
+                  {isLastStep ? "Guardar instalación" : "Siguiente"}
+                </Button>
+              </div>
             </div>
           </div>
         </footer>
