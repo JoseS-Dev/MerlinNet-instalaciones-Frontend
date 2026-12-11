@@ -12,6 +12,7 @@ import { Badge } from "@/components/ui/Badge"
 import { Button } from "@/components/ui/Button"
 import { IconButton } from "@/components/ui/IconButton"
 import { formatCalendarDate } from "@/shared/lib/function"
+import { cn } from "@/shared/lib/cn"
 import { Link } from "react-router-dom"
 import type { Installation } from "@/shared/types"
 
@@ -22,6 +23,11 @@ type InstallationCardProps = {
   /** Se conectará cuando exista la vista de edición. */
   onEdit?: (installation: Installation) => void
   onDelete?: (installation: Installation) => void
+  /**
+   * Muestra las acciones de editar y eliminar. Se desactiva en vistas de solo
+   * lectura, como la del usuario técnico.
+   */
+  canManage?: boolean
 }
 
 /**
@@ -33,6 +39,7 @@ export function InstallationCard({
   onView,
   onEdit,
   onDelete,
+  canManage = true,
 }: InstallationCardProps) {
   const planName = installation.subscriptionPlan?.name?.trim() || "Sin plan"
   const teamName = installation.team?.nameTeam?.trim() || "Sin cuadrilla"
@@ -186,30 +193,36 @@ export function InstallationCard({
           </div>
         </dl>
 
-        <footer className="mt-auto flex items-center justify-between gap-2 pt-1">
-          <div className="flex items-center gap-1">
-            
-            <Link to={`/installations/editar/${installation.id}`}>
-              <IconButton
-                label={`Editar instalación de ${installation.nameClient} (próximamente)`}
-                size="sm"
-                onClick={() => onEdit?.(installation)}
-                disabled={!onEdit}
-              >
-                <Pencil aria-hidden="true" className="size-4" strokeWidth={1.75} />
-              </IconButton>
-            </Link>
+        <footer
+          className={cn(
+            "mt-auto flex items-center gap-2 pt-1",
+            canManage ? "justify-between" : "justify-end",
+          )}
+        >
+          {canManage && (
+            <div className="flex items-center gap-1">
+              <Link to={`/installations/editar/${installation.id}`}>
+                <IconButton
+                  label={`Editar instalación de ${installation.nameClient} (próximamente)`}
+                  size="sm"
+                  onClick={() => onEdit?.(installation)}
+                  disabled={!onEdit}
+                >
+                  <Pencil aria-hidden="true" className="size-4" strokeWidth={1.75} />
+                </IconButton>
+              </Link>
 
-            <IconButton
-              label={`Eliminar instalación de ${installation.nameClient}`}
-              size="sm"
-              variant="danger"
-              onClick={() => onDelete?.(installation)}
-              disabled={!onDelete}
-            >
-              <Trash2 aria-hidden="true" className="size-4" strokeWidth={1.75} />
-            </IconButton>
-          </div>
+              <IconButton
+                label={`Eliminar instalación de ${installation.nameClient}`}
+                size="sm"
+                variant="danger"
+                onClick={() => onDelete?.(installation)}
+                disabled={!onDelete}
+              >
+                <Trash2 aria-hidden="true" className="size-4" strokeWidth={1.75} />
+              </IconButton>
+            </div>
+          )}
 
           <Button
             variant="secondary"

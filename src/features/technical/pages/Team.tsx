@@ -1,4 +1,5 @@
 import { TechnicalLayout } from "@/app/layouts/GeneralLayout"
+import { Link } from "react-router-dom"
 import { Search, Plus } from "lucide-react" 
 
 export function TechnicalTeam() {
@@ -36,15 +37,15 @@ export function TechnicalTeam() {
                   focus:outline-none focus:ring-2 focus:ring-merlin-accent/30"
                 />
               </div>
-              <button
-                type="button"
+              <Link
+                to="/technical/instalaciones/nueva"
                 className="inline-flex h-12 shrink-0 items-center justify-center gap-2 rounded-merlin bg-merlin-accent-2 px-5 
                 font-semibold text-merlin-ink transition-colors duration-200 cursor-pointer hover:bg-merlin-accent 
                hover:text-merlin-surface focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-merlin-gold-bright"
               >
                 Nueva Instalación
                 <Plus className="h-4 w-4" strokeWidth={2} />
-              </button>
+              </Link>
             </div>
           </article>
         </div>

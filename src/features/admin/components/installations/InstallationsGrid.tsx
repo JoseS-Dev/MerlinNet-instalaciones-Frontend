@@ -12,6 +12,8 @@ type InstallationsGridProps = {
   onView?: (installation: Installation) => void
   onEdit?: (installation: Installation) => void
   onDelete?: (installation: Installation) => void
+  /** Oculta editar y eliminar en vistas de solo lectura, como la del técnico. */
+  canManage?: boolean
   pagination: {
     currentPage: number
     totalPages: number
@@ -30,6 +32,7 @@ export function InstallationsGrid({
   onView,
   onEdit,
   onDelete,
+  canManage = true,
   pagination,
 }: InstallationsGridProps) {
   if (loading) {
@@ -83,6 +86,7 @@ export function InstallationsGrid({
             onView={onView}
             onEdit={onEdit}
             onDelete={onDelete}
+            canManage={canManage}
           />
         ))}
       </div>
