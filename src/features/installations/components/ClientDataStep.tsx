@@ -163,15 +163,14 @@ export function ClientDataStep({ wizard }: ClientDataStepProps) {
             >
               <Input
                 id="client-phone"
-                inputMode="numeric"
                 value={form.mainPhoneNumber}
                 onChange={(event) =>
                   updateField(
                     "mainPhoneNumber",
-                    event.target.value.replace(/\D/g, "").slice(0, 10),
+                    event.target.value.replace(/^(?:[0-9] ?){6,14}[0-9]$/, "").slice(0, 13),
                   )
                 }
-                placeholder="4141234567"
+                placeholder="04144204521"
                 autoComplete="off"
                 invalid={Boolean(fieldError("mainPhoneNumber"))}
                 startIcon={<Phone className="size-4" strokeWidth={1.75} />}
@@ -186,12 +185,11 @@ export function ClientDataStep({ wizard }: ClientDataStepProps) {
             >
               <Input
                 id="client-secondary-phone"
-                inputMode="numeric"
                 value={form.secondaryPhoneNumber}
                 onChange={(event) =>
                   updateField(
                     "secondaryPhoneNumber",
-                    event.target.value.replace(/\D/g, "").slice(0, 10),
+                    event.target.value.replace(/^(?:[0-9] ?){6,14}[0-9]$/, "").slice(0, 13),
                   )
                 }
                 placeholder="4249876543"

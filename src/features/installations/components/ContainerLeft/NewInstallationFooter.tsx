@@ -3,14 +3,15 @@ import { Link } from "react-router-dom";
 import { cn } from "@/shared/lib/cn";
 
 const navButtonBase =
-  "inline-flex h-14 items-center justify-center gap-2 rounded-merlin px-5 " +
-  "text-md font-semibold transition-colors duration-200 cursor-pointer " +
-  "focus-visible:outline-2 focus-visible:outline-offset-4"
+  "inline-flex h-12 items-center justify-center gap-2 rounded-merlin px-4 " +
+  "text-sm font-semibold transition-colors duration-200 cursor-pointer " +
+  "focus-visible:outline-2 focus-visible:outline-offset-4 " +
+  "sm:h-14 sm:px-5 sm:text-md"
 
 export function NewInstallationsFooter({ navigate }: { navigate: (delta: number) => void }) {
     return (
         <>
-            <footer className="relative z-10 flex flex-col gap-3 sm:flex-row">
+            <footer className="relative z-10 grid grid-cols-2 gap-2 sm:gap-3">
               <button
                 type="button"
                 onClick={() => navigate(-1)}
@@ -34,7 +35,8 @@ export function NewInstallationsFooter({ navigate }: { navigate: (delta: number)
                   "focus-visible:outline-merlin-gold-bright",
                 )}
               >
-                Ir a la landing
+                <span className="sm:hidden">Inicio</span>
+                <span className="hidden sm:inline">Ir a la landing</span>
                 <ArrowUpRight aria-hidden="true" className="size-4" strokeWidth={1.75} />
               </Link>
             </footer>

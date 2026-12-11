@@ -1,6 +1,6 @@
 export function LogoCenter(){
     return (
-        <div className="relative z-10 flex flex-1 items-center justify-center py-14">
+        <div className="relative z-10 hidden flex-1 items-center justify-center py-14 lg:flex">
           <div className="relative grid place-items-center">
             {/* Halo suave detrás del logo */}
             <div
