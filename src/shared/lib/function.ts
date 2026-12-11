@@ -1,14 +1,16 @@
 import { UserRole } from "../config/enum"
-import { API_URL } from "../config/constant"
+import { API_URL, UPLOADS_URL } from "../config/constant"
 import {
   dispatchUnauthorized,
   getAccessToken,
   refreshSession
 } from "@/shared/lib/session-client";
 import { ApiError } from "./error";
-import { PASSWORD_MIN_LENGTH } from "../config/constant";
+import { DROP_REGEX } from "../validate/registerValidation";
+import { PASSWORD_MIN_LENGTH, DROP_LIMIT } from "../config/constant";
 import type { PasswordStrength } from "@/shared/config/common"
 import type { User } from "../types";
+import type { AddressStepForm } from "./installations";
 
 interface FetchOptions extends RequestInit {
   timeout?: number;
@@ -177,7 +179,7 @@ export function resolveAssetUrl(path: string): string {
 
   const normalized = path.startsWith("/") ? path : `/${path}`
 
-  return `${API_URL.replace(/\/$/, "")}${normalized}`
+  return `${UPLOADS_URL.replace(/\/$/, "")}${normalized}`
 }
 
 export function formatDate(date = new Date()): string {
@@ -347,4 +349,61 @@ export function buildPageItems(
   items.push(total)
 
   return items
+}
+
+// Toma el primer valor de texto disponible entre varias claves de Nominatim
+function pickPart(parts: Record<string, unknown>, keys: string[]) {
+  for (const key of keys) {
+    const value = parts[key]
+    if (typeof value === "string" && value.trim()) return value.trim()
+  }
+
+  return ""
+}
+
+export function addressFromProperties(properties: unknown): AddressStepForm | null {
+  if (!properties || typeof properties !== "object") return null
+
+  const record = properties as Record<string, unknown>
+  const parts =
+    record.address && typeof record.address === "object"
+      ? (record.address as Record<string, unknown>)
+      : {}
+
+  const urbanization = pickPart(parts, [
+    "suburb",
+    "neighbourhood",
+    "city_district",
+    "quarter",
+    "village",
+    "hamlet",
+  ])
+  const street = pickPart(parts, [
+    "road",
+    "pedestrian",
+    "footway",
+    "path",
+    "residential",
+  ])
+  const houseNumber = pickPart(parts, ["house_number", "building"])
+
+  const composed = [urbanization, street, houseNumber].filter(Boolean).join(", ")
+  const displayName =
+    typeof record.display_name === "string" ? record.display_name.trim() : ""
+  const addressComplete = composed || displayName
+
+  if (!addressComplete) return null
+
+  return { urbanization, street, houseNumber, addressComplete }
+}
+
+// Valida un campo del tramo del drop (opcional, no negativo, máximo 2 decimales)
+export function validateDrop(value: string) {
+  const trimmed = value.trim()
+  if (!trimmed) return undefined
+
+  if (!DROP_REGEX.test(trimmed)) return "Usa solo números con máximo 2 decimales"
+  if (Number(trimmed) > DROP_LIMIT) return "El valor excede el límite permitido"
+
+  return undefined
 }

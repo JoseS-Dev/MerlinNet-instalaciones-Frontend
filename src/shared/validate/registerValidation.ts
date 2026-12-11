@@ -4,6 +4,13 @@ export type validationError<T> = Partial<Record<keyof T, string>>
 
 export const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 
+// La cédula se normaliza a mayúsculas antes de validar
+export const IDENTIFICATION_REGEX = /^[VEJPG]-?\d{6,10}$/
+export const PHONE_REGEX = /^\+(?:[0-9] ?){6,14}[0-9]$/
+
+// El backend acepta hasta 2 decimales en el tramo del drop
+export const DROP_REGEX = /^\d+(\.\d{1,2})?$/
+
 export const validateCreateUserInternal = (data: CreateUserBaseDto): validationError<CreateUserBaseDto> => {
     const errors: validationError<CreateUserBaseDto> = {}
 

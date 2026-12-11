@@ -236,6 +236,9 @@ body {
 }
 
 .installation-map .leaflet-control-geocoder-form input {
+  padding: 6px 12px;
+  width: 100%;
+  outline: none;
   color: var(--color-merlin-ink);
 }
 
