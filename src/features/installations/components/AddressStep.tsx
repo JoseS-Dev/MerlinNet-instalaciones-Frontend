@@ -1,4 +1,4 @@
-import { MapPin, X } from "lucide-react"
+import { MapPin, MapPinned, X } from "lucide-react"
 import { Field } from "@/components/ui/Field"
 import { Input } from "@/components/ui/Input"
 import { TextArea } from "@/components/ui/TextArea"
@@ -35,10 +35,26 @@ export function AddressStep({ wizard }: AddressStepProps) {
       </div>
 
       {/* Campos de la dirección (40%) */}
-      <div className="flex min-h-0 flex-col gap-4 lg:col-span-2">
+      <div className="flex min-h-0 flex-col justify-between gap-4 lg:col-span-2">
+        {/* Presentación del paso: contexto de por qué importa la ubicación */}
+        <div className="flex items-center justify-between gap-2.5 text-center">
+          <span
+            aria-hidden="true"
+            className="grid size-20 place-items-center rounded-full bg-merlin-accent-soft
+            text-merlin-accent ring-1 ring-merlin-accent/20"
+          >
+            <MapPinned className="size-8" strokeWidth={1.75} />
+          </span>
+
+          <p className="max-w-xl text-md text-justify leading-relaxed text-merlin-muted">
+            El técnico debe llegar sin vueltas. Busca la dirección o marca el
+            punto exacto en el mapa: la dirección se completa sola.
+          </p>
+        </div>
+
         <FormSection
           title="Dirección"
-          description="Busca la dirección o marca el punto en el mapa; los campos se completan solos y puedes ajustarlos."
+          description="Revisa los datos detectados y ajusta lo que haga falta."
           className="lg:flex-1"
         >
           <div className="grid gap-4">
@@ -104,7 +120,7 @@ export function AddressStep({ wizard }: AddressStepProps) {
             >
               <TextArea
                 id="address-complete"
-                rows={2}
+                rows={18}
                 value={address.addressComplete}
                 onChange={(event) => updateAddressField("addressComplete", event.target.value)}
                 maxLength={limits.addressCompleteLimit}

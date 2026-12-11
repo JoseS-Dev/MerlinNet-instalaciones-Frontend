@@ -4,11 +4,8 @@ import { geocoder, geocoders } from "leaflet-control-geocoder"
 import { Crosshair, Loader2 } from "lucide-react"
 import "leaflet/dist/leaflet.css"
 import "leaflet-control-geocoder/dist/Control.Geocoder.css"
-import type {
-  AddressStepForm,
-  GeoPoint,
-  ResolvedAddress,
-} from "@/features/installations/hooks/useInstallationWizard"
+import type { GeoPoint, ResolvedAddress } from "@/shared/lib/installations"
+import { addressFromProperties } from "@/shared/lib/function"
 import { cn } from "@/shared/lib/cn"
 
 interface AddressMapProps {
@@ -24,6 +21,11 @@ const DEFAULT_CENTER: L.LatLngExpression = [10.4806, -66.9036]
 const DEFAULT_ZOOM = 12
 const FOCUS_ZOOM = 17
 
+// `reverse()` no recibe el zoom del mapa sino la escala en píxeles, y Nominatim
+// la traduce a zoom con `log2(escala / 256)`. Este valor pide el máximo nivel
+// de detalle (zoom 18), que es el que devuelve calle y número de casa.
+const REVERSE_SCALE = 256 * 2 ** 18
+
 // Pin del punto elegido, dibujado como SVG para no depender de las imágenes
 // por defecto de Leaflet (que se rompen con los empaquetadores).
 const MARKER_ICON = L.divIcon({
@@ -35,56 +37,6 @@ const MARKER_ICON = L.divIcon({
   iconSize: [36, 46],
   iconAnchor: [18, 44],
 })
-
-// Toma el primer valor de texto disponible entre varias claves de Nominatim
-function pickPart(parts: Record<string, unknown>, keys: string[]) {
-  for (const key of keys) {
-    const value = parts[key]
-    if (typeof value === "string" && value.trim()) return value.trim()
-  }
-
-  return ""
-}
-
-/**
- * Convierte la respuesta de Nominatim en los campos del formulario.
- * Devuelve `null` si no hay suficiente información para armar la dirección.
- */
-function addressFromProperties(properties: unknown): AddressStepForm | null {
-  if (!properties || typeof properties !== "object") return null
-
-  const record = properties as Record<string, unknown>
-  const parts =
-    record.address && typeof record.address === "object"
-      ? (record.address as Record<string, unknown>)
-      : {}
-
-  const urbanization = pickPart(parts, [
-    "suburb",
-    "neighbourhood",
-    "city_district",
-    "quarter",
-    "village",
-    "hamlet",
-  ])
-  const street = pickPart(parts, [
-    "road",
-    "pedestrian",
-    "footway",
-    "path",
-    "residential",
-  ])
-  const houseNumber = pickPart(parts, ["house_number", "building"])
-
-  const composed = [urbanization, street, houseNumber].filter(Boolean).join(", ")
-  const displayName =
-    typeof record.display_name === "string" ? record.display_name.trim() : ""
-  const addressComplete = composed || displayName
-
-  if (!addressComplete) return null
-
-  return { urbanization, street, houseNumber, addressComplete }
-}
 
 /**
  * Mapa de Leaflet para elegir la ubicación de la instalación.
@@ -139,6 +91,7 @@ export function AddressMap({ location, onSelect, className }: AddressMapProps) {
 
     const reverseGeocoder = geocoders.nominatim({
       geocodingQueryParams: { "accept-language": "es" },
+      reverseQueryParams: { "accept-language": "es" },
     })
 
     // Coloca (o mueve) el pin del punto elegido
@@ -173,7 +126,7 @@ export function AddressMap({ location, onSelect, className }: AddressMapProps) {
         try {
           const [result] = await reverseGeocoder.reverse(
             { lat: latlng.lat, lng: latlng.lng },
-            map.getZoom(),
+            REVERSE_SCALE,
           )
 
           if (requestId !== requestIdRef.current || !isMountedRef.current) return
@@ -293,7 +246,7 @@ export function AddressMap({ location, onSelect, className }: AddressMapProps) {
         type="button"
         onClick={locateMe}
         title="Usar mi ubicación actual"
-        className="absolute right-3 top-3 z-[950] inline-flex size-10 items-center justify-center
+        className="absolute right-3 top-3 z-950 inline-flex size-10 items-center justify-center
         rounded-merlin border border-merlin-line bg-merlin-surface text-merlin-ink
         shadow-merlin transition-colors duration-200 hover:bg-merlin-accent-soft
         focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-merlin-accent"
@@ -304,7 +257,7 @@ export function AddressMap({ location, onSelect, className }: AddressMapProps) {
       {/* Estado del geocodificador */}
       {status === "loading" && (
         <span
-          className="absolute bottom-4 left-3 z-[950] inline-flex items-center gap-2
+          className="absolute bottom-4 left-3 z-950 inline-flex items-center gap-2
           rounded-pill border border-merlin-line bg-merlin-surface/95 px-3 py-1.5
           text-xs font-medium text-merlin-ink shadow-merlin"
         >
@@ -316,7 +269,7 @@ export function AddressMap({ location, onSelect, className }: AddressMapProps) {
       {message && status !== "loading" && (
         <p
           role="status"
-          className="absolute bottom-4 left-3 z-[950] max-w-[calc(100%-1.5rem)]
+          className="absolute bottom-4 left-3 z-950 max-w-[calc(100%-1.5rem)]
           rounded-merlin border border-merlin-line bg-merlin-surface/95 px-3 py-2
           text-xs text-merlin-muted shadow-merlin"
         >

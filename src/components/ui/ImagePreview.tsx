@@ -38,6 +38,10 @@ export function ImagePreview({ src, alt, label, className }: ImagePreviewProps) 
             src={url}
             alt={alt}
             loading="lazy"
+            // Igual que el enlace "Abrir" (`rel="noreferrer"`): algunos servidores
+            // de archivos bloquean las imágenes incrustadas por el `Referer` y solo
+            // responden bien al abrirlas directamente.
+            referrerPolicy="no-referrer"
             onError={() => setHasError(true)}
             className="aspect-4/3 w-full object-cover transition-transform duration-300
             hover:scale-[1.03]"

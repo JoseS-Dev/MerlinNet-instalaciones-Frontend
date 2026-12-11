@@ -22,7 +22,6 @@ import { INSTALLATION_TYPE_LABELS } from "@/shared/config/common"
 import { EmptyHint } from "@/components/ui/EmptyHint"
 import { DetailRowAdmin, DetailSection } from "@/components/ui/DetailRow"
 import { formatCalendarDate, formatFullDate, formatTime } from "@/shared/lib/function"
-import { UPLOADS_URL } from "@/shared/config/constant"
 import type { Installation } from "@/shared/types"
 
 interface InstallationDetailsModalProps {
@@ -53,8 +52,13 @@ export function InstallationDetailsModal({
       ).filter((row): row is [string, string] => Boolean(row[1]))
     : []
 
-  const napArchives = technicalData?.urlsArchives?.filter(Boolean) ?? []
-  const identificationUrl = `${UPLOADS_URL}/identificationes/${installation.urlIdentificationClient}`
+  // Se guardan rutas relativas: `ImagePreview` las resuelve con `resolveAssetUrl`.
+  // Ojo con no formar `${UPLOADS_URL}/...` aquí, porque un valor ya absoluto o
+  // vacío terminaría produciendo URLs inválidas (`.../undefined`).
+  const identificationUrl = installation.urlIdentificationClient?.trim() ?? ""
+  const napArchives = (technicalData?.urlsArchives ?? []).filter(
+    (archive): archive is string => Boolean(archive?.trim()),
+  )
   const hasArchives = Boolean(identificationUrl) || napArchives.length > 0
   const archiveCount = napArchives.length + (identificationUrl ? 1 : 0)
 
@@ -227,7 +231,7 @@ export function InstallationDetailsModal({
             {napArchives.map((archive, index) => (
               <ImagePreview
                 key={`${archive}-${index}`}
-                src={`${UPLOADS_URL}/naps/${archive}`}
+                src={archive}
                 alt={`Archivo NAP ${index + 1} de ${installation.nameClient}`}
                 label={`NAP ${index + 1}`}
               />

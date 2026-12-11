@@ -56,10 +56,10 @@ export const routesConfig = [
             {path: '/admin/equipos', element: <AdminTeam />},
             {path: '/admin/usuarios', element: <AdminUsers />},
             {path: '/admin/notificaciones', element: <AdminNotifications />},
+            {path: '/admin/instalaciones/nueva', element: <NewInstallations />},
         ]
     },
 
-    {path: '/admin/instalaciones/nueva', element: <NewInstallations />},
     {path: '/admin/instalaciones/editar/:id', element: <EditInstallations />},
 
     // Vistas del panel de administración
