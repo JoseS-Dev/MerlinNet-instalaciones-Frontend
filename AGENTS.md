@@ -1,41 +1,144 @@
 # AGENTS.md
 
-Marketing site for MerlinNet Instalaciones (Spanish UI). React 19 + TypeScript + Vite, currently a skeleton with a single `/` route.
+Guía técnica del frontend de **MerlinNet Instalaciones**. Interfaz en español: landing pública, autenticación, panel de administración, panel técnico y asistente de instalaciones.
 
-## Commands
+## Stack
 
-Package manager is **pnpm** (`pnpm-lock.yaml`); don't add npm/yarn lockfiles.
+- React 19.3 + TypeScript ~7 + Vite 8 (Rolldown).
+- React Router 7 (`react-router-dom`) con rutas declarativas en `src/app/Router.tsx`.
+- Tailwind CSS v4 vía `@tailwindcss/vite` (configuración CSS-first, sin `tailwind.config.js`).
+- Librerías ya instaladas: `lucide-react`, `socket.io-client`, `leaflet` + `leaflet-control-geocoder`, `sweetalert2`, `react-spinners`, `clsx`, `tailwind-merge`, `react-router-hash-link`.
+- React Compiler activo con `@rolldown/plugin-babel` + `babel-plugin-react-compiler`.
+- Linter: Oxlint (no ESLint). No hay runner de tests ni CI.
+
+## Comandos
+
+El gestor de paquetes es **pnpm** (`pnpm-lock.yaml`). No agregues lockfiles de npm o yarn.
 
 - `pnpm install`
-- `pnpm dev`
-- `pnpm build` — `tsc -b && vite build`; this is the only typecheck, so run it after non-trivial TS changes.
-- `pnpm lint` — Oxlint, not ESLint. No autofix script and type-aware rules are not enabled.
-- `pnpm preview`
-- No test runner or CI is configured. Don't invent test commands.
+- `pnpm dev` — servidor de desarrollo con HMR.
+- `pnpm build` — `tsc -b && vite build`. Es el único typecheck; ejecútalo después de cambios TS no triviales.
+- `pnpm lint` — Oxlint. No hay script de autofix y las reglas con tipos no están activas.
+- `pnpm preview` — sirve el build de `dist/`.
 
-## Architecture
+## Variables de entorno
 
-- `src/main.tsx` mounts `<BrowserRouter>` around `<App />`; `src/app/App.tsx` renders `routesConfig` via `useRoutes`.
-- All routes are declared in `src/app/Router.tsx`. Add pages there.
-- Page shells/widgets live in `src/app/layouts/` (e.g. `LayoutStatic`). Layouts are used *inside* page components, not as nested route layouts.
-- New pages go in `src/features/<domain>/pages/<Page>.tsx`, re-exported from that folder's `index.ts` (see `src/features/static/pages/`).
-- Reusable primitives live in `src/components/ui/` (`Header`, `NavBar`, `NetworkLines`); landing-page sections live in `src/components/common/static/` (`Hero`).
-- Import via the `@/*` → `src/*` alias. It is wired in both `tsconfig.app.json` and Vite (`resolve.tsconfigPaths`); don't use long relative paths.
-- Installed UI libs to reuse before adding dependencies: `react-router-dom`, `react-router-hash-link`, `lucide-react`, `clsx`, `tailwind-merge`, `sweetalert2`, `aos`.
+`src/shared/config/validation/env.ts` valida **todas** las variables al iniciar. Si falta una, la app lanza un error antes de renderizar. Copia `.env.example` a `.env.local`:
 
-## Styling
+```
+VITE_BACKEND_URL        API REST (fetch)
+VITE_WS_URL             servidor Socket.IO
+VITE_UPLOADS_URL        archivos subidos (fotos)
+VITE_SITE_TICKETS_URL   mesa de ayuda
+VITE_SUPPORT_NUMBER     WhatsApp de soporte
+VITE_SUPPORT_EMAIL      correo de soporte
+VITE_INSTAGRAM_URL      Instagram
+VITE_MAIN_SITE_URL      sitio principal
+VITE_PAYMENT_URL        página de pagos
+VITE_ADDRESS_URL        mapa de la empresa
+VITE_WHATSAPP_URL       enlace de WhatsApp
+```
 
-- Tailwind CSS v4 through `@tailwindcss/vite`. There is **no `tailwind.config.js`** — CSS-first config lives in `src/assets/styles/App.css` under `@theme static`.
-- Design tokens (`--color-merlin-*`, `--font-*`, `--text-*`, `--radius-*`, `--shadow-*`) generate utilities such as `bg-merlin-bg`, `text-merlin-ink`, `font-display`, `text-hero`. Add new tokens there instead of arbitrary values.
-- `App.css` is imported once in `src/app/App.tsx`; don't re-import it in components.
-- Fonts (`Inter`, `Manrope`, `Fraunces`, `IBM Plex Mono`) are loaded from Google Fonts in `index.html`; keep that link or the theme falls back to system fonts.
-- Only some `--animate-*` tokens have keyframes (`network-flow`, `node-pulse`, `scroll-cue`, `header-menu-in`); add keyframes before using the others.
+Los valores se consumen solo a través de `src/shared/config/constant.ts`. No uses `import.meta.env` dentro de componentes.
 
-## Toolchain gotchas
+## Estructura del proyecto
 
-- Bleeding-edge stack: TypeScript ~7, Vite 8, React 19.3, Oxlint. Prefer existing patterns over framework assumptions from older versions.
-- `verbatimModuleSyntax` is enabled: use `import type` for type-only imports.
-- `noUnusedLocals`/`noUnusedParameters` are on, so unused variables fail `pnpm build`.
-- React Compiler runs via `@rolldown/plugin-babel` + `babel-plugin-react-compiler` in `vite.config.ts`; keep that plugin chain intact.
-- `README.md` is still the stock Vite template (including its Oxlint advice); trust `package.json`, configs, and this file over it.
-- Default branch is `Main` (capitalized).
+```
+src/
+  main.tsx              monta <BrowserRouter> alrededor de <App />
+  app/
+    App.tsx             importa App.css; envuelve rutas en AuthProvider + NotificationsProvider
+    Router.tsx          TODAS las rutas (lazy + Suspense). Agrega páginas aquí.
+    ProtectedRoute.tsx  guarda por rol; guarda `next` para volver tras el login
+    layouts/            LayoutStatic (público), AdminLayout/TechnicalLayout, AuthShell
+    providers/          AuthProvider, NotificationsProvider (contextos globales)
+  components/
+    ui/                 primitivas reutilizables (Button, Input, Modal, Table-less cards, SideBar...)
+    common/             piezas compartidas entre features (Loaders, 404, métricas, notificaciones)
+  features/
+    static/             landing y páginas legales
+    auth/               login, registro, verificación, cambio y recuperación de contraseña
+    admin/              panel del rol Administrador
+    technical/          panel del rol Técnico (Usuario)
+    installations/      asistente (wizard) de instalaciones, compartido por ambos paneles
+  shared/
+    config/             enum, constant, navigation, common (catálogos y etiquetas), styles
+    lib/                fetchWithToken, session-client, cn, errores, helpers
+    hooks/              useSocket, useModalClose, usePersistentState, paginación
+    types/              tipos de API, auth, instalaciones, materiales, equipos...
+    validate/           expresiones y reglas de validación de formularios
+  assets/styles/App.css tokens de diseño Tailwind v4 y keyframes
+```
+
+Cada feature repite el mismo patrón en capas:
+
+```
+features/<dominio>/
+  api/<recurso>/<recurso>.api.ts     clase de servicio (p. ej. UserService)
+  hooks/<recurso>/useXxx.ts          estado + llamadas + efectos
+  components/<área>/Xxx.tsx          UI del dominio
+  pages/Xxx.tsx                      página; se re-exporta en pages/index.ts
+```
+
+**Flujo de datos:** componente → hook del feature → clase de servicio → `fetchWithToken` → backend. Los componentes no llaman `fetch` directamente y no guardan lógica de red.
+
+## Autenticación y sesión
+
+- `AuthProvider` expone `user`, `accessToken`, `isLoading`, `login`, `logout`, `exitToLanding`, `refreshUser`, `setUser` vía `useAuth()`.
+- El **access token vive en memoria** (`src/shared/lib/session-client.ts`), no en localStorage. El refresh token va en cookie `httpOnly`.
+- Al montar, `AuthProvider` llama a `POST /sessions/refresh` (timeout 8 s) y luego carga el usuario con `getUserById`.
+- El token se renueva solo, según su `exp`, 60 s antes de expirar.
+- `fetchWithToken` agrega el `Bearer`, usa `credentials: 'include'`, timeout de 15 s y reintenta GET una vez. Ante 401 intenta refrescar una vez y repite la petición; si falla, emite `auth:unauthorized`, que limpia la sesión y redirige a `/login?next=...`.
+- `ProtectedRoute` recibe `allowedRoles: UserRole[]`. Rol sin permiso → redirige al inicio de su propio panel (`getHomePath`).
+
+## Rutas principales
+
+| Ruta | Vista |
+| --- | --- |
+| `/`, `/terminos`, `/politicas` | Landing y legales (público) |
+| `/login`, `/registro`, `/validar-invitacion`, `/verificar-cuenta`, `/cambiar-contraseña`, `/recuperar-contraseña` | Autenticación |
+| `/admin/*` | Panel Administrador: inicio, instalaciones, materiales, invitaciones, perfil, suscripciones, equipos, usuarios, notificaciones |
+| `/admin/instalaciones/nueva`, `/admin/instalaciones/editar/:id` | Wizard de instalación |
+| `/technical/*` | Panel Técnico: inicio, perfil, instalaciones, equipos, notificaciones, wizard de instalación |
+| `*` | 404 |
+
+Todas las vistas son `lazy` con fallback `<Loader />`. Añade nuevas páginas al arreglo `routesConfig` dentro del grupo de rol correcto.
+
+## Asistente de instalaciones
+
+`src/features/installations/hooks/useInstallationWizard.ts` contiene el estado y la validación del wizard. Pasos (`INSTALLATION_STEPS`):
+
+1. `client` — datos personales, plan y cuadrilla.
+2. `address` — dirección con mapa Leaflet y geocodificación.
+3. `technical` — datos de red y equipo.
+4. `archives` — fotos de la NAP y materiales usados.
+
+Los límites de cada campo (longitudes, tamaño máximo de foto, máximo de fotos) están en `src/shared/config/constant.ts` y replican las validaciones del backend. La misma vista se usa en ambos paneles.
+
+## Notificaciones en tiempo real
+
+`NotificationsProvider` carga las notificaciones una vez por sesión y abre un único socket en el canal `/notifications` (`useSocket`). Los eventos `notification` se insertan al inicio de la lista. El contador de no leídas se deriva en el proveedor (`unreadCount`, `hasUnread`). Si el socket falla por sesión expirada, renueva la sesión y reconecta una vez.
+
+## Estilos
+
+- No existe `tailwind.config.js`: la configuración vive en `src/assets/styles/App.css` dentro de `@theme static`.
+- Usa los tokens en vez de valores arbitrarios:
+  - Colores: `bg-merlin-bg`, `text-merlin-ink`, `text-merlin-muted`, `bg-merlin-accent`, `text-merlin-gold`, `bg-merlin-danger`, `border-merlin-line`, etc.
+  - Tipografía: `font-display`, `font-serif`, `font-mono`; escalas `text-hero`, `text-section`, `text-body`, `text-card-title`, `text-eyebrow`, `text-label`.
+  - Radios: `rounded-merlin`, `rounded-pill`. Sombras: `shadow-merlin-sm|merlin|merlin-lg`. Contenedor: `max-w-merlin` (1140 px).
+- `App.css` se importa una sola vez en `src/app/App.tsx`; no lo reimportes.
+- Fuentes (`Inter`, `Manrope`, `Fraunces`, `IBM Plex Mono`) se cargan desde Google Fonts en `index.html`. Mantén ese enlace.
+- Las animaciones `--animate-*` solo funcionan si su `@keyframes` existe en `App.css`. Revísalo antes de usar una.
+- Combina clases con `cn()` de `src/shared/lib/cn.ts`.
+
+## Convenciones y trampas del toolchain
+
+- Importa con el alias `@/*` → `src/*` (configurado en `tsconfig.app.json` y Vite). No uses rutas relativas largas.
+- `verbatimModuleSyntax` está activo: usa `import type` para tipos.
+- `noUnusedLocals`/`noUnusedParameters` están activos: variables sin usar rompen `pnpm build`.
+- Textos de interfaz, nombres de dominio y enums están en español (`Administrador`, `Usuario`, `Pendiente`...). Mantén ese idioma.
+- Los enums de `src/shared/config/enum.ts` deben coincidir con los valores que envía el backend (Prisma).
+- Un elemento de menú nuevo necesita entrada en `MENU_ITEMS` (`src/shared/config/navigation.ts`) y su ruta en `Router.tsx`.
+- No rompas la cadena de plugins de `vite.config.ts`: React Compiler depende de `@rolldown/plugin-babel`.
+- La rama por defecto es `Main` (con mayúscula).
+- `README.md` describe el proyecto; el `docs/analisis-y-recomendaciones.md` contiene recomendaciones, no reglas.

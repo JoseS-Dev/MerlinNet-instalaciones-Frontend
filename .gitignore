@@ -29,3 +29,4 @@ dist-ssr
 .freebuff/
 .env.local
 .env
+docs/
