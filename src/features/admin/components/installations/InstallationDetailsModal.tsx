@@ -185,11 +185,11 @@ export function InstallationDetailsModal({
         value={address.houseNumber || "No registrado"}
       />
 
-      {(installation.geoLocationLatitude || installation.geoLocationLongitude) && (
+      {(installation.geolocationLatitude || installation.geolocationLongitude) && (
         <DetailRowAdmin
           icon={<MapPin className="size-4" strokeWidth={1.75} />}
           label="Coordenadas"
-          value={`${installation.geoLocationLatitude ?? "—"}, ${installation.geoLocationLongitude ?? "—"}`}
+          value={`${installation.geolocationLatitude ?? "—"}, ${installation.geolocationLongitude ?? "—"}`}
         />
       )}
     </DetailSection>

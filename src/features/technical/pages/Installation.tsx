@@ -9,15 +9,10 @@ import { useInstallation } from "@/features/technical/hooks/installations/instal
 import { useDebouncedValue } from "@/shared/hooks/useDebouncedValue"
 import { SweetAlert } from "@/shared/ui/SweetAlert"
 import type { Installation } from "@/shared/types"
+import { STATUS_OPTIONS } from "@/shared/config/common"
 
 // Instalaciones por página: 3 columnas × 2 filas en escritorio
 const INSTALLATIONS_LIMIT = 6
-
-// Opciones del filtro por estado (el backend recibe true/false)
-const STATUS_OPTIONS = [
-  { value: "true", label: "Instaladas" },
-  { value: "false", label: "Instalando" },
-]
 
 export function TechnicalInstallation() {
   const { installations, getAllInstallations, getInstallationById, total, totalPages } =
@@ -68,11 +63,6 @@ export function TechnicalInstallation() {
     setPage(1)
   }
 
-  /**
-   * Antes de abrir los detalles se consulta la instalación en el backend, que
-   * valida que pertenezca a una de las cuadrillas del técnico. Así la vista no
-   * muestra información de instalaciones ajenas aunque el listado quede viejo.
-   */
   const handleView = async (installation: Installation) => {
     if (isViewing) return
 

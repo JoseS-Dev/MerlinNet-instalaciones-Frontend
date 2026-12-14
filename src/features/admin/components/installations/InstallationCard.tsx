@@ -13,14 +13,13 @@ import { Button } from "@/components/ui/Button"
 import { IconButton } from "@/components/ui/IconButton"
 import { formatCalendarDate } from "@/shared/lib/function"
 import { cn } from "@/shared/lib/cn"
-import { Link } from "react-router-dom"
 import type { Installation } from "@/shared/types"
 
 type InstallationCardProps = {
   installation: Installation
   /** Abre la modal con la información detallada de la instalación. */
   onView?: (installation: Installation) => void
-  /** Se conectará cuando exista la vista de edición. */
+  /** Abre la vista de actualización de la instalación. */
   onEdit?: (installation: Installation) => void
   onDelete?: (installation: Installation) => void
   /**
@@ -201,16 +200,14 @@ export function InstallationCard({
         >
           {canManage && (
             <div className="flex items-center gap-1">
-              <Link to={`/installations/editar/${installation.id}`}>
-                <IconButton
-                  label={`Editar instalación de ${installation.nameClient} (próximamente)`}
-                  size="sm"
-                  onClick={() => onEdit?.(installation)}
-                  disabled={!onEdit}
-                >
-                  <Pencil aria-hidden="true" className="size-4" strokeWidth={1.75} />
-                </IconButton>
-              </Link>
+              <IconButton
+                label={`Editar instalación de ${installation.nameClient}`}
+                size="sm"
+                onClick={() => onEdit?.(installation)}
+                disabled={!onEdit}
+              >
+                <Pencil aria-hidden="true" className="size-4" strokeWidth={1.75} />
+              </IconButton>
 
               <IconButton
                 label={`Eliminar instalación de ${installation.nameClient}`}

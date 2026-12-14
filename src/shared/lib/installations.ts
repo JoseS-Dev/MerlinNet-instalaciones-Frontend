@@ -84,10 +84,18 @@ export interface GeoPoint {
   longitude: number
 }
 
-/** Foto de la NAP con su URL de vista previa (para no recrearla en el render). */
+/**
+ * Foto de la NAP lista para mostrarse.
+ *
+ * `file` solo existe para las fotos nuevas; las que ya están guardadas en el
+ * backend se representan con `existingUrl` y su URL de vista previa.
+ */
 export interface NapPhoto {
-  file: File
+  file?: File
   previewUrl: string
+  name: string
+  /** Ruta relativa de una foto ya guardada (solo en edición). */
+  existingUrl?: string
 }
 
 /** Material elegido para la instalación, con lo necesario para mostrarlo. */
