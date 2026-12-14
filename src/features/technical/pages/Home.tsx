@@ -4,46 +4,18 @@ import { Plus, Search, UsersRound, Wifi } from "lucide-react"
 import { TechnicalLayout } from "@/app/layouts/GeneralLayout"
 import { EmptyState } from "@/components/ui/EmptyState"
 import { Select } from "@/components/ui/Select"
-import { MetricStat } from "@/features/admin/components/metrics/MetricStat"
-import { InstallationDetailsModal } from "@/features/admin/components/installations/InstallationDetailsModal"
-import { InstallationsGrid } from "@/features/admin/components/installations/InstallationsGrid"
+import { MetricStat } from "@/components/common/metrics/MetricStat"
+import { InstallationDetailsModal } from "@/components/common/installations/InstallationDetailsModal"
+import { InstallationsGrid } from "@/components/common/installations/InstallationsGrid"
 import { useEquipment } from "@/features/admin/hooks/teams/equipments/useEquipment"
 import { useMetric } from "@/features/admin/hooks/metrics/useMetric"
 import { useInstallation } from "@/features/technical/hooks/installations/installation/useInstallation"
 import { useDebouncedValue } from "@/shared/hooks/useDebouncedValue"
 import { SweetAlert } from "@/shared/ui/SweetAlert"
 import type { Installation } from "@/shared/types"
+import { MONTHS, YEARS, STATUS_OPTIONS } from "@/shared/config/common"
 
-// Instalaciones por página: 3 columnas × 2 filas en escritorio
 const INSTALLATIONS_LIMIT = 3
-
-const MONTHS = [
-  { value: "1", label: "Enero" },
-  { value: "2", label: "Febrero" },
-  { value: "3", label: "Marzo" },
-  { value: "4", label: "Abril" },
-  { value: "5", label: "Mayo" },
-  { value: "6", label: "Junio" },
-  { value: "7", label: "Julio" },
-  { value: "8", label: "Agosto" },
-  { value: "9", label: "Septiembre" },
-  { value: "10", label: "Octubre" },
-  { value: "11", label: "Noviembre" },
-  { value: "12", label: "Diciembre" },
-]
-
-const CURRENT_YEAR = new Date().getFullYear()
-// Ventana de 5 años: el actual y los cuatro anteriores
-const YEARS = Array.from({ length: 5 }, (_, index) => ({
-  value: String(CURRENT_YEAR - index),
-  label: String(CURRENT_YEAR - index),
-}))
-
-// Opciones del filtro por estado (el backend recibe true/false)
-const STATUS_OPTIONS = [
-  { value: "true", label: "Instaladas" },
-  { value: "false", label: "Instalando" },
-]
 
 export function TechnicalHome() {
   const navigate = useNavigate()
@@ -211,7 +183,7 @@ export function TechnicalHome() {
               <h1 className="text-center font-display text-2xl font-semibold text-merlin-ink md:text-3xl lg:text-left">
                 Mi actividad
               </h1>
-              <p className="text-center text-md text-merlin-muted lg:text-left">
+              <p className="text-center text-sm text-merlin-muted lg:text-left">
                 Consulta el avance de tu cuadrilla y las instalaciones que tiene
                 asignadas
               </p>
@@ -316,7 +288,7 @@ export function TechnicalHome() {
                   <h2 className="font-display text-xl font-semibold text-merlin-ink">
                     Instalaciones de {teamName}
                   </h2>
-                  <p className="text-md text-merlin-muted">
+                  <p className="text-sm text-merlin-muted">
                     {total} {total === 1 ? "instalación registrada" : "instalaciones registradas"}
                   </p>
                 </div>

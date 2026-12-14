@@ -4,8 +4,8 @@ import { Plus, Search, UsersRound } from "lucide-react"
 import { TechnicalLayout } from "@/app/layouts/GeneralLayout"
 import { EmptyState } from "@/components/ui/EmptyState"
 import { Select } from "@/components/ui/Select"
-import { InstallationDetailsModal } from "@/features/admin/components/installations/InstallationDetailsModal"
-import { InstallationsGrid } from "@/features/admin/components/installations/InstallationsGrid"
+import { InstallationDetailsModal } from "@/components/common/installations/InstallationDetailsModal"
+import { InstallationsGrid } from "@/components/common/installations/InstallationsGrid"
 import { useEquipment } from "@/features/admin/hooks/teams/equipments/useEquipment"
 import { useInstallation } from "@/features/technical/hooks/installations/installation/useInstallation"
 import { useDebouncedValue } from "@/shared/hooks/useDebouncedValue"
@@ -157,7 +157,7 @@ export function TechnicalTeam() {
               >
                 Instalaciones de su Cuadrilla
               </h2>
-              <p className="text-center text-md text-merlin-muted lg:text-left">
+              <p className="text-center text-sm text-merlin-muted lg:text-left">
                 Visualice y administre las instalaciones asignadas a su equipo o
                 cuadrilla, manteniendo un control eficiente de los proyectos en
                 curso

@@ -3,8 +3,8 @@ import { Plus, Search } from "lucide-react"
 import { Link } from "react-router-dom"
 import { TechnicalLayout } from "@/app/layouts/GeneralLayout"
 import { Select } from "@/components/ui/Select"
-import { InstallationDetailsModal } from "@/features/admin/components/installations/InstallationDetailsModal"
-import { InstallationsGrid } from "@/features/admin/components/installations/InstallationsGrid"
+import { InstallationDetailsModal } from "@/components/common/installations/InstallationDetailsModal"
+import { InstallationsGrid } from "@/components/common/installations/InstallationsGrid"
 import { useInstallation } from "@/features/technical/hooks/installations/installation/useInstallation"
 import { useDebouncedValue } from "@/shared/hooks/useDebouncedValue"
 import { SweetAlert } from "@/shared/ui/SweetAlert"
@@ -99,7 +99,7 @@ export function TechnicalInstallation() {
               >
                 Todas las Instalaciones
               </h2>
-              <p className="text-center text-md text-merlin-muted lg:text-left">
+              <p className="text-center text-sm text-merlin-muted lg:text-left">
                 Visualice las instalaciones asignadas a sus cuadrillas y acceda a
                 la información detallada de cada proyecto
               </p>

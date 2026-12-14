@@ -144,3 +144,25 @@ export const STATUS_OPTIONS = [
   { value: "true", label: "Instaladas" },
   { value: "false", label: "Instalando" },
 ]
+
+export const MONTHS = [
+  { value: "1", label: "Enero" },
+  { value: "2", label: "Febrero" },
+  { value: "3", label: "Marzo" },
+  { value: "4", label: "Abril" },
+  { value: "5", label: "Mayo" },
+  { value: "6", label: "Junio" },
+  { value: "7", label: "Julio" },
+  { value: "8", label: "Agosto" },
+  { value: "9", label: "Septiembre" },
+  { value: "10", label: "Octubre" },
+  { value: "11", label: "Noviembre" },
+  { value: "12", label: "Diciembre" },
+]
+
+export const CURRENT_YEAR = new Date().getFullYear()
+// Ventana de 5 años: el actual y los cuatro anteriores
+export const YEARS = Array.from({ length: 5 }, (_, index) => ({
+  value: String(CURRENT_YEAR - index),
+  label: String(CURRENT_YEAR - index),
+}))
