@@ -34,7 +34,7 @@ export function HeaderInternal({
       gap-4 border-b border-merlin-surface/10 bg-merlin-ink px-4 sm:px-6 md:flex lg:px-8"
     >
       <div className="flex min-w-0 flex-col justify-center">
-        <h1 className="truncate font-display text-md font-semibold text-merlin-surface lg:text-2xl">
+        <h1 className="truncate font-display text-sm font-semibold text-merlin-surface lg:text-2xl">
           {greeting ?? getGreeting()}, {displayName}
         </h1>
         <p className="truncate text-xs font-medium tracking-eyebrow text-merlin-surface/50">

@@ -45,7 +45,7 @@ export function Header() {
           <div className="flex items-center gap-2">
             <Link
               to={loginPath}
-              className="hidden h-11 items-center justify-center gap-2 rounded-pill bg-merlin-accent px-5 text-md font-semibold 
+              className="hidden h-11 items-center justify-center gap-2 rounded-pill bg-merlin-accent px-5 text-sm font-semibold 
               text-merlin-surface shadow-[inset_0_1px_0_rgba(255,255,255,0.14)] transition-colors hover:bg-merlin-ink-2 
               focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-merlin-accent focus-visible:ring-offset-2 
               focus-visible:ring-offset-merlin-surface active:translate-y-px sm:inline-flex"
@@ -56,7 +56,7 @@ export function Header() {
 
             <a
                 href={TICKETS_URL}
-                className="hidden h-11 items-center justify-center gap-2 rounded-pill bg-merlin-ink px-5 text-md font-semibold 
+                className="hidden h-11 items-center justify-center gap-2 rounded-pill bg-merlin-ink px-5 text-sm font-semibold 
                 text-merlin-surface shadow-[inset_0_1px_0_rgba(255,255,255,0.14)] transition-colors hover:bg-merlin-ink-2 
                 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-merlin-accent focus-visible:ring-offset-2 
                 focus-visible:ring-offset-merlin-surface active:translate-y-px sm:inline-flex"
