@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react"
 import { Plus, Search } from "lucide-react"
-import { Link } from "react-router-dom"
+import { Link, useNavigate } from "react-router-dom"
 import { AdminLayout } from "@/app/layouts/GeneralLayout"
 import { Select } from "@/components/ui/Select"
 import { useDebouncedValue } from "@/shared/hooks/useDebouncedValue"
@@ -20,6 +20,7 @@ const STATUS_OPTIONS = [
 ]
 
 export function AdminInstallations() {
+  const navigate = useNavigate()
   const { installations, getAllInstallations, deleteInstallation, total, totalPages } =
     useInstallation()
 
@@ -187,6 +188,9 @@ export function AdminInstallations() {
               isFiltered={isFiltered}
               onClearFilters={clearFilters}
               onView={setViewingInstallation}
+              onEdit={(installation) =>
+                navigate(`/admin/instalaciones/editar/${installation.id}`)
+              }
               onDelete={handleDelete}
               pagination={{
                 currentPage,
