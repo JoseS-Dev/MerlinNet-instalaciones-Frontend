@@ -28,7 +28,7 @@ export function InvitationsHeader({
         <h2 className="text-center font-display text-2xl font-semibold text-merlin-ink md:text-3xl lg:text-left">
           Invitaciones Registradas
         </h2>
-        <p className="text-center text-md text-merlin-muted lg:text-left">
+        <p className="text-center text-sm text-merlin-muted lg:text-left">
           {isFiltered
             ? `${total} ${total === 1 ? "invitación encontrada" : "invitaciones encontradas"}`
             : `${total} ${total === 1 ? "invitación en total" : "invitaciones en total"}`}

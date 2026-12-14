@@ -84,7 +84,7 @@ export function SideBar({ role }: SideBarProps) {
               aria-label={item.label}
               className={({ isActive }) =>
                 cn(
-                  "group relative flex items-center gap-3 rounded-merlin px-3 py-4 text-md font-medium",
+                  "group relative flex items-center gap-3 rounded-merlin px-3 py-4 text-sm font-medium",
                   "transition-colors duration-200 focus-visible:outline-2 focus-visible:outline-offset-2",
                   "focus-visible:outline-merlin-gold-bright",
                   iconOnly && "justify-center px-0",
@@ -140,7 +140,7 @@ export function SideBar({ role }: SideBarProps) {
         title={iconOnly ? "Ver sitio" : undefined}
         aria-label="Ver sitio"
         className={cn(
-          "flex items-center justify-center gap-3 rounded-merlin px-3 py-2.5 text-md font-medium",
+          "flex items-center justify-center gap-3 rounded-merlin px-3 py-2.5 text-sm font-medium",
           "text-merlin-surface/60 transition-colors duration-200 hover:bg-merlin-surface/10",
           "hover:text-merlin-surface focus-visible:outline-2 focus-visible:outline-offset-2",
           "focus-visible:outline-merlin-gold-bright",
@@ -158,7 +158,7 @@ export function SideBar({ role }: SideBarProps) {
         title={iconOnly ? "Cerrar sesión" : undefined}
         aria-label="Cerrar sesión"
         className={cn(
-          "flex w-full cursor-pointer items-center justify-center gap-3 rounded-merlin px-3 py-2.5 text-md font-medium",
+          "flex w-full cursor-pointer items-center justify-center gap-3 rounded-merlin px-3 py-2.5 text-sm font-medium",
           "text-merlin-surface/60 transition-colors duration-200 hover:bg-merlin-danger/15",
           "hover:text-merlin-surface focus-visible:outline-2 focus-visible:outline-offset-2",
           "focus-visible:outline-merlin-danger",
@@ -328,7 +328,7 @@ export function SideBar({ role }: SideBarProps) {
               className="mx-auto mb-3 block h-px w-8 bg-merlin-surface/15"
             />
           ) : (
-            <p className="px-3 pb-2 text-md text-left font-semibold italic border-b-2 border-merlin-surface/15  tracking-eyebrow text-merlin-surface/40">
+            <p className="px-3 pb-2 text-sm text-left font-semibold italic border-b-2 border-merlin-surface/15  tracking-eyebrow text-merlin-surface/40">
               {ROLE_SECTION[role]}
             </p>
           )}

@@ -10,8 +10,8 @@ export function DetailRow({
 }) {
   return (
     <div className="flex items-center justify-between gap-3">
-      <dt className="shrink-0 text-md text-merlin-faint">{label}</dt>
-      <dd className="min-w-0 text-right text-md text-merlin-ink-2">{children}</dd>
+      <dt className="shrink-0 text-sm text-merlin-faint">{label}</dt>
+      <dd className="min-w-0 text-right text-sm text-merlin-ink-2">{children}</dd>
     </div>
   )
 }
@@ -38,7 +38,7 @@ export function DetailRowAdmin({ icon, label, value }: DetailRowProps) {
         <dt className="text-xs uppercase tracking-eyebrow text-merlin-faint">
           {label}
         </dt>
-        <dd className="break-words text-sm font-medium text-merlin-ink">
+        <dd className="wrap-break-words text-sm font-medium text-merlin-ink">
           {value}
         </dd>
       </div>

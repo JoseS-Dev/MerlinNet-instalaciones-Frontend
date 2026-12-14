@@ -25,7 +25,7 @@ export function NotificationsHeader({
           Notificaciones Recibidas
         </h2>
 
-        <p className="text-md text-merlin-muted text-center lg:text-left">
+        <p className="text-sm text-merlin-muted text-center lg:text-left">
           {unreadCount > 0
             ? `${unreadCount} sin leer - aquí verás todo el historial de avisos de tu cuenta`
             : "Aquí verás todo el historial de avisos de tu cuenta"}

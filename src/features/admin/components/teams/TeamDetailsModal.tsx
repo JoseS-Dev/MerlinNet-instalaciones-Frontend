@@ -101,7 +101,7 @@ export function TeamDetailsModal({ team, onClose }: TeamDetailsModalProps) {
                   </span>
 
                   <div className="flex min-w-0 flex-1 flex-col">
-                    <p className="truncate text-md font-medium text-merlin-ink">
+                    <p className="truncate text-sm font-medium text-merlin-ink">
                       {fullName}
                     </p>
 

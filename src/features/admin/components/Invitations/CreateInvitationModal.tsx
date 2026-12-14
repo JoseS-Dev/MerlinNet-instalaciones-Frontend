@@ -328,7 +328,7 @@ export function CreateInvitationModal({
                     </span>
 
                     <span className="flex flex-col gap-1 pr-6">
-                      <span className="font-display text-md font-semibold text-merlin-ink">
+                      <span className="font-display text-sm font-semibold text-merlin-ink">
                         {option.label}
                       </span>
                       <span className="text-sm leading-relaxed text-merlin-faint">

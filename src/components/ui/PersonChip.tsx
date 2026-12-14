@@ -15,7 +15,7 @@ export function PersonChip({
   tone?: "accent" | "success"
 }) {
   if (!person) {
-    return <span className="text-md text-merlin-faint">—</span>
+    return <span className="text-sm text-merlin-faint">—</span>
   }
 
   return (
@@ -31,7 +31,7 @@ export function PersonChip({
       >
         {getPersonInitials(person)}
       </span>
-      <span className="text-md font-medium text-merlin-ink">
+      <span className="text-sm font-medium text-merlin-ink">
         {person.firstName} {person.lastName}
       </span>
     </span>
