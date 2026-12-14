@@ -1,8 +1,9 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react"
 import { InstallationService } from "@/features/technical/api/installations/installation/installation.api"
 import { ApiError } from "@/shared/lib/error"
-import { validateDrop } from "@/shared/lib/function"
+import { resolveAssetUrl, validateDrop } from "@/shared/lib/function"
 import { IDENTIFICATION_REGEX, PHONE_REGEX, EMAIL_REGEX } from "@/shared/validate/registerValidation"
+import type { Installation } from "@/shared/types"
 import type {
   AddressStepErrors,
   AddressStepForm,
@@ -77,28 +78,178 @@ function optionalText(value: string) {
   return trimmed ? trimmed : undefined
 }
 
+/** Valor para un `<input type="date">` a partir de una fecha ISO. */
+function toDateInputValue(value?: string | null) {
+  if (!value) return ""
+
+  // Se corta la fecha en UTC para no desplazarla de día por la zona horaria
+  const match = /^(\d{4}-\d{2}-\d{2})/.exec(value)
+  return match?.[1] ?? ""
+}
+
+/** Valor para un `<input type="time">` a partir de una fecha ISO. */
+function toTimeInputValue(value?: string | null) {
+  if (!value) return ""
+
+  const date = new Date(value)
+  if (Number.isNaN(date.getTime())) return ""
+
+  const hours = String(date.getHours()).padStart(2, "0")
+  const minutes = String(date.getMinutes()).padStart(2, "0")
+  return `${hours}:${minutes}`
+}
+
+/** Nombre legible de una foto guardada a partir de su ruta. */
+function archiveName(url: string) {
+  const clean = url.split("?")[0] ?? ""
+  return clean.split("/").pop() || "Foto NAP"
+}
+
+/** Datos del cliente precargados desde una instalación existente. */
+function initialForm(installation?: Installation | null): ClientStepForm {
+  if (!installation) return EMPTY_FORM
+
+  return {
+    subscriptionPlanId: installation.subscriptionPlanId
+      ? String(installation.subscriptionPlanId)
+      : "",
+    teamId: String(installation.teamId),
+    nameClient: installation.nameClient,
+    identificationClient: installation.identificationClient,
+    dateOfBirth: toDateInputValue(installation.dateOfBirth),
+    mainPhoneNumber: installation.mainPhoneNumber,
+    secondaryPhoneNumber: installation.secondaryPhoneNumber ?? "",
+    emailClient: installation.emailClient,
+  }
+}
+
+/** Dirección precargada desde una instalación existente. */
+function initialAddress(installation?: Installation | null): AddressStepForm {
+  if (!installation?.address) return EMPTY_ADDRESS
+
+  return {
+    urbanization: installation.address.urbanization ?? "",
+    street: installation.address.street ?? "",
+    houseNumber: installation.address.houseNumber ?? "",
+    addressComplete: installation.address.addressComplete,
+  }
+}
+
+/** Datos técnicos precargados desde una instalación existente. */
+function initialTechnical(installation?: Installation | null): TechnicalStepForm {
+  if (!installation) return EMPTY_TECHNICAL
+
+  const data = installation.technicalData
+
+  return {
+    typeOfInstallation: installation.typeOfInstallation,
+    dateOfInstallation: toDateInputValue(installation.dateOfInstallation),
+    hourOfInstallation: toTimeInputValue(installation.hourOfInstallation),
+    feederType: data?.feederType ?? "",
+    bufferType: data?.bufferType ?? "",
+    napCode: data?.napCode ?? "",
+    napPort: data?.napPort ?? "",
+    napValue: data?.napValue ?? "",
+    onuSerial: data?.onuSerial ?? "",
+    receiverValue: data?.receiverValue ?? "",
+    dropStart:
+      data?.dropStart !== undefined && data?.dropStart !== null
+        ? String(data.dropStart)
+        : "",
+    dropEnd:
+      data?.dropEnd !== undefined && data?.dropEnd !== null
+        ? String(data.dropEnd)
+        : "",
+  }
+}
+
+/** Coordenadas precargadas desde una instalación existente. */
+function initialLocation(installation?: Installation | null): GeoPoint | null {
+  if (!installation?.geolocationLatitude || !installation?.geolocationLongitude) {
+    return null
+  }
+
+  const latitude = Number(installation.geolocationLatitude)
+  const longitude = Number(installation.geolocationLongitude)
+
+  if (!Number.isFinite(latitude) || !Number.isFinite(longitude)) return null
+
+  return { latitude, longitude }
+}
+
+/** Fotos de la NAP que ya están guardadas en el backend. */
+function initialNapPhotos(installation?: Installation | null): NapPhoto[] {
+  const urls = installation?.technicalData?.urlsArchives ?? []
+
+  return urls.filter(Boolean).map((url) => ({
+    previewUrl: resolveAssetUrl(url),
+    name: archiveName(url),
+    existingUrl: url,
+  }))
+}
+
+/** Materiales ya usados en la instalación. */
+function initialMaterials(installation?: Installation | null): SelectedMaterial[] {
+  const items = installation?.installationMaterials ?? []
+
+  return items.map((item) => ({
+    materialId: item.materialId,
+    name: item.material?.name ?? `Material ${item.materialId}`,
+    unit: item.material?.unit ?? "",
+    quantity: item.quantity,
+  }))
+}
+
+interface InstallationWizardOptions {
+  /** Instalación existente. Cuando se envía, el asistente trabaja en modo edición. */
+  installation?: Installation | null
+}
+
 /**
  * Estado y validación del asistente de instalaciones.
  *
  * Los pasos 1 (cliente y foto), 2 (dirección con mapa), 3 (datos técnicos) y
- * 4 (archivos y materiales) están implementados.
+ * 4 (archivos y materiales) están implementados. Si recibe una instalación,
+ * precarga sus datos y guarda los cambios con `PATCH /installation/:id`.
  */
-export function useInstallationWizard() {
+export function useInstallationWizard({
+  installation,
+}: InstallationWizardOptions = {}) {
+  const isEditing = Boolean(installation)
   const [step, setStep] = useState(0)
   const [attempted, setAttempted] = useState(false)
-  const [form, setForm] = useState<ClientStepForm>(EMPTY_FORM)
-  const [address, setAddress] = useState<AddressStepForm>(EMPTY_ADDRESS)
-  const [location, setLocation] = useState<GeoPoint | null>(null)
+  const [form, setForm] = useState<ClientStepForm>(() => initialForm(installation))
+  const [address, setAddress] = useState<AddressStepForm>(() =>
+    initialAddress(installation),
+  )
+  const [location, setLocation] = useState<GeoPoint | null>(() =>
+    initialLocation(installation),
+  )
   const [attemptedAddress, setAttemptedAddress] = useState(false)
-  const [technical, setTechnical] = useState<TechnicalStepForm>(EMPTY_TECHNICAL)
+  const [technical, setTechnical] = useState<TechnicalStepForm>(() =>
+    initialTechnical(installation),
+  )
   const [attemptedTechnical, setAttemptedTechnical] = useState(false)
   const [photo, setPhoto] = useState<File | null>(null)
-  const [photoPreview, setPhotoPreview] = useState<string | null>(null)
+  // Ruta de la cédula que ya existe; se conserva si no se reemplaza ni se quita
+  const [existingIdentificationUrl, setExistingIdentificationUrl] = useState<
+    string | null
+  >(installation?.urlIdentificationClient ?? null)
+  const [removeIdentification, setRemoveIdentification] = useState(false)
+  const [photoPreview, setPhotoPreview] = useState<string | null>(() =>
+    installation?.urlIdentificationClient
+      ? resolveAssetUrl(installation.urlIdentificationClient)
+      : null,
+  )
   const [photoError, setPhotoError] = useState<string | null>(null)
   // Fotos de la NAP y materiales usados (paso 4)
-  const [napPhotos, setNapPhotos] = useState<NapPhoto[]>([])
+  const [napPhotos, setNapPhotos] = useState<NapPhoto[]>(() =>
+    initialNapPhotos(installation),
+  )
   const [napPhotoError, setNapPhotoError] = useState<string | null>(null)
-  const [materialsUsed, setMaterialsUsed] = useState<SelectedMaterial[]>([])
+  const [materialsUsed, setMaterialsUsed] = useState<SelectedMaterial[]>(() =>
+    initialMaterials(installation),
+  )
   // Estado del envío final al backend
   const [isSubmitting, setIsSubmitting] = useState(false)
   const [submitError, setSubmitError] = useState<string | null>(null)
@@ -121,7 +272,9 @@ export function useInstallationWizard() {
 
   useEffect(() => {
     return () => {
-      napPhotosRef.current.forEach((photo) => URL.revokeObjectURL(photo.previewUrl))
+      napPhotosRef.current.forEach((photo) => {
+        if (photo.file) URL.revokeObjectURL(photo.previewUrl)
+      })
     }
   }, [])
 
@@ -356,36 +509,54 @@ export function useInstallationWizard() {
   const currentStep = INSTALLATION_STEPS[step]
 
   // Selecciona (o quita) la foto de la cédula validando tipo y tamaño
-  const selectPhoto = useCallback((file: File | null) => {
-    setPhotoError(null)
+  const selectPhoto = useCallback(
+    (file: File | null) => {
+      setPhotoError(null)
 
-    // Libera la vista previa anterior antes de reemplazarla o quitarla
-    if (previewUrlRef.current) {
-      URL.revokeObjectURL(previewUrlRef.current)
-      previewUrlRef.current = null
-    }
-    setPhotoPreview(null)
+      // Quitar: primero se descarta la foto nueva y se vuelve a la guardada;
+      // si no hay foto nueva, se marca la existente para eliminarla al guardar
+      if (!file) {
+        if (previewUrlRef.current) {
+          URL.revokeObjectURL(previewUrlRef.current)
+          previewUrlRef.current = null
+        }
 
-    if (!file) {
-      setPhoto(null)
-      return
-    }
+        if (photo) {
+          setPhoto(null)
+          setPhotoPreview(
+            existingIdentificationUrl
+              ? resolveAssetUrl(existingIdentificationUrl)
+              : null,
+          )
+          return
+        }
 
-    if (!file.type.startsWith("image/")) {
-      setPhotoError("El archivo debe ser una imagen (JPG, PNG o WEBP)")
-      return
-    }
+        setExistingIdentificationUrl(null)
+        setPhotoPreview(null)
+        setRemoveIdentification(Boolean(installation?.urlIdentificationClient))
+        return
+      }
 
-    if (file.size > MAX_PHOTO_BYTES) {
-      setPhotoError("La imagen no puede superar los 10 MB")
-      return
-    }
+      if (!file.type.startsWith("image/")) {
+        setPhotoError("El archivo debe ser una imagen (JPG, PNG o WEBP)")
+        return
+      }
 
-    const previewUrl = URL.createObjectURL(file)
-    previewUrlRef.current = previewUrl
-    setPhotoPreview(previewUrl)
-    setPhoto(file)
-  }, [])
+      if (file.size > MAX_PHOTO_BYTES) {
+        setPhotoError("La imagen no puede superar los 10 MB")
+        return
+      }
+
+      if (previewUrlRef.current) URL.revokeObjectURL(previewUrlRef.current)
+
+      const previewUrl = URL.createObjectURL(file)
+      previewUrlRef.current = previewUrl
+      setPhotoPreview(previewUrl)
+      setPhoto(file)
+      setRemoveIdentification(false)
+    },
+    [existingIdentificationUrl, installation?.urlIdentificationClient, photo],
+  )
 
   // Agrega fotos de la NAP validando tipo, tamaño y el máximo del backend
   const addNapPhotos = useCallback(
@@ -424,7 +595,11 @@ export function useInstallationWizard() {
       if (accepted.length > 0) {
         setNapPhotos((current) => [
           ...current,
-          ...accepted.map((file) => ({ file, previewUrl: URL.createObjectURL(file) })),
+          ...accepted.map((file) => ({
+            file,
+            previewUrl: URL.createObjectURL(file),
+            name: file.name,
+          })),
         ])
       }
     },
@@ -434,7 +609,8 @@ export function useInstallationWizard() {
   const removeNapPhoto = useCallback((index: number) => {
     setNapPhotos((current) => {
       const target = current[index]
-      if (target) URL.revokeObjectURL(target.previewUrl)
+      // Solo las fotos nuevas tienen una URL de objeto que liberar
+      if (target?.file) URL.revokeObjectURL(target.previewUrl)
 
       return current.filter((_, position) => position !== index)
     })
@@ -466,7 +642,8 @@ export function useInstallationWizard() {
    * Revisa los pasos anteriores y envía la instalación como `FormData`.
    *
    * Si algún paso quedó incompleto, lleva al usuario hasta él en vez de
-   * enviar una petición que el backend rechazaría.
+   * enviar una petición que el backend rechazaría. En edición se usa
+   * `PATCH /installation/:id`; en creación, `POST /installation`.
    */
   const submitInstallation = useCallback(async () => {
     if (!canContinue) {
@@ -494,11 +671,19 @@ export function useInstallationWizard() {
     setSubmitError(null)
 
     const data = new FormData()
+    // En edición, los campos opcionales vacíos se envían como null para limpiarlos
+    const editableText = (value: string) => {
+      const trimmed = value.trim()
+      if (trimmed) return trimmed
+      return isEditing ? null : undefined
+    }
 
     // Datos del cliente
     data.append("teamId", form.teamId)
     if (form.subscriptionPlanId) {
       data.append("subscriptionPlanId", form.subscriptionPlanId)
+    } else if (isEditing) {
+      data.append("removeSubscriptionPlan", "true")
     }
     data.append("nameClient", form.nameClient.trim().replace(/\s+/g, " "))
     data.append("identificationClient", form.identificationClient.trim().toUpperCase())
@@ -507,7 +692,11 @@ export function useInstallationWizard() {
     data.append("mainPhoneNumber", form.mainPhoneNumber.trim())
 
     const secondaryPhone = optionalText(form.secondaryPhoneNumber)
-    if (secondaryPhone) data.append("secondaryPhoneNumber", secondaryPhone)
+    if (secondaryPhone) {
+      data.append("secondaryPhoneNumber", secondaryPhone)
+    } else if (isEditing) {
+      data.append("removeSecondaryPhoneNumber", "true")
+    }
 
     // Programación de la instalación
     data.append("typeOfInstallation", technical.typeOfInstallation)
@@ -522,43 +711,62 @@ export function useInstallationWizard() {
       if (!Number.isNaN(hour.getTime())) {
         data.append("hourOfInstallation", hour.toISOString())
       }
+    } else if (isEditing) {
+      data.append("removeHourOfInstallation", "true")
     }
 
     // Coordenadas del punto marcado en el mapa
     if (location) {
       data.append("geolocationLatitude", String(location.latitude))
       data.append("geolocationLongitude", String(location.longitude))
+    } else if (isEditing) {
+      data.append("removeGeolocation", "true")
     }
 
     // Dirección de la instalación
     data.append(
       "address",
       JSON.stringify({
-        urbanization: optionalText(address.urbanization),
-        street: optionalText(address.street),
-        houseNumber: optionalText(address.houseNumber),
+        urbanization: editableText(address.urbanization),
+        street: editableText(address.street),
+        houseNumber: editableText(address.houseNumber),
         addressComplete: address.addressComplete.trim().replace(/\s+/g, " "),
       }),
     )
 
-    // Datos técnicos; `JSON.stringify` descarta los campos vacíos
+    // Rutas de las fotos de la NAP que ya existían y se conservan. En edición
+    // `urlsArchives` reemplaza la lista; las fotos nuevas se añaden aparte.
+    const keptNapUrls = napPhotos
+      .map((item) => item.existingUrl)
+      .filter((url): url is string => Boolean(url))
+
     data.append(
       "technicalData",
       JSON.stringify({
-        feederType: optionalText(technical.feederType),
-        bufferType: optionalText(technical.bufferType),
-        napPort: optionalText(technical.napPort),
-        napCode: optionalText(technical.napCode),
-        napValue: optionalText(technical.napValue),
-        onuSerial: optionalText(technical.onuSerial),
-        receiverValue: optionalText(technical.receiverValue),
-        dropStart: technical.dropStart.trim() ? Number(technical.dropStart) : undefined,
-        dropEnd: technical.dropEnd.trim() ? Number(technical.dropEnd) : undefined,
+        feederType: editableText(technical.feederType),
+        bufferType: editableText(technical.bufferType),
+        napPort: editableText(technical.napPort),
+        napCode: editableText(technical.napCode),
+        napValue: editableText(technical.napValue),
+        onuSerial: editableText(technical.onuSerial),
+        receiverValue: editableText(technical.receiverValue),
+        dropStart: technical.dropStart.trim()
+          ? Number(technical.dropStart)
+          : isEditing
+            ? null
+            : undefined,
+        dropEnd: technical.dropEnd.trim()
+          ? Number(technical.dropEnd)
+          : isEditing
+            ? null
+            : undefined,
+        ...(isEditing ? { urlsArchives: keptNapUrls } : {}),
       }),
     )
 
-    // Materiales utilizados (el backend espera un arreglo JSON)
-    if (materialsUsed.length > 0) {
+    // Materiales utilizados (el backend espera un arreglo JSON). En edición se
+    // envía siempre para reemplazar la lista actual, incluso si queda vacía.
+    if (isEditing || materialsUsed.length > 0) {
       data.append(
         "materials",
         JSON.stringify(
@@ -570,23 +778,37 @@ export function useInstallationWizard() {
       )
     }
 
-    // Foto de la cédula y fotos de la NAP
-    if (photo) data.append("identifications", photo)
-    napPhotos.forEach((item) => data.append("files", item.file))
+    // Foto de la cédula: se reemplaza con el archivo nuevo o se marca para borrar
+    if (photo) {
+      data.append("identifications", photo)
+    } else if (isEditing && removeIdentification) {
+      data.append("removeIdentification", "true")
+    }
+
+    // Fotos nuevas de la NAP; las existentes conservadas van en urlsArchives
+    napPhotos.forEach((item) => {
+      if (item.file) data.append("files", item.file)
+    })
 
     try {
-      const response = await installationService.createInstallation(data)
+      const response = installation
+        ? await installationService.updateInstallation(installation.id, data)
+        : await installationService.createInstallation(data)
 
       if (!response?.success) {
-        throw new Error("No se pudo crear la instalación")
+        throw new Error(
+          isEditing
+            ? "No se pudo actualizar la instalación"
+            : "No se pudo crear la instalación",
+        )
       }
 
       return { success: true }
     } catch (error) {
-      const message =
-        error instanceof ApiError
-          ? error.message
-          : "No se pudo crear la instalación. Inténtalo de nuevo."
+      const fallback = isEditing
+        ? "No se pudo actualizar la instalación. Inténtalo de nuevo."
+        : "No se pudo crear la instalación. Inténtalo de nuevo."
+      const message = error instanceof ApiError ? error.message : fallback
 
       setSubmitError(message)
       return { success: false, message }
@@ -597,16 +819,21 @@ export function useInstallationWizard() {
     address,
     canContinue,
     form,
+    installation,
     isAddressValid,
+    isEditing,
     isTechnicalValid,
     location,
     materialsUsed,
     napPhotos,
     photo,
+    removeIdentification,
     technical,
   ])
 
   return {
+    // Modo del asistente
+    isEditing,
     // Navegación
     step,
     currentStep,

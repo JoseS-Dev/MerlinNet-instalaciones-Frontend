@@ -60,6 +60,28 @@ export function useEquipment(){
         }
     }, [])
 
+    // Método para obtener los equipos del usuario autenticado
+    const getMyEquipments = useCallback(async (params: PaginationParams = {page: 1, limit: 10}) => {
+        const version = mutationVersion.current;
+        const id = ++requestId.current;
+        try{
+            setLoading(true);
+            setError(null);
+            const response: ApiResponse<Equipment[]> = await equipmentService.getMyEquipments(params);
+            // Si hubo una mutación o una petición más reciente, el resultado ya quedó obsoleto
+            if (mutationVersion.current !== version || id !== requestId.current) return;
+            setEquipments(response.data || []);
+            setTotalPages(response.meta?.totalPages || 0);
+            setTotal(response.meta?.total || 0);
+        }
+        catch{
+            setError('Error al obtener los equipos del usuario');
+        }
+        finally {
+            setLoading(false);
+        }
+    }, [])
+
     // Método para obtener un equipo por su ID
     const getEquipmentById = useCallback(async (id: number) => {
         try{
@@ -122,6 +144,7 @@ export function useEquipment(){
         total,
         createEquipment,
         getAllEquipments,
+        getMyEquipments,
         getEquipmentById,
         updateEquipment,
         deleteEquipment
