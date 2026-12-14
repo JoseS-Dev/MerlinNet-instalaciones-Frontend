@@ -29,6 +29,19 @@ export class EquipmentService {
         return response
     }
 
+    // Método para obtener los equipos a los que pertenece el usuario autenticado
+    async getMyEquipments(params?: PaginationParams) {
+        const queryParams = new URLSearchParams()
+        if(params?.page) queryParams.append("page", params.page.toString())
+        if(params?.limit) queryParams.append("limit", params.limit.toString())
+        if(params?.search) queryParams.append("search", params.search)
+        const queryString = queryParams.toString() ? `?${queryParams.toString()}` : ""
+        const response = await fetchWithToken(`/equipments/mine${queryString}`, {
+            method: "GET"
+        });
+        return response
+    }
+
     // Método para obtener un equipo por su ID
     async getEquipmentById(id: number) {
         const response = await fetchWithToken(`/equipments/${id}`, {

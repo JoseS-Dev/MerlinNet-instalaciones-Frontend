@@ -9,7 +9,7 @@ import type {
 export class MaterialService {
     // Método para crear un nuevo material
     async createMaterial(data: CreateMaterialDto) {
-        const response = await fetchWithToken("/materials", {
+        const response = await fetchWithToken("/material", {
             method: "POST",
             body: JSON.stringify(data),
         });
@@ -24,7 +24,7 @@ export class MaterialService {
         if(params?.search) queryParams.append("search", params.search)
         
         const queryString = queryParams.toString() ? `?${queryParams.toString()}` : ""
-        const response = await fetchWithToken(`/materials${queryString}`, {
+        const response = await fetchWithToken(`/material${queryString}`, {
             method: "GET"
         });
         return response
@@ -32,7 +32,7 @@ export class MaterialService {
 
     // Método para obtener un material por su ID
     async getMaterialById(id: number) {
-        const response = await fetchWithToken(`/materials/${id}`, {
+        const response = await fetchWithToken(`/material/${id}`, {
             method: "GET"
         });
         return response
@@ -40,7 +40,7 @@ export class MaterialService {
 
     // Método para actualizar un material existente
     async updateMaterial(id: number, data: UpdatedMaterialDto) {
-        const response = await fetchWithToken(`/materials/${id}`, {
+        const response = await fetchWithToken(`/material/${id}`, {
             method: "PATCH",
             body: JSON.stringify(data),
         });
@@ -49,7 +49,7 @@ export class MaterialService {
 
     // Método para eliminar un material por su ID
     async deleteMaterial(id: number) {
-        const response = await fetchWithToken(`/materials/${id}`, {
+        const response = await fetchWithToken(`/material/${id}`, {
             method: "DELETE"
         });
         return response
