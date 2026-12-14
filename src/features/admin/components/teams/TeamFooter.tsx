@@ -18,7 +18,7 @@ export function TeamFooter({
 
   return (
     <>
-      <p className="text-md leading-relaxed text-merlin-faint">
+      <p className="text-sm leading-relaxed text-merlin-faint">
         {isCreate
           ? canSubmit
             ? "La cuadrilla quedará disponible para asignarla a las instalaciones."

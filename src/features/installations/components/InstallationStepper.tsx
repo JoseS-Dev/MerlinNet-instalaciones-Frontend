@@ -68,7 +68,7 @@ export function InstallationStepper({ current, onSelect }: InstallationStepperPr
                   </span>
                   <span
                     className={cn(
-                      "truncate text-md font-semibold",
+                      "truncate text-sm font-semibold",
                       isActive || isCompleted ? "text-merlin-ink" : "text-merlin-muted",
                     )}
                   >

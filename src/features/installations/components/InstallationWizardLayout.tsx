@@ -13,14 +13,12 @@ import {
 } from "@/features/installations/hooks/useInstallationWizard"
 import { LogoCenter } from "@/features/installations/components/ContainerLeft/LogoCenter"
 import { NetworkDegraded } from "@/features/installations/components/ContainerLeft/NetworkDegraded"
-import { NewInstallationsHeader } from "@/features/installations/components/ContainerLeft/newInstallationHeader"
+import { NewInstallationsHeader } from "./ContainerLeft/NewInstallationHeader"
 import { NewInstallationsFooter } from "@/features/installations/components/ContainerLeft/NewInstallationFooter"
 
 interface InstallationWizardLayoutProps {
   wizard: InstallationWizardState
-  /** Cambia los textos del panel de marca y el botón de guardado. */
   mode?: "create" | "edit"
-  /** Envía el formulario al backend; el padre muestra el resultado. */
   onSave: () => void | Promise<void>
 }
 

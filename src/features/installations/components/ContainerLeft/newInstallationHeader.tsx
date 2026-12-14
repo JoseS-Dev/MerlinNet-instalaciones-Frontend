@@ -15,7 +15,7 @@ export function NewInstallationsHeader({
             {title}
           </h1>
 
-          <p className="hidden max-w-xl text-justify text-md leading-relaxed text-merlin-surface/70 sm:block">
+          <p className="hidden max-w-xl text-justify text-sm leading-relaxed text-merlin-surface/70 sm:block">
             {description}
           </p>
         </header> 

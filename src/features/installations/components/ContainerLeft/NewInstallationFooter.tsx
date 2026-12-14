@@ -6,7 +6,7 @@ const navButtonBase =
   "inline-flex h-12 items-center justify-center gap-2 rounded-merlin px-4 " +
   "text-sm font-semibold transition-colors duration-200 cursor-pointer " +
   "focus-visible:outline-2 focus-visible:outline-offset-4 " +
-  "sm:h-14 sm:px-5 sm:text-md"
+  "sm:h-14 sm:px-5 sm:text-sm"
 
 export function NewInstallationsFooter({ navigate }: { navigate: (delta: number) => void }) {
     return (
