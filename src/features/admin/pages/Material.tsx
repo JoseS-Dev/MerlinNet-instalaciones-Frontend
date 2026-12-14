@@ -122,7 +122,7 @@ export function AdminMaterial() {
               >
                 Gestión de Materiales
               </h2>
-              <p className="text-center text-md text-merlin-muted lg:text-left">
+              <p className="text-center text-sm text-merlin-muted lg:text-left">
                 Administra los materiales que se puede asignar a las
                 instalaciones
               </p>

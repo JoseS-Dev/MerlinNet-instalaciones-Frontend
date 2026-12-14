@@ -46,7 +46,7 @@ export function AddressStep({ wizard }: AddressStepProps) {
             <MapPinned className="size-8" strokeWidth={1.75} />
           </span>
 
-          <p className="max-w-xl text-md text-justify leading-relaxed text-merlin-muted">
+          <p className="max-w-xl text-sm text-justify leading-relaxed text-merlin-muted">
             El técnico debe llegar sin vueltas. Busca la dirección o marca el
             punto exacto en el mapa: la dirección se completa sola.
           </p>

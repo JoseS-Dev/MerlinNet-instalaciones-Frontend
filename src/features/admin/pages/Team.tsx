@@ -164,7 +164,7 @@ export function AdminTeam() {
               >
                 Gestión de Cuadrillas
               </h2>
-              <p className="text-center text-md text-merlin-muted lg:text-left">
+              <p className="text-center text-sm text-merlin-muted lg:text-left">
                 Administra los equipos o cuadrillas que se puede asignar a las
                 instalaciones
               </p>

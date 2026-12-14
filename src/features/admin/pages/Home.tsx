@@ -4,33 +4,12 @@ import { AdminLayout } from "@/app/layouts/GeneralLayout"
 import { Select } from "@/components/ui/Select"
 import { useEquipment } from "@/features/admin/hooks/teams/equipments/useEquipment"
 import { useMetric } from "@/features/admin/hooks/metrics/useMetric"
-import { MetricStat } from "@/features/admin/components/metrics/MetricStat"
-import { MetricsPanel } from "@/features/admin/components/metrics/MetricsPanel"
-import { RecentLists } from "@/features/admin/components/metrics/RecentLists"
-import { StatusRing } from "@/features/admin/components/metrics/StatusRing"
-import { TeamBarChart } from "@/features/admin/components/metrics/TeamBarChart"
-
-const MONTHS = [
-  { value: "1", label: "Enero" },
-  { value: "2", label: "Febrero" },
-  { value: "3", label: "Marzo" },
-  { value: "4", label: "Abril" },
-  { value: "5", label: "Mayo" },
-  { value: "6", label: "Junio" },
-  { value: "7", label: "Julio" },
-  { value: "8", label: "Agosto" },
-  { value: "9", label: "Septiembre" },
-  { value: "10", label: "Octubre" },
-  { value: "11", label: "Noviembre" },
-  { value: "12", label: "Diciembre" },
-]
-
-const CURRENT_YEAR = new Date().getFullYear()
-// Ventana de 5 años: el actual y los cuatro anteriores
-const YEARS = Array.from({ length: 5 }, (_, index) => ({
-  value: String(CURRENT_YEAR - index),
-  label: String(CURRENT_YEAR - index),
-}))
+import { MetricStat } from "@/components/common/metrics/MetricStat"
+import { MetricsPanel } from "@/components/common/metrics/MetricsPanel"
+import { RecentLists } from "@/components/common/metrics/RecentLists"
+import { StatusRing } from "@/components/common/metrics/StatusRing"
+import { TeamBarChart } from "@/components/common/metrics/TeamBarChart"
+import { MONTHS, YEARS } from "@/shared/config/common"
 
 export function AdminHome() {
   const { metricsAdmin, getAllMetricsAdmin } = useMetric()
@@ -103,7 +82,7 @@ export function AdminHome() {
               <h1 className="text-center font-display text-2xl font-semibold text-merlin-ink md:text-3xl lg:text-left">
                 Panel general
               </h1>
-              <p className="text-center text-md text-merlin-muted lg:text-left">
+              <p className="text-center text-sm text-merlin-muted lg:text-left">
                 Resumen de las instalaciones, los usuarios y el estado de la red
               </p>
             </div>
@@ -136,7 +115,7 @@ export function AdminHome() {
                   type="button"
                   onClick={clearFilters}
                   className="h-12 shrink-0 cursor-pointer rounded-merlin border
-                  border-merlin-line bg-merlin-surface px-4 text-md font-medium
+                  border-merlin-line bg-merlin-surface px-4 text-sm font-medium
                   text-merlin-ink transition-colors duration-200 hover:border-merlin-accent
                   hover:text-merlin-accent focus-visible:outline-2 focus-visible:outline-offset-2
                   focus-visible:outline-merlin-accent"

@@ -172,7 +172,7 @@ export function AdminSubscription() {
               >
                 Suscripciones de Clientes
               </h2>
-              <p className="text-center text-md text-merlin-muted lg:text-left">
+              <p className="text-center text-sm text-merlin-muted lg:text-left">
                 Administra los planes de suscripción que se ofrecen a los
                 clientes
               </p>

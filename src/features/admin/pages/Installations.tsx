@@ -6,8 +6,8 @@ import { Select } from "@/components/ui/Select"
 import { useDebouncedValue } from "@/shared/hooks/useDebouncedValue"
 import { SweetAlert } from "@/shared/ui/SweetAlert"
 import { useInstallation } from "@/features/technical/hooks/installations/installation/useInstallation"
-import { InstallationDetailsModal } from "../components/installations/InstallationDetailsModal"
-import { InstallationsGrid } from "../components/installations/InstallationsGrid"
+import { InstallationDetailsModal } from "../../../components/common/installations/InstallationDetailsModal"
+import { InstallationsGrid } from "../../../components/common/installations/InstallationsGrid"
 import type { Installation } from "@/shared/types"
 
 // Instalaciones por página: 3 columnas × 2 filas en escritorio
@@ -124,7 +124,7 @@ export function AdminInstallations() {
               >
                 Todas las Instalaciones
               </h2>
-              <p className="text-center text-md text-merlin-muted lg:text-left">
+              <p className="text-center text-sm text-merlin-muted lg:text-left">
                 Visualice todas las instalaciones registradas en el sistema,
                 administre su estado y acceda a la información detallada de cada
                 proyecto

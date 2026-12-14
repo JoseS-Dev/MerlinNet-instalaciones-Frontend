@@ -99,7 +99,7 @@ export function AdminUsers() {
               md:text-3xl text-center lg:text-left">
                 Usuarios Registrados
               </h2>
-              <p className="text-md text-merlin-muted text-center lg:text-left">
+              <p className="text-sm text-merlin-muted text-center lg:text-left">
                 Administra los usuarios que se han registrado en la plataforma
               </p>
             </div>
