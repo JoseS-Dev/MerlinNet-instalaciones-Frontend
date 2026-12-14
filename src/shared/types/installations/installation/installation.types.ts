@@ -17,8 +17,8 @@ export interface BaseInstallationDto {
    secondaryPhoneNumber?: string;
    dateOfInstallation: string;
    hourOfInstallation?: string;
-   geoLocationLatitude?: string;
-   geoLocationLongitude?: string;
+   geolocationLatitude?: string;
+   geolocationLongitude?: string;
    typeOfInstallation: InstallationType;
 }
 
@@ -34,6 +34,19 @@ export interface UpdateInstallationDto extends Partial<BaseInstallationDto> {
     technicalData?: CreateTechnicalDataDto;
 }
 
+// Defino la relación entre una instalación y un material utilizado
+export interface InstallationMaterial {
+    id: number;
+    installationId: number;
+    materialId: number;
+    quantity: number;
+    material?: {
+        id: number;
+        name: string;
+        unit?: string | null;
+    } | null;
+}
+
 // Defino la respuesta de la API para obtener los datos de una instalación
 export interface Installation extends BaseInstallationDto {
     id: number;
@@ -43,6 +56,7 @@ export interface Installation extends BaseInstallationDto {
     subscriptionPlan?: Subscription | null;
     address?: Address | null;
     technicalData?: TechnicalData | null;
+    installationMaterials?: InstallationMaterial[] | null;
     createdAt: string;
     updatedAt: string;
 }

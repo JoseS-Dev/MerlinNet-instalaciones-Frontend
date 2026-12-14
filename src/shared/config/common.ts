@@ -137,3 +137,10 @@ export const INSTALLATION_TYPE_LABELS: Record<InstallationType, string> = {
   [InstallationType.Residencial]: "Residencial",
   [InstallationType.Juridica]: "Jurídica",
 }
+
+
+// Opciones del filtro por estado (el backend recibe true/false)
+export const STATUS_OPTIONS = [
+  { value: "true", label: "Instaladas" },
+  { value: "false", label: "Instalando" },
+]
