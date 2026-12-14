@@ -62,14 +62,18 @@ export function IdentificationUpload({
         }}
       />
 
-      {previewUrl && file ? (
+      {previewUrl ? (
         <div
           className="relative w-full overflow-hidden rounded-merlin border border-merlin-line
           bg-merlin-bg aspect-4/3 lg:aspect-auto lg:min-h-28 lg:flex-1"
         >
           <img
             src={previewUrl}
-            alt={`Vista previa de la cédula de ${file.name}`}
+            alt={
+              file
+                ? `Vista previa de la cédula de ${file.name}`
+                : "Foto actual de la cédula del cliente"
+            }
             className="absolute inset-0 size-full object-cover"
           />
 
@@ -79,10 +83,12 @@ export function IdentificationUpload({
             bg-linear-to-t from-merlin-ink/85 to-transparent p-2.5"
           >
             <span className="min-w-0 text-xs font-medium text-merlin-surface">
-              <span className="block truncate" title={file.name}>
-                {file.name}
+              <span className="block truncate" title={file?.name}>
+                {file ? file.name : "Foto actual"}
               </span>
-              <span className="text-merlin-surface/70">{formatFileSize(file.size)}</span>
+              <span className="text-merlin-surface/70">
+                {file ? formatFileSize(file.size) : "Imagen guardada"}
+              </span>
             </span>
 
             <div className="flex shrink-0 items-center gap-1.5">

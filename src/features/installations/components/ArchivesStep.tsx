@@ -141,7 +141,7 @@ export function ArchivesStep({ wizard }: ArchivesStepProps) {
           <ul className="grid grid-cols-3 gap-3 sm:grid-cols-4 xl:grid-cols-6">
             {napPhotos.map((photo, index) => (
               <li
-                key={photo.previewUrl}
+                key={photo.existingUrl ?? photo.previewUrl}
                 className="group relative aspect-square overflow-hidden rounded-merlin
                 border border-merlin-line bg-merlin-bg"
               >
@@ -154,7 +154,7 @@ export function ArchivesStep({ wizard }: ArchivesStepProps) {
                 <button
                   type="button"
                   onClick={() => removeNapPhoto(index)}
-                  aria-label={`Quitar la foto ${photo.file.name}`}
+                  aria-label={`Quitar la foto ${photo.name}`}
                   className="absolute right-1.5 top-1.5 inline-flex size-7 items-center
                   justify-center rounded-full bg-merlin-ink/70 text-merlin-surface
                   backdrop-blur transition-colors duration-200 hover:bg-merlin-danger
@@ -165,12 +165,12 @@ export function ArchivesStep({ wizard }: ArchivesStepProps) {
                 </button>
 
                 <span
-                  title={photo.file.name}
+                  title={photo.name}
                   className="absolute inset-x-0 bottom-0 truncate bg-linear-to-t
                   from-merlin-ink/85 to-transparent px-2 pb-1.5 pt-5 text-[11px]
                   font-medium text-merlin-surface"
                 >
-                  {photo.file.name}
+                  {photo.name}
                 </span>
               </li>
             ))}
