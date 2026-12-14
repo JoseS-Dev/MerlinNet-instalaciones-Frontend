@@ -2,6 +2,7 @@ import { Navigate, Outlet, useLocation } from "react-router-dom";
 import type { ProtectedRouteProps } from "@/shared/types";
 import { useAuth } from "./providers/AuthProvider";
 import { ClipLoader } from "react-spinners";
+import { getHomePath } from "@/shared/lib/function";
 
 export function ProtectedRoute({ allowedRoles, redirectTo = '/login' }: ProtectedRouteProps) {
     const { user, isLoading } = useAuth()
@@ -23,7 +24,7 @@ export function ProtectedRoute({ allowedRoles, redirectTo = '/login' }: Protecte
     }
 
     if (allowedRoles && !allowedRoles.includes(user.role)) {
-        return <Navigate to={redirectTo} replace />
+        return <Navigate to={getHomePath(user.role, null)} replace />
     }
 
     return <Outlet />

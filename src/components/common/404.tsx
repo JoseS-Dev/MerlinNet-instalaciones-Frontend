@@ -53,7 +53,7 @@ export function NotFound() {
           <p className="max-w-xl text-base leading-relaxed text-white/60
             sm:text-xl lg:text-2xl">
             La dirección que buscas no está en nuestra red. Puede que el
-            enlace haya cambiado o que el ticket ya no exista.
+            enlace haya cambiado
           </p>
         </div>
 
