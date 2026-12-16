@@ -4,6 +4,7 @@ import {
   CreditCard,
   Fingerprint,
   Pencil,
+  StepForward,
   Trash2,
   UsersRound,
   Wifi,
@@ -11,6 +12,13 @@ import {
 import { Badge } from "@/components/ui/Badge"
 import { Button } from "@/components/ui/Button"
 import { IconButton } from "@/components/ui/IconButton"
+import {
+  getNextInstallationStatus,
+  INSTALLATION_STATUS_BAR,
+  INSTALLATION_STATUS_DOT,
+  INSTALLATION_STATUS_LABELS,
+  INSTALLATION_STATUS_VARIANTS,
+} from "@/shared/config/common"
 import { formatCalendarDate } from "@/shared/lib/function"
 import { cn } from "@/shared/lib/cn"
 import type { Installation } from "@/shared/types"
@@ -21,6 +29,8 @@ type InstallationCardProps = {
   onView?: (installation: Installation) => void
   /** Abre la vista de actualización de la instalación. */
   onEdit?: (installation: Installation) => void
+  /** Avanza la instalación al siguiente estado del ciclo de vida. */
+  onAdvanceStatus?: (installation: Installation) => void
   onDelete?: (installation: Installation) => void
   /**
    * Muestra las acciones de editar y eliminar. Se desactiva en vistas de solo
@@ -37,13 +47,16 @@ export function InstallationCard({
   installation,
   onView,
   onEdit,
+  onAdvanceStatus,
   onDelete,
   canManage = true,
 }: InstallationCardProps) {
   const planName = installation.subscriptionPlan?.name?.trim() || "Sin plan"
   const teamName = installation.team?.nameTeam?.trim() || "Sin cuadrilla"
   const installationDate = formatCalendarDate(installation.dateOfInstallation)
-  const isInstalled = installation.status
+  const status = installation.status
+  const nextStatus = getNextInstallationStatus(status)
+  const hasFooterActions = canManage || Boolean(onAdvanceStatus)
 
   return (
     <article
@@ -55,11 +68,10 @@ export function InstallationCard({
       {/* Franja de acento según el estado de la instalación */}
       <span
         aria-hidden="true"
-        className={
-          isInstalled
-            ? "absolute inset-x-0 top-0 z-10 h-1 bg-merlin-success"
-            : "absolute inset-x-0 top-0 z-10 h-1 bg-linear-to-r from-merlin-gold to-merlin-gold-bright"
-        }
+        className={cn(
+          "absolute inset-x-0 top-0 z-10 h-1",
+          INSTALLATION_STATUS_BAR[status],
+        )}
       />
 
       <header
@@ -86,12 +98,12 @@ export function InstallationCard({
           </span>
 
           <Badge
-            variant={isInstalled ? "success" : "gold"}
+            variant={INSTALLATION_STATUS_VARIANTS[status]}
             dot
-            dotClassName={isInstalled ? "bg-merlin-success" : "bg-merlin-gold"}
+            dotClassName={INSTALLATION_STATUS_DOT[status]}
             className="border-transparent bg-merlin-surface/95 shadow-merlin-sm"
           >
-            {isInstalled ? "Instalada" : "Instalando"}
+            {INSTALLATION_STATUS_LABELS[status]}
           </Badge>
         </div>
 
@@ -195,29 +207,52 @@ export function InstallationCard({
         <footer
           className={cn(
             "mt-auto flex items-center gap-2 pt-1",
-            canManage ? "justify-between" : "justify-end",
+            hasFooterActions ? "justify-between" : "justify-end",
           )}
         >
-          {canManage && (
+          {hasFooterActions && (
             <div className="flex items-center gap-1">
-              <IconButton
-                label={`Editar instalación de ${installation.nameClient}`}
-                size="sm"
-                onClick={() => onEdit?.(installation)}
-                disabled={!onEdit}
-              >
-                <Pencil aria-hidden="true" className="size-4" strokeWidth={1.75} />
-              </IconButton>
+              {onAdvanceStatus && (
+                <IconButton
+                  label={
+                    nextStatus
+                      ? `Avanzar estado de la instalación de ${installation.nameClient} a ${INSTALLATION_STATUS_LABELS[nextStatus]}`
+                      : `La instalación de ${installation.nameClient} ya está en su estado final`
+                  }
+                  size="sm"
+                  onClick={() => onAdvanceStatus(installation)}
+                  disabled={!nextStatus}
+                >
+                  <StepForward
+                    aria-hidden="true"
+                    className="size-4"
+                    strokeWidth={1.75}
+                  />
+                </IconButton>
+              )}
 
-              <IconButton
-                label={`Eliminar instalación de ${installation.nameClient}`}
-                size="sm"
-                variant="danger"
-                onClick={() => onDelete?.(installation)}
-                disabled={!onDelete}
-              >
-                <Trash2 aria-hidden="true" className="size-4" strokeWidth={1.75} />
-              </IconButton>
+              {canManage && (
+                <>
+                  <IconButton
+                    label={`Editar instalación de ${installation.nameClient}`}
+                    size="sm"
+                    onClick={() => onEdit?.(installation)}
+                    disabled={!onEdit}
+                  >
+                    <Pencil aria-hidden="true" className="size-4" strokeWidth={1.75} />
+                  </IconButton>
+
+                  <IconButton
+                    label={`Eliminar instalación de ${installation.nameClient}`}
+                    size="sm"
+                    variant="danger"
+                    onClick={() => onDelete?.(installation)}
+                    disabled={!onDelete}
+                  >
+                    <Trash2 aria-hidden="true" className="size-4" strokeWidth={1.75} />
+                  </IconButton>
+                </>
+              )}
             </div>
           )}
 

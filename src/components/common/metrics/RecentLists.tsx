@@ -1,6 +1,11 @@
 import { Link } from "react-router-dom"
 import { CalendarDays, ChevronRight, MapPin, UsersRound } from "lucide-react"
 import { Badge } from "@/components/ui/Badge"
+import {
+  INSTALLATION_STATUS_DOT,
+  INSTALLATION_STATUS_LABELS,
+  INSTALLATION_STATUS_VARIANTS,
+} from "@/shared/config/common"
 import { cn } from "@/shared/lib/cn"
 import { formatCalendarDate } from "@/shared/lib/function"
 import type { Installation, User } from "@/shared/types"
@@ -75,14 +80,12 @@ function RecentInstallations({ installations }: { installations: Installation[] 
                   </span>
 
                   <Badge
-                    variant={installation.status ? "success" : "gold"}
+                    variant={INSTALLATION_STATUS_VARIANTS[installation.status]}
                     size="sm"
                     dot
-                    dotClassName={
-                      installation.status ? "bg-merlin-success" : "bg-merlin-gold"
-                    }
+                    dotClassName={INSTALLATION_STATUS_DOT[installation.status]}
                   >
-                    {installation.status ? "Instalada" : "Instalando"}
+                    {INSTALLATION_STATUS_LABELS[installation.status]}
                   </Badge>
                 </span>
               </span>

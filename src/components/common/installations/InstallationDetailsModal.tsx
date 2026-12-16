@@ -1,7 +1,6 @@
 import {
   Activity,
   CalendarDays,
-  Clock,
   CreditCard,
   FileImage,
   Fingerprint,
@@ -18,10 +17,15 @@ import { Button } from "@/components/ui/Button"
 import { ImagePreview } from "@/components/ui/ImagePreview"
 import { Modal } from "@/components/ui/Modal"
 import { Tabs } from "@/components/ui/Tabs"
-import { INSTALLATION_TYPE_LABELS } from "@/shared/config/common"
+import {
+  INSTALLATION_STATUS_DOT,
+  INSTALLATION_STATUS_LABELS,
+  INSTALLATION_STATUS_VARIANTS,
+  INSTALLATION_TYPE_LABELS,
+} from "@/shared/config/common"
 import { EmptyHint } from "@/components/ui/EmptyHint"
 import { DetailRowAdmin, DetailSection } from "@/components/ui/DetailRow"
-import { formatCalendarDate, formatFullDate, formatTime } from "@/shared/lib/function"
+import { formatCalendarDate, formatFullDate } from "@/shared/lib/function"
 import type { Installation } from "@/shared/types"
 
 interface InstallationDetailsModalProps {
@@ -35,7 +39,7 @@ export function InstallationDetailsModal({
   onClose,
 }: InstallationDetailsModalProps) {
   const { address, technicalData } = installation
-  const hour = formatTime(installation.hourOfInstallation)
+  const status = installation.status
 
   const technicalRows: Array<[string, string]> = technicalData
     ? (
@@ -132,26 +136,16 @@ export function InstallationDetailsModal({
           value={formatCalendarDate(installation.dateOfInstallation)}
         />
 
-        {hour && (
-          <DetailRowAdmin
-            icon={<Clock className="size-4" strokeWidth={1.75} />}
-            label="Hora"
-            value={hour}
-          />
-        )}
-
         <DetailRowAdmin
           icon={<Activity className="size-4" strokeWidth={1.75} />}
           label="Estado"
           value={
             <Badge
-              variant={installation.status ? "success" : "gold"}
+              variant={INSTALLATION_STATUS_VARIANTS[status]}
               dot
-              dotClassName={
-                installation.status ? "bg-merlin-success" : "bg-merlin-gold"
-              }
+              dotClassName={INSTALLATION_STATUS_DOT[status]}
             >
-              {installation.status ? "Instalada" : "Instalando"}
+              {INSTALLATION_STATUS_LABELS[status]}
             </Badge>
           }
         />

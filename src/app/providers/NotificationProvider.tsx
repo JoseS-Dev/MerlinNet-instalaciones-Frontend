@@ -1,10 +1,14 @@
 import { createContext, useContext, useEffect, useCallback } from "react";
 import type { Notification } from "@/shared/types";
 import { useAuth } from "./AuthProvider";
-import { useNotification } from "@/features/auth/hooks/auth/notifications/useNotification";
+import {
+    useNotificationMutations,
+    useNotificationsList,
+} from "@/features/auth/hooks/auth/notifications/useNotification";
 import { useSocket } from "@/shared/hooks/sockets/useSocket";
 
 const NOTIFICATION_LIMIT = 50;
+const NOTIFICATION_PARAMS = { page: 1, limit: NOTIFICATION_LIMIT };
 
 // Defino el tipo del contexto de notificaciones
 interface NotificationsContextType {
@@ -24,7 +28,8 @@ const NotificationsContext = createContext<NotificationsContextType | null>(null
 export function NotificationsProvider({children}: {children: React.ReactNode}){
     const { user } = useAuth();
     const userId = user?.id;
-    const { notifications, loading, getAllNotifications, updateNotification, setNotifications, markAllNotificationsAsRead } = useNotification();
+    const { notifications, loading, refetch, setNotifications } = useNotificationsList(userId, NOTIFICATION_PARAMS);
+    const { updateNotification, markAllNotificationsAsRead } = useNotificationMutations();
 
     // Recibe las notificaciones nuevas del socket y las agrega al inicio
     const handleNewNotification = useCallback((newNotification: Notification) => {
@@ -36,12 +41,9 @@ export function NotificationsProvider({children}: {children: React.ReactNode}){
 
     // Carga las notificaciones del usuario autenticado (solo al montar o al cambiar el usuario)
     const refresh = useCallback(async () => {
-        if(!userId){
-            setNotifications([]);
-            return;
-        }
-        await getAllNotifications(userId, {page: 1, limit: NOTIFICATION_LIMIT});
-    }, [userId, getAllNotifications, setNotifications]);
+        if(!userId) return;
+        await refetch();
+    }, [userId, refetch]);
 
     useEffect(() => {
         void refresh();

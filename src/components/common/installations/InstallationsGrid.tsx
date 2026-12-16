@@ -11,6 +11,7 @@ type InstallationsGridProps = {
   onClearFilters: () => void
   onView?: (installation: Installation) => void
   onEdit?: (installation: Installation) => void
+  onAdvanceStatus?: (installation: Installation) => void
   onDelete?: (installation: Installation) => void
   /** Oculta editar y eliminar en vistas de solo lectura, como la del técnico. */
   canManage?: boolean
@@ -31,6 +32,7 @@ export function InstallationsGrid({
   onClearFilters,
   onView,
   onEdit,
+  onAdvanceStatus,
   onDelete,
   canManage = true,
   pagination,
@@ -85,6 +87,7 @@ export function InstallationsGrid({
             installation={installation}
             onView={onView}
             onEdit={onEdit}
+            onAdvanceStatus={onAdvanceStatus}
             onDelete={onDelete}
             canManage={canManage}
           />
