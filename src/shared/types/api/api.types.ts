@@ -1,4 +1,4 @@
-import { InvitationStatus, UserRole } from "@/shared/config/enum";
+import { InstallationStatus, InvitationStatus, UserRole } from "@/shared/config/enum";
 
 interface PaginationMeta {
     total: number;
@@ -24,11 +24,11 @@ export interface PaginationParams {
     year?: number;
     search?: string;
     role?: UserRole;
-    status?: boolean;
+    status?: InstallationStatus;
 }
 
 // Interfaz paralosparamentros de paginación para la invitaciones
-export interface InvitationPaginationParams extends Omit<PaginationParams, 'status' | 'priority'> {
+export interface InvitationPaginationParams extends Omit<PaginationParams, 'status'> {
     status?: InvitationStatus;
 }
 

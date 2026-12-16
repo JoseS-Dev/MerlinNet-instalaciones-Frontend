@@ -31,3 +31,10 @@ export enum InvitationStatus {
     Revocada = "Revocada",
     Expirada = "Expirada"
 }
+
+// Enum para los estados de las instalaciones
+export enum InstallationStatus {
+    Instalada = "Instalada",
+    Pendiente = "Pendiente",
+    Cancelada = "Cancelada",
+}

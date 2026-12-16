@@ -6,9 +6,8 @@ import {
   TICKETS_URL,
   WHATSAPP_URL,
 } from "./constant"
-import { UserRole, InvitationStatus } from "./enum"
+import { UserRole, InvitationStatus, InstallationStatus, InstallationType } from "./enum"
 import type { BadgeVariant } from "@/components/ui/Badge"
-import { InstallationType } from "./enum"
 
 const instagramHandle =
   INSTAGRAM_URL.replace(/\/+$/, "").split("/").pop() ?? "soymerlinnet"
@@ -138,12 +137,56 @@ export const INSTALLATION_TYPE_LABELS: Record<InstallationType, string> = {
   [InstallationType.Juridica]: "Jurídica",
 }
 
+// Etiquetas legibles del estado de una instalación
+export const INSTALLATION_STATUS_LABELS: Record<InstallationStatus, string> = {
+  [InstallationStatus.Instalada]: "Instalada",
+  [InstallationStatus.Pendiente]: "Pendiente",
+  [InstallationStatus.Cancelada]: "Cancelada",
+}
 
-// Opciones del filtro por estado (el backend recibe true/false)
-export const STATUS_OPTIONS = [
-  { value: "true", label: "Instaladas" },
-  { value: "false", label: "Instalando" },
+// Variante visual del estado de la instalación
+export const INSTALLATION_STATUS_VARIANTS: Record<InstallationStatus, BadgeVariant> = {
+  [InstallationStatus.Instalada]: "success",
+  [InstallationStatus.Pendiente]: "gold",
+  [InstallationStatus.Cancelada]: "danger",
+}
+
+// Color del punto y de la franja superior según el estado
+export const INSTALLATION_STATUS_DOT: Record<InstallationStatus, string> = {
+  [InstallationStatus.Instalada]: "bg-merlin-success",
+  [InstallationStatus.Pendiente]: "bg-merlin-gold",
+  [InstallationStatus.Cancelada]: "bg-merlin-danger",
+}
+
+export const INSTALLATION_STATUS_BAR: Record<InstallationStatus, string> = {
+  [InstallationStatus.Instalada]: "bg-merlin-success",
+  [InstallationStatus.Pendiente]: "bg-linear-to-r from-merlin-gold to-merlin-gold-bright",
+  [InstallationStatus.Cancelada]: "bg-merlin-danger",
+}
+
+// Opciones del filtro por estado
+export const STATUS_OPTIONS: { value: InstallationStatus; label: string }[] = [
+  { value: InstallationStatus.Instalada, label: "Instaladas" },
+  { value: InstallationStatus.Pendiente, label: "Pendientes" },
+  { value: InstallationStatus.Cancelada, label: "Canceladas" },
 ]
+
+// Orden del ciclo de vida para el avance rápido desde la carta.
+// Cada salto es una transición válida en el backend y `Cancelada` es terminal.
+export const INSTALLATION_STATUS_ORDER: InstallationStatus[] = [
+  InstallationStatus.Pendiente,
+  InstallationStatus.Instalada,
+  InstallationStatus.Cancelada,
+]
+
+/** Siguiente estado de una instalación, o `null` si ya está en el estado final. */
+export function getNextInstallationStatus(
+  status: InstallationStatus,
+): InstallationStatus | null {
+  const index = INSTALLATION_STATUS_ORDER.indexOf(status)
+  if (index < 0 || index >= INSTALLATION_STATUS_ORDER.length - 1) return null
+  return INSTALLATION_STATUS_ORDER[index + 1]
+}
 
 export const MONTHS = [
   { value: "1", label: "Enero" },
@@ -166,3 +209,25 @@ export const YEARS = Array.from({ length: 5 }, (_, index) => ({
   value: String(CURRENT_YEAR - index),
   label: String(CURRENT_YEAR - index),
 }))
+
+export type QueryParamValue = string | number | boolean | null | undefined | Array<string | number | boolean>
+
+export function buildQuery(params?: object): string {
+  if (!params) return ""
+
+  const queryParams = new URLSearchParams()
+  for (const [key, value] of Object.entries(params)) {
+    if(value === null || value === undefined || value === '') continue
+    if (Array.isArray(value)) {
+      for(const item of value) {
+        queryParams.append(key, String(item))
+      }
+      continue
+    }
+
+    queryParams.append(key, String(value))
+  }
+
+  const serialized = queryParams.toString()
+  return serialized ? `?${serialized}` : ""
+}
