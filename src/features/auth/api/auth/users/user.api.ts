@@ -1,66 +1,47 @@
-import type { 
+import { fetchWithToken } from "@/shared/lib/function";
+import { createCrudService } from "@/shared/lib/factory";
+import type {
     CreateUserBaseDto,
     CreateUserAdminDto,
     UpdateUserDto,
-    PaginationParams 
+    PaginationParams,
+    User
 } from "@/shared/types";
-import { fetchWithToken } from "@/shared/lib/function";
 
 // Servicio para consumir el modulo de los usuarios
+const crud = createCrudService<User, CreateUserBaseDto, UpdateUserDto>("/users")
+
 export class UserService {
     // Método para crear un usuario base
-    async createBaseUser(data: CreateUserBaseDto) {
-        const user = await fetchWithToken('/users', {
-            method: 'POST',
-            body: JSON.stringify(data),
-        });
-        return user
+    createBaseUser(data: CreateUserBaseDto) {
+        return crud.create(data)
     }
 
     // Método para crear un nuevo administrador
     async createAdminUser(data: CreateUserAdminDto) {
-        const user = await fetchWithToken('/users/admin', {
-            method: 'POST',
+        return fetchWithToken("/users/admin", {
+            method: "POST",
             body: JSON.stringify(data),
-        });
-        return user
+        })
     }
 
     // Métdo para obtener todos los usuarios
-    async getAllUsers(params?: PaginationParams) {
-        const queryParams = new URLSearchParams();
-        if(params?.page) queryParams.append('page', params.page.toString());
-        if(params?.limit) queryParams.append('limit', params.limit.toString());
-        if(params?.role) queryParams.append('role', params.role.toString());
-        const queryString = queryParams.toString();
-        const users = await fetchWithToken(`/users${queryString ? `?${queryString}` : ''}`, {
-            method: 'GET',
-        })
-        return users
+    getAllUsers(params?: PaginationParams, signal?: AbortSignal) {
+        return crud.getAll(params, signal)
     }
 
     // Método para obtener un usuario por su ID
-    async getUserById(id: number){
-        const user = await fetchWithToken(`/users/${id}`, {
-            method: 'GET',
-        })
-        return user
+    getUserById(id: number, signal?: AbortSignal) {
+        return crud.getById(id, signal)
     }
 
     // Método para actualizar un usuario
-    async updateUser(id: number, data: UpdateUserDto) {
-        const user = await fetchWithToken(`/users/${id}`, {
-            method: 'PATCH',
-            body: JSON.stringify(data),
-        })
-        return user
+    updateUser(id: number, data: UpdateUserDto) {
+        return crud.update(id, data)
     }
 
     // Método para eliminar un usuario
-    async deleteUser(id: number) {
-        const user = await fetchWithToken(`/users/${id}`, {
-            method: 'DELETE',
-        })
-        return user
+    deleteUser(id: number) {
+        return crud.remove(id)
     }
 }

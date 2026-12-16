@@ -1,135 +1,128 @@
-import { useState, useCallback } from 'react';
-import { NotificationService } from '@/features/auth/api/auth/notifications/notification.api';
-import type { 
-    CreateNotificationDto, 
-    UpdateNotificationDto, 
-    Notification,
-    PaginationParams,
-    ApiResponse 
-} from '@/shared/types';
+import { useCallback } from "react";
+import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import { NotificationService } from "@/features/auth/api/auth/notifications/notification.api";
+import { getQueryErrorMessage, mutationSucceeded } from "@/shared/lib/query";
+import type {
+  CreateNotificationDto,
+  UpdateNotificationDto,
+  Notification,
+  PaginationParams,
+  ApiResponse,
+} from "@/shared/types";
 
 const notificationService = new NotificationService();
 
-// Hook personalizado para manejar notificaciones
-export function useNotification(){
-    const [loading, setLoading] = useState<boolean>(false);
-    const [error, setError] = useState<string | null>(null);
-    const [notifications, setNotifications] = useState<Notification[]>([]);
-    const [totalPages, setTotalPages] = useState<number>(0);
+export const notificationKeys = {
+  all: ["notifications"] as const,
+  list: (userId: number | undefined, params: PaginationParams) =>
+    [...notificationKeys.all, "list", userId, params] as const,
+};
 
-    // Función para crear una nueva notificación
-    const createNotification = useCallback(async (data: CreateNotificationDto) => {
-        try{
-            setLoading(true);
-            setError(null);
-            const response: ApiResponse<Notification> = await notificationService.createNotification(data);
-            return {success: response.success, data: response.data}
-        }
-        catch{
-            setError("Error al crear la notificación");
-            return {success: false, data: null}
-        }
-        finally{
-            setLoading(false);
-        }
-    }, []);
+// Hook de lectura de las notificaciones de un usuario (solo si hay sesión)
+export function useNotificationsList(
+  userId: number | undefined,
+  params: PaginationParams = { page: 1, limit: 10 },
+) {
+  const queryClient = useQueryClient();
 
-    // Método para obtener todas las notificaciones de un usuario
-    const getAllNotifications = useCallback(async (userId: number, params: PaginationParams = {page: 1, limit: 10}) => {
-        try{
-            setLoading(true);
-            setError(null);
-            const response: ApiResponse<Notification[]> = await notificationService.getAllNotifications(userId, params);
-            setNotifications(response.data || []);
-            setTotalPages(response.meta?.totalPages || 0);
-        }
-        catch{
-            setError("Error al obtener las notificaciones");
-        }
-        finally{
-            setLoading(false);
-        }
-    }, []);
+  const query = useQuery<ApiResponse<Notification[]>>({
+    queryKey: notificationKeys.list(userId, params),
+    queryFn: ({ signal }) =>
+      notificationService.getAllNotifications(userId as number, params, signal),
+    enabled: Boolean(userId),
+    placeholderData: (prev) => prev,
+    staleTime: 30_000,
+  });
 
-    // Método para obtener una notificación por su ID
-    const getNotificationById = useCallback(async (id: number) => {
-        try{
-            setLoading(true);
-            setError(null);
-            const response: ApiResponse<Notification> = await notificationService.getNotificationById(id);
-            return {success: response.success, data: response.data}
-        }
-        catch{
-            setError("Error al obtener la notificación");
-            return {success: false, data: null}
-        }
-        finally{
-            setLoading(false);
-        }
-    }, []);
+  // Permite reflejar en la caché una notificación nueva (socket) o local
+  const setNotifications = useCallback(
+    (updater: Notification[] | ((prev: Notification[]) => Notification[])) => {
+      queryClient.setQueryData<ApiResponse<Notification[]>>(
+        notificationKeys.list(userId, params),
+        (prev) => {
+          if (!prev) return prev;
+          const current = prev.data ?? [];
+          const next =
+            typeof updater === "function" ? updater(current) : updater;
+          return { ...prev, data: next };
+        },
+      );
+    },
+    [queryClient, userId, params],
+  );
 
-    // Método para actualizar una notificación
-    const updateNotification = useCallback(async (id: number, data: UpdateNotificationDto) => {
-        try{
-            setLoading(true);
-            setError(null);
-            const response: ApiResponse<Notification> = await notificationService.updateNotification(id, data);
-            return {success: response.success, data: response.data}
-        }
-        catch{
-            setError("Error al actualizar la notificación");
-            return {success: false, data: null}
-        }
-        finally{
-            setLoading(false);
-        }
-    }, []);
+  return {
+    notifications: query.data?.data ?? [],
+    totalPages: query.data?.meta?.totalPages ?? 0,
+    total: query.data?.meta?.total ?? 0,
+    loading: Boolean(userId) && (query.isPending || query.isFetching),
+    error: query.error
+      ? getQueryErrorMessage(query.error, "Error al obtener las notificaciones")
+      : null,
+    refetch: query.refetch,
+    setNotifications,
+  };
+}
 
-    // Método para marcar todas las notificaciones de un usuario como leídas
-    const markAllNotificationsAsRead = useCallback(async (userId: number) => {
-        try{
-            setLoading(true);
-            setError(null);
-            const response: ApiResponse<Notification[]> = await notificationService.markAllNotificationsAsRead(userId);
-            return {success: response.success, data: response.data}
-        }
-        catch{
-            setError("Error al marcar todas las notificaciones como leídas");
-            return {success: false, data: null}
-        }
-        finally{
-            setLoading(false);
-        }
-    }, []);
+// Hook de mutaciones de notificaciones
+export function useNotificationMutations() {
+  const queryClient = useQueryClient();
 
-    // Método para eliminar una notificación
-    const deleteNotification = useCallback(async (id: number) => {
-        try{
-            setLoading(true);
-            setError(null);
-            const response: ApiResponse<null> = await notificationService.deleteNotification(id);
-            return {success: response.success}
-        }
-        catch{
-            setError("Error al eliminar la notificación");
-            return {success: false}
-        }
-        finally{
-            setLoading(false);
-        }
-    }, []);
+  const invalidateList = () =>
+    queryClient.invalidateQueries({ queryKey: notificationKeys.all });
 
-    return {
-        loading,
-        error,
-        notifications,
-        setNotifications,
-        totalPages,
-        createNotification,
-        getAllNotifications,
-        getNotificationById,
-        updateNotification,
-        markAllNotificationsAsRead,
-        deleteNotification
-    }
+  const createMutation = useMutation({
+    mutationFn: (data: CreateNotificationDto) =>
+      notificationService.createNotification(data),
+    onSuccess: (res) => {
+      if (res.success) invalidateList();
+    },
+  });
+
+  const updateMutation = useMutation({
+    mutationFn: ({ id, data }: { id: number; data: UpdateNotificationDto }) =>
+      notificationService.updateNotification(id, data),
+    onSuccess: (res) => {
+      if (res.success) invalidateList();
+    },
+  });
+
+  const markAllMutation = useMutation({
+    mutationFn: (userId: number) =>
+      notificationService.markAllNotificationsAsRead(userId),
+    onSuccess: (res) => {
+      if (res.success) invalidateList();
+    },
+  });
+
+  const deleteMutation = useMutation({
+    mutationFn: (id: number) => notificationService.deleteNotification(id),
+    onSuccess: (res) => {
+      if (mutationSucceeded(res)) invalidateList();
+    },
+  });
+
+  const isMutating =
+    createMutation.isPending ||
+    updateMutation.isPending ||
+    markAllMutation.isPending ||
+    deleteMutation.isPending;
+
+  const mutationError =
+    createMutation.error ||
+    updateMutation.error ||
+    markAllMutation.error ||
+    deleteMutation.error;
+
+  return {
+    loading: isMutating,
+    error: mutationError
+      ? getQueryErrorMessage(mutationError, "Error al guardar la notificación")
+      : null,
+    createNotification: createMutation.mutateAsync,
+    updateNotification: (id: number, data: UpdateNotificationDto) =>
+      updateMutation.mutateAsync({ id, data }),
+    markAllNotificationsAsRead: markAllMutation.mutateAsync,
+    deleteNotification: deleteMutation.mutateAsync,
+  };
 }

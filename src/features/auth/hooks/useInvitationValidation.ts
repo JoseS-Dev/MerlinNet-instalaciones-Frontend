@@ -1,4 +1,5 @@
 import { useCallback, useState } from "react";
+import { useMutation } from "@tanstack/react-query";
 import { InvitationService } from "../api/auth/invitations/invitation.api";
 import type { ValidateInvitationResponse } from "@/shared/types";
 import type { UserRole } from "@/shared/config/enum";
@@ -23,12 +24,18 @@ export function useInvitationValidation() {
     const [role, setRole] = useState<UserRole | null>(null);
     const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
+    const validateMutation = useMutation({
+        mutationFn: (code: string) =>
+            invitationService.validateInvitation(code),
+    });
+    const { mutateAsync } = validateMutation;
+
     const validate = useCallback(async (code: string) => {
         setStatus("checking");
         setErrorMessage(null);
 
         try {
-            const response = await invitationService.validateInvitation(code);
+            const response = await mutateAsync(code);
             const result = response.data;
 
             if (!response.success || !result) {
@@ -59,7 +66,7 @@ export function useInvitationValidation() {
             );
             return false;
         }
-    }, []);
+    }, [mutateAsync]);
 
     // Vuelve al formulario para corregir el código
     const reset = useCallback(() => {

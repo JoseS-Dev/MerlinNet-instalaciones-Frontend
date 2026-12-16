@@ -2,7 +2,7 @@ import { useState } from "react"
 import type { FormEvent } from "react"
 import { useAuth } from "@/app/providers/AuthProvider"
 import { SweetAlert } from "@/shared/ui/SweetAlert"
-import { useUsers } from "./useUsers"
+import { useUserMutations } from "./useUsers"
 import {
   ROLE_LABEL,
   strengthBarColors,
@@ -38,7 +38,7 @@ const NAME_MAX_LENGTH = 50
  */
 export function useProfileForm() {
   const { user, isLoading, refreshUser, logout } = useAuth()
-  const { updateUser, deleteUser, loading } = useUsers()
+  const { updateUser, deleteUser, loading } = useUserMutations()
 
   // Borrador de los datos: `null` significa modo lectura
   const [draft, setDraft] = useState<ProfileAccountValues | null>(null)
