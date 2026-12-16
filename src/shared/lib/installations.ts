@@ -42,14 +42,13 @@ export const EMPTY_ADDRESS: AddressStepForm = {
 /**
  * Campos del paso de datos técnicos.
  *
- * `typeOfInstallation`, `dateOfInstallation` y `hourOfInstallation` son datos
- * de la instalación (no del bloque `technicalData`), pero se capturan aquí
- * porque es el paso donde tienen sentido para el técnico.
+ * `typeOfInstallation` y `dateOfInstallation` son datos de la instalación
+ * (no del bloque `technicalData`), pero se capturan aquí porque es el paso
+ * donde tienen sentido para el técnico.
  */
 export interface TechnicalStepForm {
   typeOfInstallation: string
   dateOfInstallation: string
-  hourOfInstallation: string
   feederType: string
   bufferType: string
   napCode: string
@@ -66,7 +65,6 @@ export type TechnicalStepErrors = Partial<Record<keyof TechnicalStepForm, string
 export const EMPTY_TECHNICAL: TechnicalStepForm = {
   typeOfInstallation: "",
   dateOfInstallation: "",
-  hourOfInstallation: "",
   feederType: "",
   bufferType: "",
   napCode: "",
