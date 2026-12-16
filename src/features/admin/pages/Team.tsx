@@ -1,12 +1,18 @@
-import { useEffect, useState } from "react"
-import { Plus, Search } from "lucide-react"
+import { useState } from "react"
+import { Plus } from "lucide-react"
 import { AdminLayout } from "@/app/layouts/GeneralLayout"
+import { Button } from "@/components/ui/Button"
+import { HeaderView } from "@/components/ui/HeaderView"
+import { ToolbarView } from "@/components/ui/ToolbarView"
 import { SweetAlert } from "@/shared/ui/SweetAlert"
 import { CreateTeamModal } from "../components/teams/CreateTeamModal"
 import { TeamDetailsModal } from "../components/teams/TeamDetailsModal"
 import { TeamsGrid } from "../components/teams/TeamsGrid"
 import { UpdateTeamModal } from "../components/teams/UpdateTeamModal"
-import { useEquipment } from "../hooks/teams/equipments/useEquipment"
+import {
+  useEquipmentMutations,
+  useEquipmentsList,
+} from "@/shared/hooks/useEquipment"
 import { useDebouncedValue } from "@/shared/hooks/useDebouncedValue"
 import type {
   CreateEquipmentDto,
@@ -18,24 +24,18 @@ import type {
 const TEAMS_LIMIT = 12
 
 export function AdminTeam() {
-  const {
-    equipments,
-    getAllEquipments,
-    createEquipment,
-    updateEquipment,
-    deleteEquipment,
-    total,
-    totalPages,
-  } = useEquipment()
-
   const [query, setQuery] = useState("")
   const [page, setPage] = useState(1)
   const debouncedQuery = useDebouncedValue(query)
 
-  // Solo la carga inicial muestra el esqueleto; al paginar se conserva la grilla
-  const [isListLoading, setIsListLoading] = useState(true)
-  // Fuerza una recarga después de crear, editar o eliminar una cuadrilla
-  const [reloadKey, setReloadKey] = useState(0)
+  const { equipments, total, totalPages, isPending: isListLoading } =
+    useEquipmentsList({
+      page,
+      limit: TEAMS_LIMIT,
+      search: debouncedQuery.trim() || undefined,
+    })
+  const { createEquipment, updateEquipment, deleteEquipment } =
+    useEquipmentMutations()
 
   const [isCreateOpen, setIsCreateOpen] = useState(false)
   const [isCreating, setIsCreating] = useState(false)
@@ -44,14 +44,6 @@ export function AdminTeam() {
   const [viewingTeam, setViewingTeam] = useState<Equipment | null>(null)
   // Cuadrilla que se está editando
   const [editingTeam, setEditingTeam] = useState<Equipment | null>(null)
-
-  useEffect(() => {
-    void getAllEquipments({
-      page,
-      limit: TEAMS_LIMIT,
-      search: debouncedQuery.trim() || undefined,
-    }).finally(() => setIsListLoading(false))
-  }, [getAllEquipments, page, debouncedQuery, reloadKey])
 
   const safeTotalPages = Math.max(1, totalPages)
   const currentPage = Math.min(page, safeTotalPages)
@@ -84,7 +76,6 @@ export function AdminTeam() {
 
     // Se recarga la primera página para que aparezca la cuadrilla recién creada
     setPage(1)
-    setReloadKey((current) => current + 1)
     setIsCreateOpen(false)
 
     SweetAlert.success(
@@ -107,7 +98,6 @@ export function AdminTeam() {
     }
 
     setEditingTeam(null)
-    setReloadKey((current) => current + 1)
 
     SweetAlert.success(
       "Cuadrilla actualizada",
@@ -136,8 +126,6 @@ export function AdminTeam() {
     // Si era el único registro de la página, retrocedo para no quedar en una página vacía
     if (equipments.length === 1 && page > 1) {
       setPage((current) => current - 1)
-    } else {
-      setReloadKey((current) => current + 1)
     }
 
     SweetAlert.success(
@@ -153,59 +141,29 @@ export function AdminTeam() {
           className="mx-auto flex w-full flex-col gap-8 px-4 py-6
           md:px-8 md:py-8"
         >
-          <article
-            className="flex flex-col gap-6 border-b border-merlin-line pb-4
-            xl:flex-row xl:items-end xl:justify-between xl:gap-10"
+          <HeaderView
+            title="Gestión de Cuadrillas"
+            subtitle="Administra los equipos o cuadrillas que se puede asignar a las instalaciones"
           >
-            <div className="flex flex-col items-center gap-2 lg:items-start">
-              <h2
-                className="text-center font-display text-2xl font-semibold text-merlin-ink
-                md:text-3xl lg:text-left"
-              >
-                Gestión de Cuadrillas
-              </h2>
-              <p className="text-center text-sm text-merlin-muted lg:text-left">
-                Administra los equipos o cuadrillas que se puede asignar a las
-                instalaciones
-              </p>
-            </div>
-
-            <div className="flex flex-col gap-3 md:flex-row md:items-center xl:justify-end">
-              <div className="relative md:w-72">
-                <Search
-                  aria-hidden="true"
-                  className="pointer-events-none absolute left-3 top-1/2 size-4
-                  -translate-y-1/2 text-merlin-faint"
-                  strokeWidth={1.75}
-                />
-                <input
-                  type="search"
-                  value={query}
-                  onChange={(event) => handleQueryChange(event.target.value)}
-                  placeholder="Buscar equipos o cuadrillas…"
-                  aria-label="Buscar equipos o cuadrillas"
-                  maxLength={100}
-                  className="h-12 w-full rounded-merlin border border-merlin-line bg-merlin-surface
-                  pl-9 pr-3 text-base text-merlin-ink placeholder:text-merlin-faint
-                  transition-colors duration-200 focus:border-merlin-accent focus:outline-none
-                  focus:ring-2 focus:ring-merlin-accent/30"
-                />
-              </div>
-
-              <button
-                type="button"
-                onClick={() => setIsCreateOpen(true)}
-                className="inline-flex h-12 shrink-0 cursor-pointer items-center justify-center gap-2
-                rounded-merlin bg-merlin-accent-2 px-5 font-semibold text-merlin-ink
-                transition-colors duration-200 hover:bg-merlin-accent hover:text-merlin-surface
-                focus-visible:outline-2 focus-visible:outline-offset-4
-                focus-visible:outline-merlin-gold-bright"
-              >
-                Agregar Cuadrilla
-                <Plus aria-hidden="true" className="size-4" strokeWidth={2} />
-              </button>
-            </div>
-          </article>
+            <ToolbarView
+              query={query}
+              onQueryChange={handleQueryChange}
+              searchPlaceholder="Buscar equipos o cuadrillas…"
+              searchLabel="Buscar equipos o cuadrillas"
+              actions={
+                <Button
+                  size="lg"
+                  onClick={() => setIsCreateOpen(true)}
+                  className="shrink-0"
+                  endIcon={
+                    <Plus aria-hidden="true" className="size-4" strokeWidth={2} />
+                  }
+                >
+                  Agregar Cuadrilla
+                </Button>
+              }
+            />
+          </HeaderView>
 
           <section aria-label="Listado de cuadrillas" aria-busy={isListLoading}>
             <TeamsGrid

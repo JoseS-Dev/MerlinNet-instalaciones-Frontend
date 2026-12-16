@@ -1,9 +1,11 @@
-import { useEffect, useMemo, useState } from "react"
+import { useMemo, useState } from "react"
 import { Layers, UsersRound, Wifi } from "lucide-react"
 import { AdminLayout } from "@/app/layouts/GeneralLayout"
+import { HeaderView } from "@/components/ui/HeaderView"
+import { ToolbarView } from "@/components/ui/ToolbarView"
 import { Select } from "@/components/ui/Select"
-import { useEquipment } from "@/features/admin/hooks/teams/equipments/useEquipment"
-import { useMetric } from "@/features/admin/hooks/metrics/useMetric"
+import { useEquipmentsList } from "@/shared/hooks/useEquipment"
+import { useMetricsAdmin } from "@/shared/hooks/useMetric"
 import { MetricStat } from "@/components/common/metrics/MetricStat"
 import { MetricsPanel } from "@/components/common/metrics/MetricsPanel"
 import { RecentLists } from "@/components/common/metrics/RecentLists"
@@ -12,23 +14,14 @@ import { TeamBarChart } from "@/components/common/metrics/TeamBarChart"
 import { MONTHS, YEARS } from "@/shared/config/common"
 
 export function AdminHome() {
-  const { metricsAdmin, getAllMetricsAdmin } = useMetric()
-  const { equipments, getAllEquipments } = useEquipment()
-
   const [month, setMonth] = useState("")
   const [year, setYear] = useState("")
-  const [isLoading, setIsLoading] = useState(true)
 
-  useEffect(() => {
-    void getAllEquipments({ page: 1, limit: 100 })
-  }, [getAllEquipments])
-
-  useEffect(() => {
-    void getAllMetricsAdmin({
-      month: month ? Number(month) : undefined,
-      year: year ? Number(year) : undefined,
-    }).finally(() => setIsLoading(false))
-  }, [getAllMetricsAdmin, month, year])
+  const { metricsAdmin, isPending: isLoading } = useMetricsAdmin({
+    month: month ? Number(month) : undefined,
+    year: year ? Number(year) : undefined,
+  })
+  const { equipments } = useEquipmentsList({ page: 1, limit: 100 })
 
   // El backend agrupa por `teamId`; se cruza con la lista de cuadrillas para
   // mostrar el nombre de cada equipo
@@ -53,18 +46,15 @@ export function AdminHome() {
 
   const handleMonthChange = (value: string) => {
     setMonth(value)
-    setIsLoading(true)
   }
 
   const handleYearChange = (value: string) => {
     setYear(value)
-    setIsLoading(true)
   }
 
   const clearFilters = () => {
     setMonth("")
     setYear("")
-    setIsLoading(true)
   }
 
   const hasFilter = month !== "" || year !== ""
@@ -77,54 +67,55 @@ export function AdminHome() {
     <AdminLayout>
       <main className="relative w-full flex-1 bg-merlin-bg">
         <div className="mx-auto flex w-full flex-col gap-8 px-4 py-6 md:px-8 md:py-8">
-          <header className="flex flex-col gap-6 border-b border-merlin-line pb-4 xl:flex-row xl:items-end xl:justify-between xl:gap-10">
-            <div className="flex flex-col items-center gap-2 lg:items-start">
-              <h1 className="text-center font-display text-2xl font-semibold text-merlin-ink md:text-3xl lg:text-left">
-                Panel general
-              </h1>
-              <p className="text-center text-sm text-merlin-muted lg:text-left">
-                Resumen de las instalaciones, los usuarios y el estado de la red
-              </p>
-            </div>
+          <HeaderView
+            title="Panel general"
+            subtitle="Resumen de las instalaciones, los usuarios y el estado de la red"
+          >
+            <ToolbarView
+              extra={
+                <>
+                  <div className="md:w-62">
+                    <Select
+                      aria-label="Filtrar por mes"
+                      value={month}
+                      onChange={(event) =>
+                        handleMonthChange(event.target.value)
+                      }
+                      placeholder="Todos los meses"
+                      options={MONTHS}
+                      className="bg-merlin-surface"
+                    />
+                  </div>
 
-            <div className="flex flex-col gap-3 md:flex-row md:items-center xl:justify-end">
-              <div className="md:w-62">
-                <Select
-                  aria-label="Filtrar por mes"
-                  value={month}
-                  onChange={(event) => handleMonthChange(event.target.value)}
-                  placeholder="Todos los meses"
-                  options={MONTHS}
-                  className="bg-merlin-surface"
-                />
-              </div>
-
-              <div className="md:w-62">
-                <Select
-                  aria-label="Filtrar por año"
-                  value={year}
-                  onChange={(event) => handleYearChange(event.target.value)}
-                  placeholder="Todos los años"
-                  options={YEARS}
-                  className="bg-merlin-surface"
-                />
-              </div>
-
-              {hasFilter && (
-                <button
-                  type="button"
-                  onClick={clearFilters}
-                  className="h-12 shrink-0 cursor-pointer rounded-merlin border
-                  border-merlin-line bg-merlin-surface px-4 text-sm font-medium
-                  text-merlin-ink transition-colors duration-200 hover:border-merlin-accent
-                  hover:text-merlin-accent focus-visible:outline-2 focus-visible:outline-offset-2
-                  focus-visible:outline-merlin-accent"
-                >
-                  Quitar filtro
-                </button>
-              )}
-            </div>
-          </header>
+                  <div className="md:w-62">
+                    <Select
+                      aria-label="Filtrar por año"
+                      value={year}
+                      onChange={(event) => handleYearChange(event.target.value)}
+                      placeholder="Todos los años"
+                      options={YEARS}
+                      className="bg-merlin-surface"
+                    />
+                  </div>
+                </>
+              }
+              actions={
+                hasFilter ? (
+                  <button
+                    type="button"
+                    onClick={clearFilters}
+                    className="h-12 shrink-0 cursor-pointer rounded-merlin border
+                    border-merlin-line bg-merlin-surface px-4 text-sm font-medium
+                    text-merlin-ink transition-colors duration-200 hover:border-merlin-accent
+                    hover:text-merlin-accent focus-visible:outline-2 focus-visible:outline-offset-2
+                    focus-visible:outline-merlin-accent"
+                  >
+                    Quitar filtro
+                  </button>
+                ) : undefined
+              }
+            />
+          </HeaderView>
 
           {isLoading && !metricsAdmin ? (
             <div className="flex flex-col gap-6" aria-busy="true">
@@ -156,7 +147,7 @@ export function AdminHome() {
                   value={totalInstallations}
                   icon={Wifi}
                   progress={(totalInstallations / maxTotal) * 100}
-                  hint={`${installed} instaladas y ${inProgress} en proceso`}
+                  hint={`${installed} instaladas y ${inProgress} pendientes`}
                 />
 
                 <MetricStat
@@ -184,7 +175,7 @@ export function AdminHome() {
 
                 <MetricsPanel
                   title="Estado de las instalaciones"
-                  description="Proporción entre las ya instaladas y las que siguen en proceso"
+                  description="Proporción entre las ya instaladas y las pendientes"
                 >
                   <StatusRing installed={installed} inProgress={inProgress} />
                 </MetricsPanel>

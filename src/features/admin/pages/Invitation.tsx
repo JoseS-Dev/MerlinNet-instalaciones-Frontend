@@ -1,9 +1,16 @@
-import { useEffect, useState } from "react"
+import { useState } from "react"
+import { Plus } from "lucide-react"
 import { AdminLayout } from "@/app/layouts/GeneralLayout"
-import { InvitationsHeader } from "../components/Invitations/InvitationsHeader"
+import { Button } from "@/components/ui/Button"
+import { HeaderView } from "@/components/ui/HeaderView"
+import { ToolbarView } from "@/components/ui/ToolbarView"
+import { INVITATION_STATUS_FILTERS } from "@/shared/config/common"
 import { InvitationsGrid } from "../components/Invitations/InvitationsGrid"
 import { CreateInvitationModal } from "../components/Invitations/CreateInvitationModal"
-import { useInvitations } from "@/features/auth/hooks/auth/invitations/useInvitation"
+import {
+  useInvitationMutations,
+  useInvitationsList,
+} from "@/features/auth/hooks/auth/invitations/useInvitation"
 import { useDebouncedValue } from "@/shared/hooks/useDebouncedValue"
 import { SweetAlert } from "@/shared/ui/SweetAlert"
 import { InvitationStatus } from "@/shared/config/enum"
@@ -17,16 +24,6 @@ import type {
 const INVITATIONS_LIMIT = 4
 
 export function AdminInvitation() {
-  const {
-    invitations,
-    total,
-    totalPages,
-    getAllInvitations,
-    createInvitation,
-    changeInvitationStatus,
-  } = useInvitations()
-
-  const [isListLoading, setIsListLoading] = useState(true)
   const [isRevoking, setIsRevoking] = useState(false)
   const [isCreateModalOpen, setIsCreateModalOpen] = useState(false)
   const [isCreating, setIsCreating] = useState(false)
@@ -39,18 +36,19 @@ export function AdminInvitation() {
   const [page, setPage] = useState(1)
   // Evita disparar una petición por cada tecla
   const debouncedQuery = useDebouncedValue(query)
-  // Fuerza una recarga tras revocar o crear una invitación
-  const [reloadKey, setReloadKey] = useState(0)
 
-  // Las invitaciones se filtran y paginan en el servidor
-  useEffect(() => {
-    void getAllInvitations({
-      page,
-      limit: INVITATIONS_LIMIT,
-      status: status !== "todos" ? (status as InvitationStatus) : undefined,
-      search: debouncedQuery.trim() || undefined,
-    }).finally(() => setIsListLoading(false))
-  }, [getAllInvitations, page, status, debouncedQuery, reloadKey])
+  const {
+    invitations,
+    total,
+    totalPages,
+    isPending: isListLoading,
+  } = useInvitationsList({
+    page,
+    limit: INVITATIONS_LIMIT,
+    status: status !== "todos" ? (status as InvitationStatus) : undefined,
+    search: debouncedQuery.trim() || undefined,
+  })
+  const { createInvitation, changeInvitationStatus } = useInvitationMutations()
 
   const safeTotalPages = Math.max(1, totalPages)
   const currentPage = Math.min(page, safeTotalPages)
@@ -101,7 +99,6 @@ export function AdminInvitation() {
 
     // La modal cambia a la vista de resultado con el código generado
     setCreatedInvitation(response.data)
-    setReloadKey((current) => current + 1)
   }
 
   // Deja sin efecto un código pendiente (el backend valida la transición)
@@ -129,8 +126,6 @@ export function AdminInvitation() {
       return
     }
 
-    setReloadKey((current) => current + 1)
-
     SweetAlert.success(
       "Invitación revocada",
       "El código ya no puede utilizarse para registrarse.",
@@ -144,15 +139,39 @@ export function AdminInvitation() {
           className="mx-auto flex w-full flex-col gap-8 px-4 py-6
           md:px-8 md:py-8"
         >
-          <InvitationsHeader
-            total={total}
-            isFiltered={isFiltered}
-            query={query}
-            status={status}
-            onQueryChange={handleQueryChange}
-            onStatusChange={handleStatusChange}
-            onCreateInvitation={handleOpenCreate}
-          />
+          <HeaderView
+            title="Invitaciones Registradas"
+            subtitle={
+              isFiltered
+                ? `${total} ${total === 1 ? "invitación encontrada" : "invitaciones encontradas"}`
+                : `${total} ${total === 1 ? "invitación en total" : "invitaciones en total"}`
+            }
+          >
+            <ToolbarView
+              query={query}
+              onQueryChange={handleQueryChange}
+              searchPlaceholder="Buscar invitaciones…"
+              searchLabel="Buscar invitaciones"
+              filter={{
+                value: status,
+                onChange: handleStatusChange,
+                options: INVITATION_STATUS_FILTERS,
+                ariaLabel: "Filtrar por estado",
+              }}
+              actions={
+                <Button
+                  size="lg"
+                  onClick={handleOpenCreate}
+                  className="shrink-0"
+                  endIcon={
+                    <Plus aria-hidden="true" className="size-4" strokeWidth={2} />
+                  }
+                >
+                  Crear invitación
+                </Button>
+              }
+            />
+          </HeaderView>
 
           <InvitationsGrid
             invitations={invitations}
