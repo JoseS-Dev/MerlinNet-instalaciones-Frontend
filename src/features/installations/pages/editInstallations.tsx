@@ -1,4 +1,3 @@
-import { useEffect, useState } from "react"
 import { Wifi } from "lucide-react"
 import { useNavigate, useParams } from "react-router-dom"
 import { useAuth } from "@/app/providers/AuthProvider"
@@ -7,7 +6,7 @@ import { Button } from "@/components/ui/Button"
 import { EmptyState } from "@/components/ui/EmptyState"
 import { InstallationWizardLayout } from "@/features/installations/components/InstallationWizardLayout"
 import { useInstallationWizard } from "@/features/installations/hooks/useInstallationWizard"
-import { useInstallation } from "@/features/technical/hooks/installations/installation/useInstallation"
+import { useInstallationDetail } from "@/shared/hooks/installation/useInstallation"
 import { UserRole } from "@/shared/config/enum"
 import { SweetAlert } from "@/shared/ui/SweetAlert"
 import type { Installation } from "@/shared/types"
@@ -31,30 +30,12 @@ export function EditInstallations() {
   const installationId = Number(id)
   const isValidId = Number.isInteger(installationId) && installationId > 0
 
-  const { getInstallationById } = useInstallation()
-  const [installation, setInstallation] = useState<Installation | null>(null)
-  const [isLoading, setIsLoading] = useState(isValidId)
+  const { installation, loading } = useInstallationDetail(
+    installationId,
+    isValidId,
+  )
 
-  useEffect(() => {
-    if (!isValidId) return
-
-    let active = true
-
-    void getInstallationById(installationId)
-      .then((response) => {
-        if (!active) return
-        setInstallation(response.success ? response.data : null)
-      })
-      .finally(() => {
-        if (active) setIsLoading(false)
-      })
-
-    return () => {
-      active = false
-    }
-  }, [getInstallationById, installationId, isValidId])
-
-  if (isLoading) return <Loader />
+  if (isValidId && loading) return <Loader />
 
   if (!installation) return <InstallationLoadError />
 

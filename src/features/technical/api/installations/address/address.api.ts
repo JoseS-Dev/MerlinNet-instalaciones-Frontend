@@ -1,55 +1,37 @@
-import { fetchWithToken } from "@/shared/lib/function";
+import { createCrudService } from "@/shared/lib/factory";
 import type {
     CreateAddressDto,
     UpdateAddressDto,
-    PaginationParams
+    PaginationParams,
+    Address
 } from "@/shared/types"
 
 // Servicio para consumir el modulo de direcciones
+const crud = createCrudService<Address, CreateAddressDto, UpdateAddressDto>("/address")
+
 export class AddressService {
     // Método para crear una nueva dirección
-    async createAddress(data: CreateAddressDto) {
-        const response = await fetchWithToken("/address", {
-            method: "POST",
-            body: JSON.stringify(data),
-        });
-        return response
+    createAddress(data: CreateAddressDto) {
+        return crud.create(data)
     }
 
     // Método para obtener todas las direcciones
-    async getAllAddresses(params?: PaginationParams) {
-        const queryParams = new URLSearchParams()
-        if(params?.page) queryParams.append("page", params.page.toString())
-        if(params?.limit) queryParams.append("limit", params.limit.toString())
-        const queryString = queryParams.toString() ? `?${queryParams.toString()}` : ""
-        const response = await fetchWithToken(`/address${queryString}`, {
-            method: "GET"
-        });
-        return response
+    getAllAddresses(params?: PaginationParams, signal?: AbortSignal) {
+        return crud.getAll(params, signal)
     }
 
     // Método para obtener una dirección por su ID
-    async getAddressById(id: number) {
-        const response = await fetchWithToken(`/address/${id}`, {
-            method: "GET"
-        });
-        return response
+    getAddressById(id: number, signal?: AbortSignal) {
+        return crud.getById(id, signal)
     }
 
     // Método para actualizar una dirección existente
-    async updateAddress(id: number, data: UpdateAddressDto) {
-        const response = await fetchWithToken(`/address/${id}`, {
-            method: "PATCH",
-            body: JSON.stringify(data),
-        });
-        return response
+    updateAddress(id: number, data: UpdateAddressDto) {
+        return crud.update(id, data)
     }
 
     // Método para eliminar una dirección por su ID
-    async deleteAddress(id: number) {
-        const response = await fetchWithToken(`/address/${id}`, {
-            method: "DELETE"
-        });
-        return response
+    deleteAddress(id: number) {
+        return crud.remove(id)
     }
 }

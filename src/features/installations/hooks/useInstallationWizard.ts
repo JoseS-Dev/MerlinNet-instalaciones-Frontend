@@ -87,18 +87,6 @@ function toDateInputValue(value?: string | null) {
   return match?.[1] ?? ""
 }
 
-/** Valor para un `<input type="time">` a partir de una fecha ISO. */
-function toTimeInputValue(value?: string | null) {
-  if (!value) return ""
-
-  const date = new Date(value)
-  if (Number.isNaN(date.getTime())) return ""
-
-  const hours = String(date.getHours()).padStart(2, "0")
-  const minutes = String(date.getMinutes()).padStart(2, "0")
-  return `${hours}:${minutes}`
-}
-
 /** Nombre legible de una foto guardada a partir de su ruta. */
 function archiveName(url: string) {
   const clean = url.split("?")[0] ?? ""
@@ -144,7 +132,6 @@ function initialTechnical(installation?: Installation | null): TechnicalStepForm
   return {
     typeOfInstallation: installation.typeOfInstallation,
     dateOfInstallation: toDateInputValue(installation.dateOfInstallation),
-    hourOfInstallation: toTimeInputValue(installation.hourOfInstallation),
     feederType: data?.feederType ?? "",
     bufferType: data?.bufferType ?? "",
     napCode: data?.napCode ?? "",
@@ -701,19 +688,6 @@ export function useInstallationWizard({
     // Programación de la instalación
     data.append("typeOfInstallation", technical.typeOfInstallation)
     data.append("dateOfInstallation", technical.dateOfInstallation)
-
-    // La hora llega como "HH:mm"; se combina con la fecha en formato ISO
-    if (technical.hourOfInstallation) {
-      const hour = new Date(
-        `${technical.dateOfInstallation}T${technical.hourOfInstallation}`,
-      )
-
-      if (!Number.isNaN(hour.getTime())) {
-        data.append("hourOfInstallation", hour.toISOString())
-      }
-    } else if (isEditing) {
-      data.append("removeHourOfInstallation", "true")
-    }
 
     // Coordenadas del punto marcado en el mapa
     if (location) {
