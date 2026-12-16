@@ -1,11 +1,11 @@
-import { useEffect, useRef, useState } from "react"
+import { useRef, useState } from "react"
 import type { DragEvent } from "react"
 import { ImagePlus, Package, Plus, X } from "lucide-react"
 import { Button } from "@/components/ui/Button"
 import { Field } from "@/components/ui/Field"
 import { Input } from "@/components/ui/Input"
 import { Select } from "@/components/ui/Select"
-import { useMaterial } from "@/features/admin/hooks/materials/material/useMaterial"
+import { useMaterialsList } from "@/features/admin/hooks/materials/material/useMaterial"
 import {
   FORM_LABEL_CLASS,
   FormSection,
@@ -58,11 +58,10 @@ export function ArchivesStep({ wizard }: ArchivesStepProps) {
   const [draftQuantity, setDraftQuantity] = useState("")
   const [draftError, setDraftError] = useState<string | null>(null)
 
-  const { materials, getAllMaterials, loading: loadingMaterials } = useMaterial()
-
-  useEffect(() => {
-    void getAllMaterials({ page: 1, limit: 100 })
-  }, [getAllMaterials])
+  const { materials, loading: loadingMaterials } = useMaterialsList({
+    page: 1,
+    limit: 100,
+  })
 
   const photosLeft = limits.napPhotoLimit - napPhotos.length
   const materialOptions = materials.map((material) => ({

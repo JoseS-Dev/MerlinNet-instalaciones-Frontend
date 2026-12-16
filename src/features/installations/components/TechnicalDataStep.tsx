@@ -1,7 +1,6 @@
 import {
   Cable,
   CalendarDays,
-  Clock3,
   EthernetPort,
   Gauge,
   Layers,
@@ -86,22 +85,6 @@ export function TechnicalDataStep({ wizard }: TechnicalDataStepProps) {
             }
             invalid={Boolean(technicalFieldError("dateOfInstallation"))}
             startIcon={<CalendarDays className="size-4" strokeWidth={1.75} />}
-          />
-        </Field>
-
-        <Field
-          label="Hora de instalación (opcional)"
-          htmlFor="technical-hour"
-          labelClassName={FORM_LABEL_CLASS}
-        >
-          <Input
-            id="technical-hour"
-            type="time"
-            value={technical.hourOfInstallation}
-            onChange={(event) =>
-              updateTechnicalField("hourOfInstallation", event.target.value)
-            }
-            startIcon={<Clock3 className="size-4" strokeWidth={1.75} />}
           />
         </Field>
       </div>

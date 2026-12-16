@@ -1,155 +1,102 @@
-import {useState, useCallback, useRef} from 'react';
-import { UserService } from '../../../api/auth/users/user.api';
+import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import { UserService } from "@/features/auth/api/auth/users/user.api";
+import { getQueryErrorMessage, mutationSucceeded } from "@/shared/lib/query";
 import type {
-    CreateUserBaseDto,
-    CreateUserAdminDto,
-    UpdateUserDto,
-    PaginationParams,
-    ApiResponse,
-    User
-} from '@/shared/types';
+  CreateUserBaseDto,
+  CreateUserAdminDto,
+  UpdateUserDto,
+  PaginationParams,
+  User,
+  ApiResponse,
+} from "@/shared/types";
 
-const userService = new UserService()
+const userService = new UserService();
 
-// Hook personalizado para manejar usuarios
-export function useUsers(){
-    const [loading, setLoading] = useState<boolean>(false);
-    const [error, setError] = useState<string | null>(null);
-    const [users, setUsers] = useState<User[]>([]);
-    const [totalPages, setTotalPages] = useState<number>(0);
-    const [total, setTotal] = useState<number>(0);
-    const mutationVersion = useRef<number>(0);
-    const requestId = useRef<number>(0);
+export const userKeys = {
+  all: ["users"] as const,
+  list: (params: PaginationParams) => [...userKeys.all, "list", params] as const,
+  detail: (id: number) => [...userKeys.all, "detail", id] as const,
+};
 
-    // Método para crear un nuevo usuario base
-    const createBaseUser = useCallback(async (data: CreateUserBaseDto) => {
-        try{
-            setLoading(true);
-            setError(null);
-            const response: ApiResponse<User> = await userService.createBaseUser(data);
-            if(response.success) mutationVersion.current += 1;
-            return {success: response.success, data: response.data, message: response.message}
-        }
-        catch{
-            setError('Error al crear el usuario base');
-            return {success: false, data: null}
-        }
-        finally {
-            setLoading(false)
-        }
-    }, [])
+// Hook de lectura paginada de usuarios
+export function useUsersList(params: PaginationParams = { page: 1, limit: 10 }) {
+  const query = useQuery<ApiResponse<User[]>>({
+    queryKey: userKeys.list(params),
+    queryFn: ({ signal }) => userService.getAllUsers(params, signal),
+    placeholderData: (prev) => prev,
+    staleTime: 30_000,
+  });
 
-    // Método para crear un nuevo usuario administrador
-    const createAdminUser = useCallback(async (data: CreateUserAdminDto) => {
-        try{
-            setLoading(true);
-            setError(null);
-            const response: ApiResponse<User> = await userService.createAdminUser(data);
-            if(response.success) mutationVersion.current += 1;
-            return {success: response.success, data: response.data, message: response.message}
-        }
-        catch{
-            setError('Error al crear el usuario administrador');
-            return {success: false, data: null}
-        }
-        finally {
-            setLoading(false)
-        }
-    }, [])
-
-    // Método para obtener todos los usuarios
-    const getAllUsers = useCallback(async (params?: PaginationParams) => {
-        const version = mutationVersion.current;
-        const id = ++requestId.current;
-        try{
-            setLoading(true);
-            setError(null);
-            const response: ApiResponse<User[]> = await userService.getAllUsers(params);
-            if(mutationVersion.current !== version || id !== requestId.current) return;
-            setUsers(response.data || []);
-            setTotalPages(response.meta?.totalPages || 0);
-            setTotal(response.meta?.total || 0);
-        }
-        catch{
-            setError("Error al obtener los usuarios activos");
-        }
-        finally{
-            setLoading(false)
-        }
-    }, [])
-
-    // Método para obtener un usuario por su ID
-    const getUserById = useCallback(async (id: number) => {
-        try{
-            setLoading(true);
-            setError(null);
-            const response: ApiResponse<User> = await userService.getUserById(id);
-            return {success: response.success, data: response.data}
-        }
-        catch{
-            setError("Error al obtener el usuario");
-            return {success: false, data: null}
-        }
-        finally{
-            setLoading(false)
-        }
-    }, [])
-
-    // Método para actualizar un usuario
-    const updateUser = useCallback(async (id: number, data: UpdateUserDto) => {
-        try{
-            setLoading(true);
-            setError(null);
-            const response: ApiResponse<User> = await userService.updateUser(id, data);
-            if(response.success) mutationVersion.current += 1;
-            return {success: response.success, data: response.data}
-        }
-        catch{
-            setError("Error al actualizar el usuario");
-            return {success: false, data: null}
-        }
-        finally{
-            setLoading(false)
-        }
-    }, [])
-
-    // Método para eliminar un usuario
-    const deleteUser = useCallback(async (id: number) => {
-        try{
-            setLoading(true)
-            setError(null)
-            const response = await userService.deleteUser(id)
-            // El backend responde 204 sin cuerpo: en ese caso no hay ApiResponse que leer
-            const success = typeof response?.success === 'boolean'
-                ? response.success
-                : response instanceof Response && response.ok
-            if(success) mutationVersion.current += 1
-            return {success, data: null}
-        }
-        catch{
-            setError("Error al eliminar el usuario")
-            return {success: false, data: null}
-        }
-        finally{
-            setLoading(false)
-        }
-    }, [])
-
-    return {
-        loading,
-        error,
-        users,
-        setUsers,
-        totalPages,
-        total,
-        createBaseUser,
-        createAdminUser,
-        getAllUsers,
-        getUserById,
-        updateUser,
-        deleteUser
-    }
-
-
+  return {
+    users: query.data?.data ?? [],
+    totalPages: query.data?.meta?.totalPages ?? 0,
+    total: query.data?.meta?.total ?? 0,
+    loading: query.isPending || query.isFetching,
+    isPending: query.isPending,
+    error: query.error
+      ? getQueryErrorMessage(query.error, "Error al obtener los usuarios activos")
+      : null,
+    refetch: query.refetch,
+  };
 }
 
+// Hook de mutaciones de usuarios
+export function useUserMutations() {
+  const queryClient = useQueryClient();
+
+  const invalidateList = () =>
+    queryClient.invalidateQueries({ queryKey: userKeys.all });
+
+  const createBaseMutation = useMutation({
+    mutationFn: (data: CreateUserBaseDto) => userService.createBaseUser(data),
+    onSuccess: (res) => {
+      if (res.success) invalidateList();
+    },
+  });
+
+  const createAdminMutation = useMutation({
+    mutationFn: (data: CreateUserAdminDto) => userService.createAdminUser(data),
+    onSuccess: (res) => {
+      if (res.success) invalidateList();
+    },
+  });
+
+  const updateMutation = useMutation({
+    mutationFn: ({ id, data }: { id: number; data: UpdateUserDto }) =>
+      userService.updateUser(id, data),
+    onSuccess: (res) => {
+      if (res.success) invalidateList();
+    },
+  });
+
+  const deleteMutation = useMutation({
+    mutationFn: (id: number) => userService.deleteUser(id),
+    onSuccess: (res) => {
+      if (mutationSucceeded(res)) invalidateList();
+    },
+  });
+
+  const isMutating =
+    createBaseMutation.isPending ||
+    createAdminMutation.isPending ||
+    updateMutation.isPending ||
+    deleteMutation.isPending;
+
+  const mutationError =
+    createBaseMutation.error ||
+    createAdminMutation.error ||
+    updateMutation.error ||
+    deleteMutation.error;
+
+  return {
+    loading: isMutating,
+    error: mutationError
+      ? getQueryErrorMessage(mutationError, "Error al guardar el usuario")
+      : null,
+    createBaseUser: createBaseMutation.mutateAsync,
+    createAdminUser: createAdminMutation.mutateAsync,
+    updateUser: (id: number, data: UpdateUserDto) =>
+      updateMutation.mutateAsync({ id, data }),
+    deleteUser: deleteMutation.mutateAsync,
+  };
+}

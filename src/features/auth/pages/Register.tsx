@@ -19,7 +19,7 @@ import { Input } from "@/components/ui/Input";
 import { PasswordField } from "@/components/ui/PasswordField";
 import { PasswordStrength } from "@/components/ui/PasswordStrength";
 import { SweetAlert } from "@/shared/ui/SweetAlert";
-import { useUsers } from "../hooks/auth/users/useUsers";
+import { useUserMutations } from "../hooks/auth/users/useUsers";
 import { useInternalRegisterForm } from "../hooks/useRegisterForm";
 import { useInvitationValidation } from "../hooks/useInvitationValidation";
 import { InvitationCodeInput } from "../components/Validate/InvitationCodeInput";
@@ -41,7 +41,7 @@ const linkClass =
 
 export function Register() {
   const [searchParams, setSearchParams] = useSearchParams();
-  const { createBaseUser, loading: creatingUser } = useUsers();
+  const { createBaseUser, loading: creatingUser } = useUserMutations();
   const { status, role, errorMessage, validate, reset } =
     useInvitationValidation();
 
