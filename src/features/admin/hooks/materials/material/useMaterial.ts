@@ -1,129 +1,91 @@
-import { useState, useCallback, useRef } from 'react';
-import { MaterialService } from '@/features/admin/api/materials/material/material.api';
+import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import { MaterialService } from "@/features/admin/api/materials/material/material.api";
+import { getQueryErrorMessage } from "@/shared/lib/query";
 import type {
-    CreateMaterialDto,
-    UpdatedMaterialDto,
-    PaginationParams,
-    ApiResponse,
-    Material
-} from '@/shared/types';
+  CreateMaterialDto,
+  UpdatedMaterialDto,
+  PaginationParams,
+  Material,
+  ApiResponse,
+} from "@/shared/types";
 
 const materialService = new MaterialService();
 
-// Hook personalizado para manejar materiales
-export function useMaterial(){
-    const [loading, setLoading] = useState<boolean>(false);
-    const [error, setError] = useState<string | null>(null);
-    const [materials, setMaterials] = useState<Material[]>([]);
-    const [totalPages, setTotalPages] = useState<number>(0);
-    const [total, setTotal] = useState<number>(0);
-    const mutationVersion = useRef<number>(0);
-    const requestId = useRef<number>(0);
+export const materialKeys = {
+  all: ["materials"] as const,
+  list: (params: PaginationParams) =>
+    [...materialKeys.all, "list", params] as const,
+  detail: (id: number) => [...materialKeys.all, "detail", id] as const,
+};
 
-    // Método para crear un nuevo material
-    const createMaterial = useCallback(async (data: CreateMaterialDto) => {
-        try{
-            setLoading(true);
-            setError(null);
-            const response: ApiResponse<Material> = await materialService.createMaterial(data);
-            if(response.success) mutationVersion.current += 1;
-            return {success: response.success, data: response.data}
-        }
-        catch{
-            setError('Error al crear el material');
-            return {success: false, data: null}
-        }
-        finally {
-            setLoading(false)
-        }
-    }, [])
+// Hook de lectura paginada de materiales
+export function useMaterialsList(params: PaginationParams = { page: 1, limit: 10 }) {
+  const query = useQuery<ApiResponse<Material[]>>({
+    queryKey: materialKeys.list(params),
+    queryFn: ({ signal }) => materialService.getAllMaterials(params, signal),
+    placeholderData: (prev) => prev,
+    staleTime: 30_000,
+  });
 
-    // Método para obtener todos los materiales
-    const getAllMaterials = useCallback(async (params: PaginationParams = {page: 1, limit: 10}) => {
-        const version = mutationVersion.current;
-        const id = ++requestId.current;
-        try{
-            setLoading(true);
-            setError(null);
-            const response: ApiResponse<Material[]> = await materialService.getAllMaterials(params);
-            // Si hubo una mutación o una petición más reciente, el resultado ya quedó obsoleto
-            if (mutationVersion.current !== version || id !== requestId.current) return;
-            setMaterials(response.data || []);
-            setTotalPages(response.meta?.totalPages || 0);
-            setTotal(response.meta?.total || 0);
-        }
-        catch{
-            setError('Error al obtener los materiales');
-        }
-        finally {
-            setLoading(false);
-        }
-    }, [])
+  return {
+    materials: query.data?.data ?? [],
+    totalPages: query.data?.meta?.totalPages ?? 0,
+    total: query.data?.meta?.total ?? 0,
+    loading: query.isPending || query.isFetching,
+    isPending: query.isPending,
+    error: query.error
+      ? getQueryErrorMessage(query.error, "Error al obtener los materiales")
+      : null,
+    refetch: query.refetch,
+  };
+}
 
-    // Método para obtener un material por su ID
-    const getMaterialById = useCallback(async (id: number) => {
-        try{
-            setLoading(true);
-            setError(null);
-            const response: ApiResponse<Material> = await materialService.getMaterialById(id);
-            return {success: response.success, data: response.data}
-        }
-        catch{
-            setError('Error al obtener el material');
-            return {success: false, data: null}
-        }
-        finally {
-            setLoading(false);
-        }
-    }, [])
+// Hook de mutaciones de materiales
+export function useMaterialMutations() {
+  const queryClient = useQueryClient();
 
-    // Método para actualizar un material existente
-    const updateMaterial = useCallback(async (id: number, data: UpdatedMaterialDto) => {
-        try{
-            setLoading(true);
-            setError(null);
-            const response: ApiResponse<Material> = await materialService.updateMaterial(id, data);
-            if(response.success) mutationVersion.current += 1;
-            return {success: response.success, data: response.data}
-        }
-        catch{
-            setError('Error al actualizar el material');
-            return {success: false, data: null}
-        }
-        finally {
-            setLoading(false);
-        }
-    }, [])
+  const invalidateList = () =>
+    queryClient.invalidateQueries({ queryKey: materialKeys.all });
 
-    // Método para eliminar un material por su ID
-    const deleteMaterial = useCallback(async (id: number) => {
-        try{
-            setLoading(true);
-            setError(null);
-            const response: ApiResponse<null> = await materialService.deleteMaterial(id);
-            if(response.success) mutationVersion.current += 1;
-            return {success: response.success}
-        }
-        catch{
-            setError('Error al eliminar el material');
-            return {success: false}
-        }
-        finally {
-            setLoading(false);
-        }
-    }, [])
+  const createMutation = useMutation({
+    mutationFn: (data: CreateMaterialDto) =>
+      materialService.createMaterial(data),
+    onSuccess: (res) => {
+      if (res.success) invalidateList();
+    },
+  });
 
-    return {
-        loading,
-        error,
-        materials,
-        setMaterials,
-        totalPages,
-        total,
-        createMaterial,
-        getAllMaterials,
-        getMaterialById,
-        updateMaterial,
-        deleteMaterial
-    }
+  const updateMutation = useMutation({
+    mutationFn: ({ id, data }: { id: number; data: UpdatedMaterialDto }) =>
+      materialService.updateMaterial(id, data),
+    onSuccess: (res) => {
+      if (res.success) invalidateList();
+    },
+  });
+
+  const deleteMutation = useMutation({
+    mutationFn: (id: number) => materialService.deleteMaterial(id),
+    onSuccess: (res) => {
+      if (res.success) invalidateList();
+    },
+  });
+
+  const isMutating =
+    createMutation.isPending ||
+    updateMutation.isPending ||
+    deleteMutation.isPending;
+
+  const mutationError =
+    createMutation.error || updateMutation.error || deleteMutation.error;
+
+  return {
+    loading: isMutating,
+    error: mutationError
+      ? getQueryErrorMessage(mutationError, "Error al guardar el material")
+      : null,
+    createMaterial: createMutation.mutateAsync,
+    updateMaterial: (id: number, data: UpdatedMaterialDto) =>
+      updateMutation.mutateAsync({ id, data }),
+    deleteMaterial: deleteMutation.mutateAsync,
+  };
 }

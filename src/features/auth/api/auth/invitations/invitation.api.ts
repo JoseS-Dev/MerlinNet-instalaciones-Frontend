@@ -1,82 +1,57 @@
 import { fetchWithToken } from "@/shared/lib/function";
+import { createCrudService } from "@/shared/lib/factory";
+import { buildQuery } from "@/shared/config/common";
 import { InvitationStatus } from "@/shared/config/enum";
 import type {
     CreateInvitation,
-    UpdateInvitation, 
-    InvitationPaginationParams, 
-    ValidateInvitationResponse, 
+    UpdateInvitation,
+    Invitation,
+    InvitationPaginationParams,
+    ValidateInvitationResponse,
     ApiResponse
 } from '@/shared/types'
 
 // Servicio para consumir el modulo de las invitaciones
+const crud = createCrudService<Invitation, CreateInvitation, UpdateInvitation, InvitationPaginationParams>("/invitations")
+
 export class InvitationService {
     // Método para crear una nueva invitación
-    async createInvitation(data: CreateInvitation){
-        const invitation = await fetchWithToken("/invitations", {
-            method: "POST",
-            body: JSON.stringify(data)
-        });
-        return invitation;
+    createInvitation(data: CreateInvitation) {
+        return crud.create(data)
     }
 
     // Método para obtener todas las invitaciones
-    async getAllInvitations(params?: InvitationPaginationParams){
-        const queryParams = new URLSearchParams();
-        if(params?.page) queryParams.append("page", params.page.toString());
-        if(params?.limit) queryParams.append("limit", params.limit.toString());
-        if(params?.role) queryParams.append("role", params.role.toString());
-        if(params?.search) queryParams.append("search", params.search);
-        if(params?.status) queryParams.append("status", params.status.toString());
-        const queryString = queryParams.toString() ? `?${queryParams.toString()}` : "";
-        const invitations = await fetchWithToken(`/invitations${queryString}`, {
-            method: "GET"
-        });
-        return invitations;
+    getAllInvitations(params?: InvitationPaginationParams, signal?: AbortSignal) {
+        return crud.getAll(params, signal)
     }
 
     // Método para validar que la invtación es valida
-    async validateInvitation(code: string) : Promise<ApiResponse<ValidateInvitationResponse>> {
-        const queryParams = new URLSearchParams();
-        queryParams.append("code", code);
-        const queryString = queryParams.toString() ? `?${queryParams.toString()}` : "";
-        const invitation = await fetchWithToken(`/invitations/validate${queryString}`, {
+    async validateInvitation(code: string): Promise<ApiResponse<ValidateInvitationResponse>> {
+        return fetchWithToken(`/invitations/validate${buildQuery({ code })}`, {
             method: "GET"
-        });
-        return invitation;
+        })
     }
 
     // Método para obtener una invitación por su id
-    async getInvitationById(id: number){
-        const invitation = await fetchWithToken(`/invitations/${id}`, {
-            method: "GET"
-        });
-        return invitation;
+    getInvitationById(id: number, signal?: AbortSignal) {
+        return crud.getById(id, signal)
     }
 
     // Método para actualizar una invitación
-    async updateInvitation(id: number, data: UpdateInvitation){
-        const invitation = await fetchWithToken(`/invitations/${id}`, {
-            method: "PATCH",
-            body: JSON.stringify(data)
-        });
-        return invitation;
+    updateInvitation(id: number, data: UpdateInvitation) {
+        return crud.update(id, data)
     }
 
     // Método para cambiar el estado de una invitación
-    async changeInvitationStatus(id: number,newStatus: InvitationStatus){
-        const invitation = await fetchWithToken(`/invitations/status/${id}`, {
+    changeInvitationStatus(id: number, newStatus: InvitationStatus) {
+        return fetchWithToken(`/invitations/status/${id}`, {
             method: "PATCH",
             body: JSON.stringify({ newStatus })
-        });
-        return invitation;
+        })
     }
 
     // Método para eliminar una invitación
-    async deleteInvitation(id: number){
-        const invitation = await fetchWithToken(`/invitations/${id}`, {
-            method: "DELETE"
-        });
-        return invitation;
+    deleteInvitation(id: number) {
+        return crud.remove(id)
     }
-
 }

@@ -1,133 +1,93 @@
-import { useState, useCallback, useRef } from 'react';
-import { SubscriptionService } from '@/features/admin/api/subscriptions/subscription.api';
+import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import { SubscriptionService } from "@/features/admin/api/subscriptions/subscription.api";
+import { getQueryErrorMessage, mutationSucceeded } from "@/shared/lib/query";
 import type {
-    CreateSubscriptionDto,
-    UpdateSubscriptionDto,
-    PaginationParams,
-    ApiResponse,
-    Subscription
-} from '@/shared/types';
+  CreateSubscriptionDto,
+  UpdateSubscriptionDto,
+  PaginationParams,
+  Subscription,
+  ApiResponse,
+} from "@/shared/types";
 
 const subscriptionService = new SubscriptionService();
 
-// Hook personalizado para manejar suscripciones
-export function useSubscriptions(){
-    const [loading, setLoading] = useState<boolean>(false);
-    const [error, setError] = useState<string | null>(null);
-    const [subscriptions, setSubscriptions] = useState<Subscription[]>([]);
-    const [totalPages, setTotalPages] = useState<number>(0);
-    const [total, setTotal] = useState<number>(0);
-    const mutationVersion = useRef<number>(0);
-    const requestId = useRef<number>(0);
+export const subscriptionKeys = {
+  all: ["subscriptions"] as const,
+  list: (params: PaginationParams) =>
+    [...subscriptionKeys.all, "list", params] as const,
+  detail: (id: number) => [...subscriptionKeys.all, "detail", id] as const,
+};
 
-    // Método para crear una nueva suscripción
-    const createSubscription = useCallback(async (data: CreateSubscriptionDto) => {
-        try{
-            setLoading(true);
-            setError(null);
-            const response: ApiResponse<Subscription> = await subscriptionService.createSubscription(data);
-            if(response.success) mutationVersion.current += 1;
-            return {success: response.success, data: response.data}
-        }
-        catch{
-            setError('Error al crear la suscripción');
-            return {success: false, data: null}
-        }
-        finally {
-            setLoading(false)
-        }
-    }, [])
+// Hook de lectura paginada de suscripciones
+export function useSubscriptionsList(
+  params: PaginationParams = { page: 1, limit: 10 },
+) {
+  const query = useQuery<ApiResponse<Subscription[]>>({
+    queryKey: subscriptionKeys.list(params),
+    queryFn: ({ signal }) => subscriptionService.getAllSubscriptions(params, signal),
+    placeholderData: (prev) => prev,
+    staleTime: 30_000,
+  });
 
-    // Método para obtener todas las suscripciones
-    const getAllSubscriptions = useCallback(async (params: PaginationParams = {page: 1, limit: 10}) => {
-        const version = mutationVersion.current;
-        const id = ++requestId.current;
-        try{
-            setLoading(true);
-            setError(null);
-            const response: ApiResponse<Subscription[]> = await subscriptionService.getAllSubscriptions(params);
-            // Si hubo una mutación o una petición más reciente, el resultado ya quedó obsoleto
-            if (mutationVersion.current !== version || id !== requestId.current) return;
-            setSubscriptions(response.data || []);
-            setTotalPages(response.meta?.totalPages || 0);
-            setTotal(response.meta?.total || 0);
-        }
-        catch{
-            setError('Error al obtener las suscripciones');
-        }
-        finally {
-            setLoading(false);
-        }
-    }, [])
+  return {
+    subscriptions: query.data?.data ?? [],
+    totalPages: query.data?.meta?.totalPages ?? 0,
+    total: query.data?.meta?.total ?? 0,
+    loading: query.isPending || query.isFetching,
+    isPending: query.isPending,
+    error: query.error
+      ? getQueryErrorMessage(query.error, "Error al obtener las suscripciones")
+      : null,
+    refetch: query.refetch,
+  };
+}
 
-    // Método para obtener una suscripción por su ID
-    const getSubscriptionById = useCallback(async (id: number) => {
-        try{
-            setLoading(true);
-            setError(null);
-            const response: ApiResponse<Subscription> = await subscriptionService.getSubscriptionById(id);
-            return {success: response.success, data: response.data}
-        }
-        catch{
-            setError('Error al obtener la suscripción');
-            return {success: false, data: null}
-        }
-        finally {
-            setLoading(false);
-        }
-    }, [])
+// Hook de mutaciones de suscripciones
+export function useSubscriptionMutations() {
+  const queryClient = useQueryClient();
 
-    // Método para actualizar una suscripción existente
-    const updateSubscription = useCallback(async (id: number, data: UpdateSubscriptionDto) => {
-        try{
-            setLoading(true);
-            setError(null);
-            const response: ApiResponse<Subscription> = await subscriptionService.updateSubscription(id, data);
-            if(response.success) mutationVersion.current += 1;
-            return {success: response.success, data: response.data}
-        }
-        catch{
-            setError('Error al actualizar la suscripción');
-            return {success: false, data: null}
-        }
-        finally {
-            setLoading(false)
-        }
-    }, [])
+  const invalidateList = () =>
+    queryClient.invalidateQueries({ queryKey: subscriptionKeys.all });
 
-    // Método para eliminar una suscripción por su ID
-    const deleteSubscription = useCallback(async (id: number) => {
-        try{
-            setLoading(true);
-            setError(null);
-            const response = await subscriptionService.deleteSubscription(id);
-            // El backend responde 204 sin cuerpo: en ese caso no hay ApiResponse que leer
-            const success = typeof response?.success === 'boolean'
-                ? response.success
-                : response instanceof Response && response.ok;
-            if(success) mutationVersion.current += 1;
-            return {success}
-        }
-        catch{
-            setError('Error al eliminar la suscripción');
-            return {success: false}
-        }
-        finally {
-            setLoading(false)
-        }
-    }, [])
+  const createMutation = useMutation({
+    mutationFn: (data: CreateSubscriptionDto) =>
+      subscriptionService.createSubscription(data),
+    onSuccess: (res) => {
+      if (mutationSucceeded(res)) invalidateList();
+    },
+  });
 
-    return {
-        loading,
-        error,
-        subscriptions,
-        setSubscriptions,
-        totalPages,
-        total,
-        createSubscription,
-        getAllSubscriptions,
-        getSubscriptionById,
-        updateSubscription,
-        deleteSubscription
-    }
+  const updateMutation = useMutation({
+    mutationFn: ({ id, data }: { id: number; data: UpdateSubscriptionDto }) =>
+      subscriptionService.updateSubscription(id, data),
+    onSuccess: (res) => {
+      if (mutationSucceeded(res)) invalidateList();
+    },
+  });
+
+  const deleteMutation = useMutation({
+    mutationFn: (id: number) => subscriptionService.deleteSubscription(id),
+    onSuccess: (res) => {
+      if (mutationSucceeded(res)) invalidateList();
+    },
+  });
+
+  const isMutating =
+    createMutation.isPending ||
+    updateMutation.isPending ||
+    deleteMutation.isPending;
+
+  const mutationError =
+    createMutation.error || updateMutation.error || deleteMutation.error;
+
+  return {
+    loading: isMutating,
+    error: mutationError
+      ? getQueryErrorMessage(mutationError, "Error al guardar la suscripción")
+      : null,
+    createSubscription: createMutation.mutateAsync,
+    updateSubscription: (id: number, data: UpdateSubscriptionDto) =>
+      updateMutation.mutateAsync({ id, data }),
+    deleteSubscription: deleteMutation.mutateAsync,
+  };
 }

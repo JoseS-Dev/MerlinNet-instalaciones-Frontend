@@ -1,113 +1,113 @@
-import { useState, useCallback, useRef } from 'react';
-import { MaterialInstallationService } from '@/features/admin/api/materials/material-installation/material-installation.api';
+import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import { MaterialInstallationService } from "@/features/admin/api/materials/material-installation/material-installation.api";
+import { getQueryErrorMessage } from "@/shared/lib/query";
 import type {
-    CreateMaterialInstallationDto,
-    UpdateMaterialInstallationDto,
-    PaginationParams,
-    ApiResponse,
-    MaterialInstallation
-} from '@/shared/types';
+  CreateMaterialInstallationDto,
+  UpdateMaterialInstallationDto,
+  PaginationParams,
+  MaterialInstallation,
+  ApiResponse,
+} from "@/shared/types";
 
 const materialInstallationService = new MaterialInstallationService();
 
-// Hook personalizado para manejar instalaciones de materiales
-export function useMaterialInstallation(){
-    const [loading, setLoading] = useState<boolean>(false);
-    const [error, setError] = useState<string | null>(null);
-    const [materialInstallations, setMaterialInstallations] = useState<MaterialInstallation[]>([]);
-    const [totalPages, setTotalPages] = useState<number>(0);
-    const [total, setTotal] = useState<number>(0);
-    const mutationVersion = useRef<number>(0);
-    const requestId = useRef<number>(0);
+export const materialInstallationKeys = {
+  all: ["material-installations"] as const,
+  list: (installationId: number, params: PaginationParams) =>
+    [...materialInstallationKeys.all, "list", installationId, params] as const,
+};
 
-    // Método para crear una nueva instalación de material
-    const createMaterialInstallation = useCallback(async (data: CreateMaterialInstallationDto) => {
-        try{
-            setLoading(true);
-            setError(null);
-            const response: ApiResponse<MaterialInstallation> = await materialInstallationService.createMaterialInstallation(data);
-            if(response.success) mutationVersion.current += 1;
-            return {success: response.success, data: response.data}
-        }
-        catch{
-            setError('Error al crear la instalación de material');
-            return {success: false, data: null}
-        }
-        finally {
-            setLoading(false)
-        }
-    }, [])
+// Hook de lectura de los materiales usados en una instalación
+export function useMaterialInstallationsList(
+  installationId: number | undefined,
+  params: PaginationParams = { page: 1, limit: 10 },
+  enabled = true,
+) {
+  const query = useQuery<ApiResponse<MaterialInstallation[]>>({
+    queryKey: materialInstallationKeys.list(installationId ?? 0, params),
+    queryFn: ({ signal }) =>
+      materialInstallationService.getAllMaterialInstallations(
+        installationId as number,
+        params,
+        signal,
+      ),
+    enabled: Boolean(installationId) && enabled,
+    placeholderData: (prev) => prev,
+    staleTime: 30_000,
+  });
 
-    // Método para obtener todas las instalaciones de materiales
-    const getAllMaterialInstallations = useCallback(async (installationId: number, params: PaginationParams = {page: 1, limit: 10}) => {
-        const version = mutationVersion.current;
-        const id = ++requestId.current;
-        try{
-            setLoading(true);
-            setError(null);
-            const response: ApiResponse<MaterialInstallation[]> = await materialInstallationService.getAllMaterialInstallations(installationId, params);
-            // Si hubo una mutación o una petición más reciente, el resultado ya quedó obsoleto
-            if (mutationVersion.current !== version || id !== requestId.current) return;
-            setMaterialInstallations(response.data || []);
-            setTotalPages(response.meta?.totalPages || 0);
-            setTotal(response.meta?.total || 0);
-        }
-        catch{
-            setError('Error al obtener las instalaciones de materiales');
-        }
-        finally {
-            setLoading(false);
-        }
-    }, [])
+  return {
+    materialInstallations: query.data?.data ?? [],
+    totalPages: query.data?.meta?.totalPages ?? 0,
+    total: query.data?.meta?.total ?? 0,
+    loading: query.isPending || query.isFetching,
+    error: query.error
+      ? getQueryErrorMessage(
+          query.error,
+          "Error al obtener las instalaciones de materiales",
+        )
+      : null,
+    refetch: query.refetch,
+  };
+}
 
-    // Método para actualizar una instalación de material
-    const updateMaterialInstallation = useCallback(async (id: number, data: UpdateMaterialInstallationDto) => {
-        try{
-            setLoading(true);
-            setError(null);
-            const response: ApiResponse<MaterialInstallation> = await materialInstallationService.updateMaterialInstallation(id, data);
-            if(response.success) mutationVersion.current += 1;
-            return {success: response.success, data: response.data}
-        }
-        catch{
-            setError('Error al actualizar la instalación de material');
-            return {success: false, data: null}
-        }
-        finally {
-            setLoading(false)
-        }
-    }, [])
+// Hook de mutaciones de materiales usados en instalaciones
+export function useMaterialInstallationMutations() {
+  const queryClient = useQueryClient();
 
-    // Método para eliminar una instalación de material
-    const deleteMaterialInstallation = useCallback(async (id: number) => {
-        try{
-            setLoading(true);
-            setError(null);
-            const response: ApiResponse<null> = await materialInstallationService.deleteMaterialInstallation(id);
-            if(response.success) mutationVersion.current += 1;
-            return {success: response.success}
-        }
-        catch{
-            setError('Error al eliminar la instalación de material');
-            return {success: false}
-        }
-        finally {
-            setLoading(false)
-        }
-    }, [])
+  const invalidateList = () =>
+    queryClient.invalidateQueries({ queryKey: materialInstallationKeys.all });
 
+  const createMutation = useMutation({
+    mutationFn: (data: CreateMaterialInstallationDto) =>
+      materialInstallationService.createMaterialInstallation(data),
+    onSuccess: (res) => {
+      if (res.success) invalidateList();
+    },
+  });
 
-    return {
-        loading,
-        error,
-        materialInstallations,
-        setMaterialInstallations,
-        totalPages,
-        total,
-        createMaterialInstallation,
-        getAllMaterialInstallations,
-        updateMaterialInstallation,
-        deleteMaterialInstallation
-    }
+  const updateMutation = useMutation({
+    mutationFn: ({
+      id,
+      data,
+    }: {
+      id: number;
+      data: UpdateMaterialInstallationDto;
+    }) => materialInstallationService.updateMaterialInstallation(id, data),
+    onSuccess: (res) => {
+      if (res.success) invalidateList();
+    },
+  });
 
+  const deleteMutation = useMutation({
+    mutationFn: (id: number) =>
+      materialInstallationService.deleteMaterialInstallation(id),
+    onSuccess: (res) => {
+      if (res.success) invalidateList();
+    },
+  });
+
+  const isMutating =
+    createMutation.isPending ||
+    updateMutation.isPending ||
+    deleteMutation.isPending;
+
+  const mutationError =
+    createMutation.error || updateMutation.error || deleteMutation.error;
+
+  return {
+    loading: isMutating,
+    error: mutationError
+      ? getQueryErrorMessage(
+          mutationError,
+          "Error al guardar la instalación de material",
+        )
+      : null,
+    createMaterialInstallation: createMutation.mutateAsync,
+    updateMaterialInstallation: (
+      id: number,
+      data: UpdateMaterialInstallationDto,
+    ) => updateMutation.mutateAsync({ id, data }),
+    deleteMaterialInstallation: deleteMutation.mutateAsync,
+  };
 }

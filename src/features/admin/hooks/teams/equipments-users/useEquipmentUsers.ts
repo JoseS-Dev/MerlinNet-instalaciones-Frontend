@@ -1,114 +1,118 @@
-import {useState, useCallback, useRef} from 'react';
-import { EquipmentUserService } from '@/features/admin/api/teams/equipments-users/equipment-users.api';
+import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import { EquipmentUserService } from "@/features/admin/api/teams/equipments-users/equipment-users.api";
+import { getQueryErrorMessage, mutationSucceeded } from "@/shared/lib/query";
 import type {
-    CreateEquipmentUserDto,
-    PaginationParams,
-    ApiResponse,
-    EquipmentUser
-} from '@/shared/types';
+  CreateEquipmentUserDto,
+  PaginationParams,
+  EquipmentUser,
+  ApiResponse,
+} from "@/shared/types";
 
 const equipmentUserService = new EquipmentUserService();
 
-// Hook personalizado para manejar usuarios de equipos
-export function useEquipmentUsers(){
-    const [loading, setLoading] = useState<boolean>(false);
-    const [error, setError] = useState<string | null>(null);
-    const [equipmentUsers, setEquipmentUsers] = useState<EquipmentUser[]>([]);
-    const [totalPages, setTotalPages] = useState<number>(0);
-    const [total, setTotal] = useState<number>(0);
-    const mutationVersion = useRef<number>(0);
-    const requestId = useRef<number>(0);
+export const equipmentUserKeys = {
+  all: ["equipment-users"] as const,
+  list: (params: PaginationParams) =>
+    [...equipmentUserKeys.all, "list", params] as const,
+  byEquipment: (equipmentId: number, params: PaginationParams) =>
+    [...equipmentUserKeys.all, "equipment", equipmentId, params] as const,
+};
 
-    // Método para crear un nuevo usuario de equipo
-    const createEquipmentUser = useCallback(async (data: CreateEquipmentUserDto) => {
-        try{
-            setLoading(true);
-            setError(null);
-            const response: ApiResponse<EquipmentUser> = await equipmentUserService.createEquipmentUser(data);
-            if(response.success) mutationVersion.current += 1;
-            return {success: response.success, data: response.data}
-        }
-        catch{
-            setError('Error al crear el usuario de equipo');
-            return {success: false, data: null}
-        }
-        finally {
-            setLoading(false)
-        }
-    }, [])
+// Hook de lectura paginada de relaciones equipo-usuario
+export function useEquipmentUsersList(
+  params: PaginationParams = { page: 1, limit: 10 },
+) {
+  const query = useQuery<ApiResponse<EquipmentUser[]>>({
+    queryKey: equipmentUserKeys.list(params),
+    queryFn: ({ signal }) =>
+      equipmentUserService.getAllEquipmentUsers(params, signal),
+    placeholderData: (prev) => prev,
+    staleTime: 30_000,
+  });
 
-    // Método para obtener todos los usuarios de equipos
-    const getAllEquipmentUsers = useCallback(async (params: PaginationParams = {page: 1, limit: 10}) => {
-        const version = mutationVersion.current;
-        const id = ++requestId.current;
-        try{
-            setLoading(true);
-            setError(null);
-            const response: ApiResponse<EquipmentUser[]> = await equipmentUserService.getAllEquipmentUsers(params);
-            // Si hubo una mutación o una petición más reciente, el resultado ya quedó obsoleto
-            if (mutationVersion.current !== version || id !== requestId.current) return;
-            setEquipmentUsers(response.data || []);
-            setTotalPages(response.meta?.totalPages || 0);
-            setTotal(response.meta?.total || 0);
-        }
-        catch{
-            setError('Error al obtener los usuarios de equipos');
-        }
-        finally {
-            setLoading(false);
-        }
-    }, [])
+  return {
+    equipmentUsers: query.data?.data ?? [],
+    totalPages: query.data?.meta?.totalPages ?? 0,
+    total: query.data?.meta?.total ?? 0,
+    loading: query.isPending || query.isFetching,
+    error: query.error
+      ? getQueryErrorMessage(
+          query.error,
+          "Error al obtener los usuarios de equipos",
+        )
+      : null,
+    refetch: query.refetch,
+  };
+}
 
-    // Método para obtener todos los usuarios de un equipo específico
-    const getEquipmentUsersByEquipmentId = useCallback(async (equipmentId: number, params: PaginationParams = {page: 1, limit: 10}) => {
-        const version = mutationVersion.current;
-        const id = ++requestId.current;
-        try{
-            setLoading(true);
-            setError(null);
-            const response: ApiResponse<EquipmentUser[]> = await equipmentUserService.getAllUsersByEquipmentId(equipmentId, params);
-            // Si hubo una mutación o una petición más reciente, el resultado ya quedó obsoleto
-            if (mutationVersion.current !== version || id !== requestId.current) return;
-            setEquipmentUsers(response.data || []);
-            setTotalPages(response.meta?.totalPages || 0);
-            setTotal(response.meta?.total || 0);
-        }
-        catch{
-            setError('Error al obtener los usuarios del equipo');
-        }
-        finally {
-            setLoading(false);
-        }
-    }, [])
+// Hook de lectura de los integrantes de una cuadrilla
+export function useEquipmentUsersByEquipmentId(
+  equipmentId: number | undefined,
+  params: PaginationParams = { page: 1, limit: 10 },
+  enabled = true,
+) {
+  const query = useQuery<ApiResponse<EquipmentUser[]>>({
+    queryKey: equipmentUserKeys.byEquipment(equipmentId ?? 0, params),
+    queryFn: ({ signal }) =>
+      equipmentUserService.getAllUsersByEquipmentId(
+        equipmentId as number,
+        params,
+        signal,
+      ),
+    enabled: Boolean(equipmentId) && enabled,
+    placeholderData: (prev) => prev,
+    staleTime: 30_000,
+  });
 
-    // Método para eliminar un usuario de equipo
-    const deleteEquipmentUser = useCallback(async (teamId: number, userId: number) => {
-        try{
-            setLoading(true);
-            setError(null);
-            const response: ApiResponse<null> = await equipmentUserService.deleteEquipmentUser(teamId, userId);
-            if(response.success) mutationVersion.current += 1;
-            return {success: response.success}
-        }
-        catch{
-            setError('Error al eliminar el usuario de equipo');
-            return {success: false}
-        }
-        finally {
-            setLoading(false);
-        }
-    }, [])
+  return {
+    equipmentUsers: query.data?.data ?? [],
+    totalPages: query.data?.meta?.totalPages ?? 0,
+    total: query.data?.meta?.total ?? 0,
+    loading: query.isPending || query.isFetching,
+    error: query.error
+      ? getQueryErrorMessage(query.error, "Error al obtener los usuarios del equipo")
+      : null,
+    refetch: query.refetch,
+  };
+}
 
-    return {
-        loading,
-        error,
-        equipmentUsers,
-        totalPages,
-        total,
-        createEquipmentUser,
-        getAllEquipmentUsers,
-        getEquipmentUsersByEquipmentId,
-        deleteEquipmentUser
-    }
+// Hook de mutaciones de usuarios de equipos
+export function useEquipmentUserMutations() {
+  const queryClient = useQueryClient();
 
+  const invalidateList = () =>
+    queryClient.invalidateQueries({ queryKey: equipmentUserKeys.all });
+
+  const createMutation = useMutation({
+    mutationFn: (data: CreateEquipmentUserDto) =>
+      equipmentUserService.createEquipmentUser(data),
+    onSuccess: (res) => {
+      if (res.success) invalidateList();
+    },
+  });
+
+  const deleteMutation = useMutation({
+    mutationFn: ({ teamId, userId }: { teamId: number; userId: number }) =>
+      equipmentUserService.deleteEquipmentUser(teamId, userId),
+    onSuccess: (res) => {
+      if (mutationSucceeded(res)) invalidateList();
+    },
+  });
+
+  const isMutating = createMutation.isPending || deleteMutation.isPending;
+
+  const mutationError = createMutation.error || deleteMutation.error;
+
+  return {
+    loading: isMutating,
+    error: mutationError
+      ? getQueryErrorMessage(
+          mutationError,
+          "Error al guardar el usuario de equipo",
+        )
+      : null,
+    createEquipmentUser: createMutation.mutateAsync,
+    deleteEquipmentUser: (teamId: number, userId: number) =>
+      deleteMutation.mutateAsync({ teamId, userId }),
+  };
 }

@@ -1,6 +1,6 @@
-import { useEffect, useMemo, useState } from "react"
+import { useMemo, useState } from "react"
 import type { FormEvent } from "react"
-import { useUsers } from "@/features/auth/hooks/auth/users/useUsers"
+import { useUsersList } from "@/features/auth/hooks/auth/users/useUsers"
 import { UserRole } from "@/shared/config/enum"
 import type { User } from "@/shared/types"
 
@@ -37,10 +37,13 @@ export function useTeamForm({
 }: UseTeamFormOptions) {
   const {
     users,
-    getAllUsers,
     loading: isLoadingTechnicians,
     error: techniciansError,
-  } = useUsers()
+  } = useUsersList({
+    page: 1,
+    limit: TECHNICIANS_LIMIT,
+    role: UserRole.Usuario,
+  })
 
   const [nameTeam, setNameTeam] = useState(initialValues?.nameTeam ?? "")
   const [descriptionTeam, setDescriptionTeam] = useState(
@@ -48,15 +51,6 @@ export function useTeamForm({
   )
   const [selectedTechnicians, setSelectedTechnicians] =
     useState<User[]>(initialTechnicians)
-
-  // Los técnicos disponibles se consultan al abrir la modal
-  useEffect(() => {
-    void getAllUsers({
-      page: 1,
-      limit: TECHNICIANS_LIMIT,
-      role: UserRole.Usuario,
-    })
-  }, [getAllUsers])
 
   const technicians = useMemo(
     () => users.filter((user) => user.role === UserRole.Usuario),

@@ -1,4 +1,3 @@
-import { useEffect } from "react"
 import {
   CalendarDays,
   CreditCard,
@@ -11,8 +10,8 @@ import {
 import { Field } from "@/components/ui/Field"
 import { Input } from "@/components/ui/Input"
 import { Select } from "@/components/ui/Select"
-import { useEquipment } from "@/features/admin/hooks/teams/equipments/useEquipment"
-import { useSubscriptions } from "@/features/admin/hooks/subscriptions/useSubscriptions"
+import { useEquipmentsList } from "@/shared/hooks/useEquipment"
+import { useSubscriptionsList } from "@/features/admin/hooks/subscriptions/useSubscriptions"
 import { IdentificationUpload } from "@/features/installations/components/IdentificationUpload"
 import type { InstallationWizardState } from "@/features/installations/hooks/useInstallationWizard"
 import { FormSection } from "@/features/installations/components/FormSection"
@@ -37,17 +36,8 @@ export function ClientDataStep({ wizard }: ClientDataStepProps) {
   const { form, updateField, fieldError, limits, photo, photoPreview, photoError, selectPhoto } =
     wizard
 
-  const { subscriptions, getAllSubscriptions } = useSubscriptions()
-  const { equipments, getAllEquipments } = useEquipment()
-
-  // Carga los planes y las cuadrillas disponibles para los selectores
-  useEffect(() => {
-    void getAllSubscriptions({ page: 1, limit: 100 })
-  }, [getAllSubscriptions])
-
-  useEffect(() => {
-    void getAllEquipments({ page: 1, limit: 100 })
-  }, [getAllEquipments])
+  const { subscriptions } = useSubscriptionsList({ page: 1, limit: 100 })
+  const { equipments } = useEquipmentsList({ page: 1, limit: 100 })
 
   const planOptions = subscriptions.map((plan) => ({
     value: String(plan.id),
