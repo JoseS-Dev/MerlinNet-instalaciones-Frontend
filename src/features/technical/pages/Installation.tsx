@@ -1,73 +1,26 @@
-import { useEffect, useState } from "react"
-import { Plus, Search } from "lucide-react"
+import { useState } from "react"
+import { Plus } from "lucide-react"
 import { Link } from "react-router-dom"
 import { TechnicalLayout } from "@/app/layouts/GeneralLayout"
-import { Select } from "@/components/ui/Select"
 import { InstallationDetailsModal } from "@/components/common/installations/InstallationDetailsModal"
-import { InstallationsGrid } from "@/components/common/installations/InstallationsGrid"
-import { useInstallation } from "@/features/technical/hooks/installations/installation/useInstallation"
-import { useDebouncedValue } from "@/shared/hooks/useDebouncedValue"
+import { InstallationsSection } from "@/components/common/installations/InstallationsSection"
+import { useInstallationDetailFetcher } from "@/shared/hooks/installation/useInstallation"
+import { useInstallationList } from "@/shared/hooks/useInstallationList"
 import { SweetAlert } from "@/shared/ui/SweetAlert"
 import type { Installation } from "@/shared/types"
-import { STATUS_OPTIONS } from "@/shared/config/common"
-
-// Instalaciones por página: 3 columnas × 2 filas en escritorio
-const INSTALLATIONS_LIMIT = 6
 
 export function TechnicalInstallation() {
-  const { installations, getAllInstallations, getInstallationById, total, totalPages } =
-    useInstallation()
+  const fetchInstallation = useInstallationDetailFetcher()
+  const list = useInstallationList()
 
-  const [query, setQuery] = useState("")
-  const [statusFilter, setStatusFilter] = useState("")
-  const [page, setPage] = useState(1)
-  const debouncedQuery = useDebouncedValue(query)
-
-  // Solo la carga inicial muestra el esqueleto; al paginar se conserva la grilla
-  const [isListLoading, setIsListLoading] = useState(true)
-  // Instalación cuyos detalles se están mostrando
-  const [viewingInstallation, setViewingInstallation] =
-    useState<Installation | null>(null)
   // Evita abrir varias consultas de detalle a la vez
   const [isViewing, setIsViewing] = useState(false)
-
-  useEffect(() => {
-    void getAllInstallations({
-      page,
-      limit: INSTALLATIONS_LIMIT,
-      search: debouncedQuery.trim() || undefined,
-      status: statusFilter === "" ? undefined : statusFilter === "true",
-    }).finally(() => setIsListLoading(false))
-  }, [getAllInstallations, page, debouncedQuery, statusFilter])
-
-  const safeTotalPages = Math.max(1, totalPages)
-  const currentPage = Math.min(page, safeTotalPages)
-  const firstItem =
-    total === 0 ? 0 : (currentPage - 1) * INSTALLATIONS_LIMIT + 1
-  const lastItem = Math.min(currentPage * INSTALLATIONS_LIMIT, total)
-  const isFiltered = query.trim() !== "" || statusFilter !== ""
-
-  const handleQueryChange = (value: string) => {
-    setQuery(value)
-    setPage(1)
-  }
-
-  const handleStatusChange = (value: string) => {
-    setStatusFilter(value)
-    setPage(1)
-  }
-
-  const clearFilters = () => {
-    setQuery("")
-    setStatusFilter("")
-    setPage(1)
-  }
 
   const handleView = async (installation: Installation) => {
     if (isViewing) return
 
     setIsViewing(true)
-    const response = await getInstallationById(installation.id)
+    const response = await fetchInstallation(installation.id)
     setIsViewing(false)
 
     if (!response.success || !response.data) {
@@ -78,66 +31,22 @@ export function TechnicalInstallation() {
       return
     }
 
-    setViewingInstallation(response.data)
+    list.setViewingInstallation(response.data)
   }
 
   return (
     <TechnicalLayout>
       <main className="relative w-full flex-1 bg-merlin-bg">
-        <div
-          className="mx-auto flex w-full flex-col gap-8 px-4 py-6
-          md:px-8 md:py-8"
-        >
-          <article
-            className="flex flex-col gap-6 border-b border-merlin-line pb-4
-            xl:flex-row xl:items-end xl:justify-between xl:gap-10"
-          >
-            <div className="flex flex-col items-center gap-2 lg:items-start">
-              <h2
-                className="text-center font-display text-2xl font-semibold text-merlin-ink
-                md:text-3xl lg:text-left"
-              >
-                Todas las Instalaciones
-              </h2>
-              <p className="text-center text-sm text-merlin-muted lg:text-left">
-                Visualice las instalaciones asignadas a sus cuadrillas y acceda a
-                la información detallada de cada proyecto
-              </p>
-            </div>
-
-            <div className="flex flex-col gap-3 md:flex-row md:items-center xl:justify-end">
-              <div className="relative md:w-72">
-                <Search
-                  aria-hidden="true"
-                  className="pointer-events-none absolute left-3 top-1/2 size-4
-                  -translate-y-1/2 text-merlin-faint"
-                  strokeWidth={1.75}
-                />
-                <input
-                  type="search"
-                  value={query}
-                  onChange={(event) => handleQueryChange(event.target.value)}
-                  placeholder="Buscar por cliente, identificación o dirección…"
-                  aria-label="Buscar instalaciones"
-                  maxLength={100}
-                  className="h-12 w-full rounded-merlin border border-merlin-line bg-merlin-surface
-                  pl-9 pr-3 text-base text-merlin-ink placeholder:text-merlin-faint
-                  transition-colors duration-200 focus:border-merlin-accent focus:outline-none
-                  focus:ring-2 focus:ring-merlin-accent/30"
-                />
-              </div>
-
-              <div className="md:w-48">
-                <Select
-                  aria-label="Filtrar por estado"
-                  value={statusFilter}
-                  onChange={(event) => handleStatusChange(event.target.value)}
-                  placeholder="Todos los estados"
-                  options={STATUS_OPTIONS}
-                  className="bg-merlin-surface"
-                />
-              </div>
-
+        <div className="mx-auto flex w-full flex-col gap-8 px-4 py-6 md:px-8 md:py-8">
+          <InstallationsSection
+            title="Todas las Instalaciones"
+            subtitle="Visualice las instalaciones asignadas a sus cuadrillas y acceda a la información detallada de cada proyecto"
+            source={list}
+            canManage={false}
+            onView={handleView}
+            searchPlaceholder="Buscar por cliente, identificación o dirección…"
+            searchLabel="Buscar instalaciones"
+            actions={
               <Link
                 to="/technical/instalaciones/nueva"
                 className="inline-flex h-12 shrink-0 items-center justify-center gap-2
@@ -149,37 +58,15 @@ export function TechnicalInstallation() {
                 Nueva Instalación
                 <Plus className="size-4" strokeWidth={2} />
               </Link>
-            </div>
-          </article>
-
-          <section
-            aria-label="Listado de instalaciones"
-            aria-busy={isListLoading}
-          >
-            <InstallationsGrid
-              installations={installations}
-              loading={isListLoading}
-              isFiltered={isFiltered}
-              onClearFilters={clearFilters}
-              onView={handleView}
-              canManage={false}
-              pagination={{
-                currentPage,
-                totalPages: safeTotalPages,
-                onPageChange: setPage,
-                firstItem,
-                lastItem,
-                total,
-              }}
-            />
-          </section>
+            }
+          />
         </div>
 
-        {viewingInstallation && (
+        {list.viewingInstallation && (
           <InstallationDetailsModal
-            key={viewingInstallation.id}
-            installation={viewingInstallation}
-            onClose={() => setViewingInstallation(null)}
+            key={list.viewingInstallation.id}
+            installation={list.viewingInstallation}
+            onClose={() => list.setViewingInstallation(null)}
           />
         )}
       </main>

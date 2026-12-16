@@ -1,130 +1,91 @@
-import { useState, useCallback, useRef } from 'react';
-import { AddressService } from '@/features/technical/api/installations/address/address.api';
+import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import { AddressService } from "@/features/technical/api/installations/address/address.api";
+import { getQueryErrorMessage } from "@/shared/lib/query";
 import type {
-    CreateAddressDto,
-    UpdateAddressDto,
-    PaginationParams,
-    ApiResponse,
-    Address
-} from '@/shared/types';
+  CreateAddressDto,
+  UpdateAddressDto,
+  PaginationParams,
+  Address,
+  ApiResponse,
+} from "@/shared/types";
 
 const addressService = new AddressService();
 
-// Hook personalizado para manejar direcciones de las instalaciones
-export function useAddress(){
-    const [loading, setLoading] = useState<boolean>(false);
-    const [error, setError] = useState<string | null>(null);
-    const [addresses, setAddresses] = useState<Address[]>([]);
-    const [totalPages, setTotalPages] = useState<number>(0);
-    const [total, setTotal] = useState<number>(0);
-    const mutationVersion = useRef<number>(0);
-    const requestId = useRef<number>(0);
+export const addressKeys = {
+  all: ["addresses"] as const,
+  list: (params: PaginationParams) =>
+    [...addressKeys.all, "list", params] as const,
+  detail: (id: number) => [...addressKeys.all, "detail", id] as const,
+};
 
-    // Método para crear una nueva dirección
-    const createAddress = useCallback(async (data: CreateAddressDto) => {
-        try{
-            setLoading(true);
-            setError(null);
-            const response: ApiResponse<Address> = await addressService.createAddress(data);
-            if(response.success) mutationVersion.current += 1;
-            return {success: response.success, data: response.data}
-        }
-        catch{
-            setError('Error al crear la dirección');
-            return {success: false, data: null}
-        }
-        finally {
-            setLoading(false)
-        }
-    }, [])
+// Hook de lectura paginada de direcciones
+export function useAddressesList(
+  params: PaginationParams = { page: 1, limit: 10 },
+) {
+  const query = useQuery<ApiResponse<Address[]>>({
+    queryKey: addressKeys.list(params),
+    queryFn: ({ signal }) => addressService.getAllAddresses(params, signal),
+    placeholderData: (prev) => prev,
+    staleTime: 30_000,
+  });
 
-    // Método para obtener todas las direcciones
-    const getAllAddresses = useCallback(async (params: PaginationParams = {page: 1, limit: 10}) => {
-        const version = mutationVersion.current;
-        const id = ++requestId.current;
-        try{
-            setLoading(true);
-            setError(null);
-            const response: ApiResponse<Address[]> = await addressService.getAllAddresses(params);
-            // Si hubo una mutación o una petición más reciente, el resultado ya quedó obsoleto
-            if (mutationVersion.current !== version || id !== requestId.current) return;
-            setAddresses(response.data || []);
-            setTotalPages(response.meta?.totalPages || 0);
-            setTotal(response.meta?.total || 0);
-        }
-        catch{
-            setError('Error al obtener las direcciones');
-        }
-        finally {
-            setLoading(false);
-        }
-    }, [])
+  return {
+    addresses: query.data?.data ?? [],
+    totalPages: query.data?.meta?.totalPages ?? 0,
+    total: query.data?.meta?.total ?? 0,
+    loading: query.isPending || query.isFetching,
+    error: query.error
+      ? getQueryErrorMessage(query.error, "Error al obtener las direcciones")
+      : null,
+    refetch: query.refetch,
+  };
+}
 
-    // Método para obtener una dirección por su ID
-    const getAddressById = useCallback(async (id: number) => {
-        try{
-            setLoading(true);
-            setError(null);
-            const response: ApiResponse<Address> = await addressService.getAddressById(id);
-            return {success: response.success, data: response.data}
-        }
-        catch{
-            setError('Error al obtener la dirección');
-            return {success: false, data: null}
-        }
-        finally {
-            setLoading(false);
-        }
-    }, [])
+// Hook de mutaciones de direcciones
+export function useAddressMutations() {
+  const queryClient = useQueryClient();
 
-    // Método para actualizar una dirección
-    const updateAddress = useCallback(async (id: number, data: UpdateAddressDto) => {
-        try{
-            setLoading(true);
-            setError(null);
-            const response: ApiResponse<Address> = await addressService.updateAddress(id, data);
-            if(response.success) mutationVersion.current += 1;
-            return {success: response.success, data: response.data}
-        }
-        catch{
-            setError('Error al actualizar la dirección');
-            return {success: false, data: null}
-        }
-        finally {
-            setLoading(false)
-        }
-    }, [])
+  const invalidateList = () =>
+    queryClient.invalidateQueries({ queryKey: addressKeys.all });
 
-    // Método para eliminar una dirección
-    const deleteAddress = useCallback(async (id: number) => {
-        try{
-            setLoading(true);
-            setError(null);
-            const response: ApiResponse<null> = await addressService.deleteAddress(id);
-            if(response.success) mutationVersion.current += 1;
-            return {success: response.success}
-        }
-        catch{
-            setError('Error al eliminar la dirección');
-            return {success: false}
-        }
-        finally {
-            setLoading(false)
-        }
-    }, [])
+  const createMutation = useMutation({
+    mutationFn: (data: CreateAddressDto) => addressService.createAddress(data),
+    onSuccess: (res) => {
+      if (res.success) invalidateList();
+    },
+  });
 
-    return {
-        loading,
-        error,
-        addresses,
-        setAddresses,
-        totalPages,
-        total,
-        createAddress,
-        getAllAddresses,
-        getAddressById,
-        updateAddress,
-        deleteAddress
-    }
+  const updateMutation = useMutation({
+    mutationFn: ({ id, data }: { id: number; data: UpdateAddressDto }) =>
+      addressService.updateAddress(id, data),
+    onSuccess: (res) => {
+      if (res.success) invalidateList();
+    },
+  });
 
+  const deleteMutation = useMutation({
+    mutationFn: (id: number) => addressService.deleteAddress(id),
+    onSuccess: (res) => {
+      if (res.success) invalidateList();
+    },
+  });
+
+  const isMutating =
+    createMutation.isPending ||
+    updateMutation.isPending ||
+    deleteMutation.isPending;
+
+  const mutationError =
+    createMutation.error || updateMutation.error || deleteMutation.error;
+
+  return {
+    loading: isMutating,
+    error: mutationError
+      ? getQueryErrorMessage(mutationError, "Error al guardar la dirección")
+      : null,
+    createAddress: createMutation.mutateAsync,
+    updateAddress: (id: number, data: UpdateAddressDto) =>
+      updateMutation.mutateAsync({ id, data }),
+    deleteAddress: deleteMutation.mutateAsync,
+  };
 }

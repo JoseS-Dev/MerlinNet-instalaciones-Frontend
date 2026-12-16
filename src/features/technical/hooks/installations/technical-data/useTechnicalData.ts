@@ -1,127 +1,92 @@
-import {useState, useCallback, useRef} from 'react';
-import { TechnicalDataService } from '@/features/technical/api/installations/technical-data/technical-data.api';
+import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import { TechnicalDataService } from "@/features/technical/api/installations/technical-data/technical-data.api";
+import { getQueryErrorMessage } from "@/shared/lib/query";
 import type {
-    TechnicalData,
-    PaginationParams,
-    ApiResponse,
-} from '@/shared/types';
+  PaginationParams,
+  TechnicalData,
+  ApiResponse,
+} from "@/shared/types";
 
 const technicalDataService = new TechnicalDataService();
 
-// Hook personalizado para manejar datos técnicos de las instalaciones
-export function useTechnicalData() {
-    const [loading, setLoading] = useState<boolean>(false);
-    const [error, setError] = useState<string | null>(null);
-    const [technicalDataList, setTechnicalDataList] = useState<TechnicalData[]>([]);
-    const [totalPages, setTotalPages] = useState<number>(0);
-    const [total, setTotal] = useState<number>(0);
-    const mutationVersion = useRef<number>(0);
-    const requestId = useRef<number>(0);
+export const technicalDataKeys = {
+  all: ["technical-data"] as const,
+  list: (params: PaginationParams) =>
+    [...technicalDataKeys.all, "list", params] as const,
+  detail: (id: number) => [...technicalDataKeys.all, "detail", id] as const,
+};
 
-    // Método para obtener todos los datos técnicos
-    const getAllTechnicalData = useCallback(async (params: PaginationParams = {page: 1, limit: 10}) => {
-        const version = mutationVersion.current;
-        const id = ++requestId.current;
-        try {
-            setLoading(true);
-            setError(null);
-            const response: ApiResponse<TechnicalData[]> = await technicalDataService.getAllTechnicalData(params);
-            // Si hubo una mutación o una petición más reciente, el resultado ya quedó obsoleto
-            if (mutationVersion.current !== version || id !== requestId.current) return;
-            setTechnicalDataList(response.data || []);
-            setTotalPages(response.meta?.totalPages || 0);
-            setTotal(response.meta?.total || 0);
-        }
-        catch {
-            setError('Error al obtener los datos técnicos');
-        }
-        finally {
-            setLoading(false);
-        }
-    }, [])
+// Hook de lectura paginada de datos técnicos
+export function useTechnicalDataList(
+  params: PaginationParams = { page: 1, limit: 10 },
+) {
+  const query = useQuery<ApiResponse<TechnicalData[]>>({
+    queryKey: technicalDataKeys.list(params),
+    queryFn: ({ signal }) =>
+      technicalDataService.getAllTechnicalData(params, signal),
+    placeholderData: (prev) => prev,
+    staleTime: 30_000,
+  });
 
-    // Método para crear un nuevo dato técnico
-    const createTechnicalData = useCallback(async (data: FormData) => {
-        try {
-            setLoading(true);
-            setError(null);
-            const response: ApiResponse<TechnicalData> = await technicalDataService.createTechnicalData(data);
-            if (response.success) mutationVersion.current += 1;
-            return {success: response.success, data: response.data}
-        }
-        catch {
-            setError('Error al crear el dato técnico');
-            return {success: false, data: null}
-        }
-        finally {
-            setLoading(false)
-        }
-    }, [])
+  return {
+    technicalDataList: query.data?.data ?? [],
+    totalPages: query.data?.meta?.totalPages ?? 0,
+    total: query.data?.meta?.total ?? 0,
+    loading: query.isPending || query.isFetching,
+    error: query.error
+      ? getQueryErrorMessage(query.error, "Error al obtener los datos técnicos")
+      : null,
+    refetch: query.refetch,
+  };
+}
 
-    // Método para obtener un dato técnico por su ID
-    const getTechnicalDataById = useCallback(async (id: number) => {
-        try {
-            setLoading(true);
-            setError(null);
-            const response: ApiResponse<TechnicalData> = await technicalDataService.getTechnicalDataById(id);
-            return {success: response.success, data: response.data}
-        }
-        catch {
-            setError('Error al obtener el dato técnico');
-            return {success: false, data: null}
-        }
-        finally {
-            setLoading(false);
-        }
-    }, [])
+// Hook de mutaciones de datos técnicos
+export function useTechnicalDataMutations() {
+  const queryClient = useQueryClient();
 
-    // Método para actualizar un dato técnico por su ID
-    const updateTechnicalData = useCallback(async (id: number, data: FormData) => {
-        try {
-            setLoading(true);
-            setError(null);
-            const response: ApiResponse<TechnicalData> = await technicalDataService.updateTechnicalData(id, data);
-            if (response.success) mutationVersion.current += 1;
-            return {success: response.success, data: response.data}
-        }
-        catch {
-            setError('Error al actualizar el dato técnico');
-            return {success: false, data: null}
-        }
-        finally {
-            setLoading(false)
-        }
-    }, [])
+  const invalidateList = () =>
+    queryClient.invalidateQueries({ queryKey: technicalDataKeys.all });
 
-    // Método para eliminar un dato técnico por su ID
-    const deleteTechnicalData = useCallback(async (id: number) => {
-        try {
-            setLoading(true);
-            setError(null);
-            const response: ApiResponse<null> = await technicalDataService.deleteTechnicalData(id);
-            if (response.success) mutationVersion.current += 1;
-            return {success: response.success}
-        }
-        catch {
-            setError('Error al eliminar el dato técnico');
-            return {success: false}
-        }
-        finally {
-            setLoading(false)
-        }
-    }, [])
+  const createMutation = useMutation({
+    mutationFn: (data: FormData) =>
+      technicalDataService.createTechnicalData(data),
+    onSuccess: (res) => {
+      if (res.success) invalidateList();
+    },
+  });
 
-    return {
-        loading,
-        error,
-        technicalDataList,
-        totalPages,
-        total,
-        getAllTechnicalData,
-        createTechnicalData,
-        getTechnicalDataById,
-        updateTechnicalData,
-        deleteTechnicalData,
-    }
+  const updateMutation = useMutation({
+    mutationFn: ({ id, data }: { id: number; data: FormData }) =>
+      technicalDataService.updateTechnicalData(id, data),
+    onSuccess: (res) => {
+      if (res.success) invalidateList();
+    },
+  });
 
+  const deleteMutation = useMutation({
+    mutationFn: (id: number) =>
+      technicalDataService.deleteTechnicalData(id),
+    onSuccess: (res) => {
+      if (res.success) invalidateList();
+    },
+  });
+
+  const isMutating =
+    createMutation.isPending ||
+    updateMutation.isPending ||
+    deleteMutation.isPending;
+
+  const mutationError =
+    createMutation.error || updateMutation.error || deleteMutation.error;
+
+  return {
+    loading: isMutating,
+    error: mutationError
+      ? getQueryErrorMessage(mutationError, "Error al guardar el dato técnico")
+      : null,
+    createTechnicalData: createMutation.mutateAsync,
+    updateTechnicalData: (id: number, data: FormData) =>
+      updateMutation.mutateAsync({ id, data }),
+    deleteTechnicalData: deleteMutation.mutateAsync,
+  };
 }
