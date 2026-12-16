@@ -29,7 +29,7 @@ export function StatusRing({ installed, inProgress, className }: StatusRingProps
           viewBox="0 0 120 120"
           className="size-44 -rotate-90"
           role="img"
-          aria-label={`${installed} instaladas y ${inProgress} en proceso de instalación`}
+          aria-label={`${installed} instaladas y ${inProgress} pendientes`}
         >
           <circle
             cx="60"
@@ -92,7 +92,7 @@ export function StatusRing({ installed, inProgress, className }: StatusRingProps
             aria-hidden="true"
             className="size-2.5 rounded-full bg-merlin-gold"
           />
-          <span className="text-sm text-merlin-muted">En proceso</span>
+          <span className="text-sm text-merlin-muted">Pendientes</span>
           <span className="font-mono text-sm font-semibold tabular-nums text-merlin-ink">
             {inProgress}
           </span>

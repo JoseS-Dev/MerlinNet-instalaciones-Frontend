@@ -3,23 +3,17 @@ import { ChevronLeft, ChevronRight, RotateCw, UsersRound } from "lucide-react"
 import { NetworkCorner } from "@/components/ui/NetworkCorner"
 import { ButtonScroll } from "@/components/ui/ButtonScroll"
 import { RevealOnScroll } from "@/shared/ui/RevealOnScroll"
-import { useEquipment } from "@/features/admin/hooks/teams/equipments/useEquipment"
+import { useEquipmentsList } from "@/shared/hooks/useEquipment"
 
 const MAX_ITEMS_PER_PAGE = 6
 
 export function Teams() {
-  const { equipments, getAllEquipments, loading, error, total, totalPages } =
-    useEquipment()
   const [page, setPage] = useState(1)
-  // Fuerza una recarga tras un error
-  const [reloadKey, setReloadKey] = useState(0)
-
-  useEffect(() => {
-    void getAllEquipments({
+  const { equipments, loading, error, total, totalPages, refetch } =
+    useEquipmentsList({
       page,
       limit: MAX_ITEMS_PER_PAGE,
     })
-  }, [getAllEquipments, page, reloadKey])
 
   const safeTotalPages = Math.max(1, totalPages)
   const currentPage = Math.min(page, safeTotalPages)
@@ -140,7 +134,7 @@ export function Teams() {
                 </p>
                 <button
                   type="button"
-                  onClick={() => setReloadKey((current) => current + 1)}
+                  onClick={() => void refetch()}
                   disabled={loading}
                   className="inline-flex cursor-pointer items-center gap-2 rounded-full border border-merlin-line
                   bg-merlin-bg px-5 py-2.5 text-sm font-semibold text-merlin-ink transition-colors

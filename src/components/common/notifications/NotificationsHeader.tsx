@@ -1,5 +1,6 @@
 import { Check } from "lucide-react"
 import { Button } from "@/components/ui/Button"
+import { HeaderView } from "@/components/ui/HeaderView"
 
 type NotificationsHeaderProps = {
   unreadCount: number
@@ -15,23 +16,14 @@ export function NotificationsHeader({
   isLoading = false,
 }: NotificationsHeaderProps) {
   return (
-    <article
-      className="flex flex-col gap-6 border-b border-merlin-line pb-6
-      xl:flex-row xl:items-end xl:justify-between"
+    <HeaderView
+      title="Notificaciones Recibidas"
+      subtitle={
+        unreadCount > 0
+          ? `${unreadCount} sin leer - aquí verás todo el historial de avisos de tu cuenta`
+          : "Aquí verás todo el historial de avisos de tu cuenta"
+      }
     >
-      <div className="flex flex-col gap-2 items-center lg:items-start">
-        <h2 className="font-display text-2xl font-semibold text-merlin-ink
-        md:text-3xl text-center lg:text-left">
-          Notificaciones Recibidas
-        </h2>
-
-        <p className="text-sm text-merlin-muted text-center lg:text-left">
-          {unreadCount > 0
-            ? `${unreadCount} sin leer - aquí verás todo el historial de avisos de tu cuenta`
-            : "Aquí verás todo el historial de avisos de tu cuenta"}
-        </p>
-      </div>
-
       <Button
         size="lg"
         onClick={onMarkAllAsRead}
@@ -45,6 +37,6 @@ export function NotificationsHeader({
       >
         Marcar todas como leídas
       </Button>
-    </article>
+    </HeaderView>
   )
 }
