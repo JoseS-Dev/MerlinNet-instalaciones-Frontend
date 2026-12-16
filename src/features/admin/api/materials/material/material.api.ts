@@ -1,58 +1,37 @@
-import { fetchWithToken } from "@/shared/lib/function";
+import { createCrudService } from "@/shared/lib/factory";
 import type {
     CreateMaterialDto,
     UpdatedMaterialDto,
-    PaginationParams
+    PaginationParams,
+    Material
 } from "@/shared/types"
 
 // Servicio para consumir el modulo de materiales
+const crud = createCrudService<Material, CreateMaterialDto, UpdatedMaterialDto>("/material")
+
 export class MaterialService {
     // Método para crear un nuevo material
-    async createMaterial(data: CreateMaterialDto) {
-        const response = await fetchWithToken("/material", {
-            method: "POST",
-            body: JSON.stringify(data),
-        });
-        return response
+    createMaterial(data: CreateMaterialDto) {
+        return crud.create(data)
     }
 
     // Método para obtener todos los materiales
-    async getAllMaterials(params?: PaginationParams) {
-        const queryParams = new URLSearchParams()
-        if(params?.page) queryParams.append("page", params.page.toString())
-        if(params?.limit) queryParams.append("limit", params.limit.toString())
-        if(params?.search) queryParams.append("search", params.search)
-        
-        const queryString = queryParams.toString() ? `?${queryParams.toString()}` : ""
-        const response = await fetchWithToken(`/material${queryString}`, {
-            method: "GET"
-        });
-        return response
+    getAllMaterials(params?: PaginationParams, signal?: AbortSignal) {
+        return crud.getAll(params, signal)
     }
 
     // Método para obtener un material por su ID
-    async getMaterialById(id: number) {
-        const response = await fetchWithToken(`/material/${id}`, {
-            method: "GET"
-        });
-        return response
+    getMaterialById(id: number, signal?: AbortSignal) {
+        return crud.getById(id, signal)
     }
 
     // Método para actualizar un material existente
-    async updateMaterial(id: number, data: UpdatedMaterialDto) {
-        const response = await fetchWithToken(`/material/${id}`, {
-            method: "PATCH",
-            body: JSON.stringify(data),
-        });
-        return response
+    updateMaterial(id: number, data: UpdatedMaterialDto) {
+        return crud.update(id, data)
     }
 
     // Método para eliminar un material por su ID
-    async deleteMaterial(id: number) {
-        const response = await fetchWithToken(`/material/${id}`, {
-            method: "DELETE"
-        });
-        return response
+    deleteMaterial(id: number) {
+        return crud.remove(id)
     }
-    
 }

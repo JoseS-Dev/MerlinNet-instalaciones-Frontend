@@ -1,49 +1,37 @@
 import { fetchWithToken } from "@/shared/lib/function";
+import { createCrudService } from "@/shared/lib/factory";
+import { buildQuery } from "@/shared/config/common";
 import type {
     CreateMaterialInstallationDto,
     UpdateMaterialInstallationDto,
-    PaginationParams
+    PaginationParams,
+    MaterialInstallation
 } from "@/shared/types"
 
 // Servicio para consumir el modulo de materiales
+const crud = createCrudService<MaterialInstallation, CreateMaterialInstallationDto, UpdateMaterialInstallationDto>("/material-installation")
+
 export class MaterialInstallationService {
-    
     // Método para crear una nueva instalación de material
-    async createMaterialInstallation(data: CreateMaterialInstallationDto) {
-        const response = await fetchWithToken("/material-installation", {
-            method: "POST",
-            body: JSON.stringify(data),
-        });
-        return response
+    createMaterialInstallation(data: CreateMaterialInstallationDto) {
+        return crud.create(data)
     }
 
     // Método para obtener todos los materiales utilizados en una instalación
-    async getAllMaterialInstallations(installationId: number, params?: PaginationParams) {
-        const queryParams = new URLSearchParams()
-        if(params?.page) queryParams.append("page", params.page.toString())
-        if(params?.limit) queryParams.append("limit", params.limit.toString())
-        
-        const queryString = queryParams.toString() ? `?${queryParams.toString()}` : ""
-        const response = await fetchWithToken(`/material-installation/installation/${installationId}${queryString}`, {
-            method: "GET"
-        });
-        return response
+    getAllMaterialInstallations(installationId: number, params?: PaginationParams, signal?: AbortSignal) {
+        return fetchWithToken(`/material-installation/installation/${installationId}${buildQuery(params)}`, {
+            method: "GET",
+            signal
+        })
     }
 
     // Metodo para actualizar la cantidad de un material utilizado en una instalación
-    async updateMaterialInstallation(id: number, data: UpdateMaterialInstallationDto) {
-        const response = await fetchWithToken(`/material-installation/${id}`, {
-            method: "PATCH",
-            body: JSON.stringify(data),
-        });
-        return response
+    updateMaterialInstallation(id: number, data: UpdateMaterialInstallationDto) {
+        return crud.update(id, data)
     }
 
     // Método para eliminar un material utilizado en una instalación por su ID
-    async deleteMaterialInstallation(id: number) {
-        const response = await fetchWithToken(`/material-installation/${id}`, {
-            method: "DELETE"
-        });
-        return response
+    deleteMaterialInstallation(id: number) {
+        return crud.remove(id)
     }
 }
