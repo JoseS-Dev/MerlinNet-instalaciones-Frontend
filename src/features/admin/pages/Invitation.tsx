@@ -42,6 +42,8 @@ export function AdminInvitation() {
     total,
     totalPages,
     isPending: isListLoading,
+    error,
+    refetch,
   } = useInvitationsList({
     page,
     limit: INVITATIONS_LIMIT,
@@ -175,6 +177,8 @@ export function AdminInvitation() {
 
           <InvitationsGrid
             invitations={invitations}
+            error={error}
+            onRetry={() => void refetch()}
             isFiltered={isFiltered}
             onClearFilters={clearFilters}
             onRevoke={isRevoking ? undefined : handleRevoke}

@@ -1,6 +1,7 @@
 import { useMemo, useState } from "react"
 import { Layers, UsersRound, Wifi } from "lucide-react"
 import { AdminLayout } from "@/app/layouts/GeneralLayout"
+import { ErrorState } from "@/components/ui/ErrorState"
 import { HeaderView } from "@/components/ui/HeaderView"
 import { ToolbarView } from "@/components/ui/ToolbarView"
 import { Select } from "@/components/ui/Select"
@@ -17,7 +18,12 @@ export function AdminHome() {
   const [month, setMonth] = useState("")
   const [year, setYear] = useState("")
 
-  const { metricsAdmin, isPending: isLoading } = useMetricsAdmin({
+  const {
+    metricsAdmin,
+    isPending: isLoading,
+    error,
+    refetch,
+  } = useMetricsAdmin({
     month: month ? Number(month) : undefined,
     year: year ? Number(year) : undefined,
   })
@@ -136,6 +142,12 @@ export function AdminHome() {
                 ))}
               </div>
             </div>
+          ) : error && !metricsAdmin ? (
+            <ErrorState
+              title="No pudimos cargar el panel"
+              description={error}
+              onRetry={() => void refetch()}
+            />
           ) : (
             <>
               <section

@@ -28,12 +28,18 @@ export function AdminTeam() {
   const [page, setPage] = useState(1)
   const debouncedQuery = useDebouncedValue(query)
 
-  const { equipments, total, totalPages, isPending: isListLoading } =
-    useEquipmentsList({
-      page,
-      limit: TEAMS_LIMIT,
-      search: debouncedQuery.trim() || undefined,
-    })
+  const {
+    equipments,
+    total,
+    totalPages,
+    isPending: isListLoading,
+    error,
+    refetch,
+  } = useEquipmentsList({
+    page,
+    limit: TEAMS_LIMIT,
+    search: debouncedQuery.trim() || undefined,
+  })
   const { createEquipment, updateEquipment, deleteEquipment } =
     useEquipmentMutations()
 
@@ -169,6 +175,8 @@ export function AdminTeam() {
             <TeamsGrid
               teams={equipments}
               loading={isListLoading}
+              error={error}
+              onRetry={() => void refetch()}
               isFiltered={isFiltered}
               onClearFilters={clearFilters}
               onView={setViewingTeam}

@@ -33,7 +33,14 @@ export function AdminUsers() {
   const [isCreateOpen, setIsCreateOpen] = useState(false)
   const [isCreating, setIsCreating] = useState(false)
 
-  const { users, totalPages, total, isPending: isListLoading } = useUsersList({
+  const {
+    users,
+    totalPages,
+    total,
+    isPending: isListLoading,
+    error,
+    refetch,
+  } = useUsersList({
     page,
     limit: USERS_LIMIT,
     role: role ? (role as UserRole) : undefined,
@@ -118,6 +125,8 @@ export function AdminUsers() {
           <UsersGrid
             users={users}
             loading={isListLoading}
+            error={error}
+            onRetry={() => void refetch()}
             isFiltered={isFiltered}
             onClearFilters={clearFilters}
             pagination={{

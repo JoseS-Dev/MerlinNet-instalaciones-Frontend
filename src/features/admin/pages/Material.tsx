@@ -27,12 +27,18 @@ export function AdminMaterial() {
   const [page, setPage] = useState(1)
   const debouncedQuery = useDebouncedValue(query)
 
-  const { materials, total, totalPages, isPending: isListLoading } =
-    useMaterialsList({
-      page,
-      limit: MATERIALS_LIMIT,
-      search: debouncedQuery.trim() || undefined,
-    })
+  const {
+    materials,
+    total,
+    totalPages,
+    isPending: isListLoading,
+    error,
+    refetch,
+  } = useMaterialsList({
+    page,
+    limit: MATERIALS_LIMIT,
+    search: debouncedQuery.trim() || undefined,
+  })
   const { createMaterial, updateMaterial } = useMaterialMutations()
 
   const [isCreateOpen, setIsCreateOpen] = useState(false)
@@ -135,6 +141,8 @@ export function AdminMaterial() {
             <MaterialsGrid
               materials={materials}
               loading={isListLoading}
+              error={error}
+              onRetry={() => void refetch()}
               isFiltered={isFiltered}
               onClearFilters={clearFilters}
               onEdit={setSelectedMaterial}

@@ -28,12 +28,18 @@ export function AdminSubscription() {
   // Evita disparar una petición por cada tecla
   const debouncedQuery = useDebouncedValue(query)
 
-  const { subscriptions, total, totalPages, isPending: isListLoading } =
-    useSubscriptionsList({
-      page,
-      limit: SUBSCRIPTIONS_LIMIT,
-      search: debouncedQuery.trim() || undefined,
-    })
+  const {
+    subscriptions,
+    total,
+    totalPages,
+    isPending: isListLoading,
+    error,
+    refetch,
+  } = useSubscriptionsList({
+    page,
+    limit: SUBSCRIPTIONS_LIMIT,
+    search: debouncedQuery.trim() || undefined,
+  })
   const { createSubscription, updateSubscription, deleteSubscription } =
     useSubscriptionMutations()
 
@@ -173,6 +179,8 @@ export function AdminSubscription() {
             <SubscriptionsGrid
               subscriptions={subscriptions}
               loading={isListLoading}
+              error={error}
+              onRetry={() => void refetch()}
               isFiltered={isFiltered}
               onClearFilters={clearFilters}
               onEdit={setSelectedSubscription}
