@@ -83,6 +83,7 @@ export function useInstallationList({
   const lastItem = Math.min(currentPage * limit, total);
   const isFiltered = query.trim() !== "" || statusFilter !== "";
   const isListLoading = enabled ? source.isPending : false;
+  const error = enabled ? source.error : null;
 
   const setQuery = useCallback((value: string) => {
     setQueryState(value);
@@ -187,6 +188,7 @@ export function useInstallationList({
     reload,
     isListLoading,
     isFiltered,
+    error,
     pagination: {
       currentPage,
       totalPages: safeTotalPages,
