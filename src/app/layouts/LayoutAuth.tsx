@@ -105,6 +105,7 @@ export function AuthShell({
               <img
                 src="/Logo.svg"
                 alt="MerlinNet"
+                loading="lazy"
                 className={cn("h-20 w-auto sm:h-28 md:h-32", logoClassName)}
               />
             )}

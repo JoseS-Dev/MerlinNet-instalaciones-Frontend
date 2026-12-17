@@ -1,5 +1,6 @@
 import { Wifi } from "lucide-react"
 import { EmptyState } from "@/components/ui/EmptyState"
+import { ErrorState } from "@/components/ui/ErrorState"
 import { Pagination } from "@/components/ui/Pagination"
 import type { Installation } from "@/shared/types"
 import { InstallationCard } from "./InstallationCard"
@@ -7,6 +8,10 @@ import { InstallationCard } from "./InstallationCard"
 type InstallationsGridProps = {
   installations: Installation[]
   loading?: boolean
+  /** Mensaje de error de la petición; tiene prioridad sobre el estado vacío. */
+  error?: string | null
+  /** Vuelve a solicitar la lista al servidor. */
+  onRetry?: () => void
   isFiltered: boolean
   onClearFilters: () => void
   onView?: (installation: Installation) => void
@@ -28,6 +33,8 @@ type InstallationsGridProps = {
 export function InstallationsGrid({
   installations,
   loading = false,
+  error,
+  onRetry,
   isFiltered,
   onClearFilters,
   onView,
@@ -51,6 +58,16 @@ export function InstallationsGrid({
           />
         ))}
       </div>
+    )
+  }
+
+  if (error) {
+    return (
+      <ErrorState
+        title="No pudimos cargar las instalaciones"
+        description={error}
+        onRetry={onRetry}
+      />
     )
   }
 

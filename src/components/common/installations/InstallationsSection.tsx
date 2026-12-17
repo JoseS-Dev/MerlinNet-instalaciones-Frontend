@@ -1,4 +1,5 @@
 import type { ReactNode } from "react"
+import { ErrorState } from "@/components/ui/ErrorState"
 import { HeaderView } from "@/components/ui/HeaderView"
 import { ToolbarView } from "@/components/ui/ToolbarView"
 import { STATUS_OPTIONS } from "@/shared/config/common"
@@ -90,6 +91,12 @@ export function InstallationsSection({
               />
             ))}
           </div>
+        ) : source.error ? (
+          <ErrorState
+            title="No pudimos cargar las instalaciones"
+            description={source.error}
+            onRetry={source.reload}
+          />
         ) : emptyContent ? (
           emptyContent
         ) : (

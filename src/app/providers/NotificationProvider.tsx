@@ -14,6 +14,8 @@ const NOTIFICATION_PARAMS = { page: 1, limit: NOTIFICATION_LIMIT };
 interface NotificationsContextType {
     notifications: Notification[];
     isLoading: boolean;
+    /** Mensaje de error si falló la carga de notificaciones. */
+    error: string | null;
     unreadCount: number;
     hasUnread: boolean;
     markAsRead: (notificationId: number) => Promise<boolean>;
@@ -28,7 +30,7 @@ const NotificationsContext = createContext<NotificationsContextType | null>(null
 export function NotificationsProvider({children}: {children: React.ReactNode}){
     const { user } = useAuth();
     const userId = user?.id;
-    const { notifications, loading, refetch, setNotifications } = useNotificationsList(userId, NOTIFICATION_PARAMS);
+    const { notifications, loading, error, refetch, setNotifications } = useNotificationsList(userId, NOTIFICATION_PARAMS);
     const { updateNotification, markAllNotificationsAsRead } = useNotificationMutations();
 
     // Recibe las notificaciones nuevas del socket y las agrega al inicio
@@ -80,6 +82,7 @@ export function NotificationsProvider({children}: {children: React.ReactNode}){
         <NotificationsContext.Provider value={{
             notifications,
             isLoading: loading,
+            error,
             unreadCount,
             hasUnread: unreadCount > 0,
             markAsRead,
