@@ -3,6 +3,7 @@ import { Link, useNavigate } from "react-router-dom"
 import { Plus, UsersRound } from "lucide-react"
 import { TechnicalLayout } from "@/app/layouts/GeneralLayout"
 import { EmptyState } from "@/components/ui/EmptyState"
+import { ErrorState } from "@/components/ui/ErrorState"
 import { Select } from "@/components/ui/Select"
 import { InstallationDetailsModal } from "@/components/common/installations/InstallationDetailsModal"
 import { InstallationsSection } from "@/components/common/installations/InstallationsSection"
@@ -13,7 +14,12 @@ export function TechnicalTeam() {
   const navigate = useNavigate()
   // Cuadrillas a las que pertenece el técnico autenticado
   const [selectedTeamId, setSelectedTeamId] = useState("")
-  const { equipments, isPending: isTeamsLoading } = useMyEquipmentsList({
+  const {
+    equipments,
+    isPending: isTeamsLoading,
+    error: teamsError,
+    refetch: refetchTeams,
+  } = useMyEquipmentsList({
     page: 1,
     limit: 100,
   })
@@ -47,7 +53,13 @@ export function TechnicalTeam() {
             disabled={!hasTeams}
             loading={isTeamsLoading || list.isListLoading}
             emptyContent={
-              !hasTeams ? (
+              teamsError ? (
+                <ErrorState
+                  title="No pudimos cargar tus cuadrillas"
+                  description={teamsError}
+                  onRetry={() => void refetchTeams()}
+                />
+              ) : !hasTeams ? (
                 <EmptyState
                   icon={<UsersRound className="size-12" strokeWidth={1.5} />}
                   title="Aún no perteneces a una cuadrilla"

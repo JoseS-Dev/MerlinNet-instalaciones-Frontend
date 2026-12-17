@@ -3,6 +3,7 @@ import { Link, useNavigate } from "react-router-dom"
 import { Plus, UsersRound, Wifi } from "lucide-react"
 import { TechnicalLayout } from "@/app/layouts/GeneralLayout"
 import { EmptyState } from "@/components/ui/EmptyState"
+import { ErrorState } from "@/components/ui/ErrorState"
 import { HeaderView } from "@/components/ui/HeaderView"
 import { ToolbarView } from "@/components/ui/ToolbarView"
 import { Select } from "@/components/ui/Select"
@@ -26,7 +27,12 @@ export function TechnicalHome() {
   const [month, setMonth] = useState("")
   const [year, setYear] = useState("")
 
-  const { equipments, isPending: isTeamsLoading } = useMyEquipmentsList({
+  const {
+    equipments,
+    isPending: isTeamsLoading,
+    error: teamsError,
+    refetch: refetchTeams,
+  } = useMyEquipmentsList({
     page: 1,
     limit: 100,
   })
@@ -45,7 +51,11 @@ export function TechnicalHome() {
   })
 
   // Métricas del equipo seleccionado (conteos del periodo elegido)
-  const { metricsTechnical } = useMetricsTechnical(activeTeamNumber, {
+  const {
+    metricsTechnical,
+    error: metricsError,
+    refetch: refetchMetrics,
+  } = useMetricsTechnical(activeTeamNumber, {
     month: month ? Number(month) : undefined,
     year: year ? Number(year) : undefined,
   })
@@ -137,11 +147,23 @@ export function TechnicalHome() {
                 />
               ))}
             </div>
+          ) : teamsError ? (
+            <ErrorState
+              title="No pudimos cargar tus cuadrillas"
+              description={teamsError}
+              onRetry={() => void refetchTeams()}
+            />
           ) : !hasTeams ? (
             <EmptyState
               icon={<UsersRound className="size-12" strokeWidth={1.5} />}
               title="Aún no perteneces a una cuadrilla"
               description="Cuando un administrador te asigne a una cuadrilla verás aquí el avance y sus instalaciones."
+            />
+          ) : metricsError && !metricsTechnical ? (
+            <ErrorState
+              title="No pudimos cargar los indicadores"
+              description={metricsError}
+              onRetry={() => void refetchMetrics()}
             />
           ) : (
             <section

@@ -1,3 +1,5 @@
+import type { Installation } from "@/shared/types"
+import { resolveAssetUrl } from "@/shared/lib/function"
 
 export interface ClientStepForm {
   subscriptionPlanId: string
@@ -110,4 +112,119 @@ export interface SelectedMaterial {
  */
 export interface ResolvedAddress extends GeoPoint {
   address?: AddressStepForm
+}
+
+/** Devuelve `undefined` para los textos vacíos, para no enviarlos al backend. */
+export function optionalText(value: string) {
+  const trimmed = value.trim()
+  return trimmed ? trimmed : undefined
+}
+
+/** Valor para un `<input type="date">` a partir de una fecha ISO. */
+export function toDateInputValue(value?: string | null) {
+  if (!value) return ""
+
+  // Se corta la fecha en UTC para no desplazarla de día por la zona horaria
+  const match = /^(\d{4}-\d{2}-\d{2})/.exec(value)
+  return match?.[1] ?? ""
+}
+
+/** Nombre legible de una foto guardada a partir de su ruta. */
+export function archiveName(url: string) {
+  const clean = url.split("?")[0] ?? ""
+  return clean.split("/").pop() || "Foto NAP"
+}
+
+/** Datos del cliente precargados desde una instalación existente. */
+export function initialForm(installation?: Installation | null): ClientStepForm {
+  if (!installation) return EMPTY_FORM
+
+  return {
+    subscriptionPlanId: installation.subscriptionPlanId
+      ? String(installation.subscriptionPlanId)
+      : "",
+    teamId: String(installation.teamId),
+    nameClient: installation.nameClient,
+    identificationClient: installation.identificationClient,
+    dateOfBirth: toDateInputValue(installation.dateOfBirth),
+    mainPhoneNumber: installation.mainPhoneNumber,
+    secondaryPhoneNumber: installation.secondaryPhoneNumber ?? "",
+    emailClient: installation.emailClient,
+  }
+}
+
+/** Dirección precargada desde una instalación existente. */
+export function initialAddress(installation?: Installation | null): AddressStepForm {
+  if (!installation?.address) return EMPTY_ADDRESS
+
+  return {
+    urbanization: installation.address.urbanization ?? "",
+    street: installation.address.street ?? "",
+    houseNumber: installation.address.houseNumber ?? "",
+    addressComplete: installation.address.addressComplete,
+  }
+}
+
+/** Datos técnicos precargados desde una instalación existente. */
+export function initialTechnical(installation?: Installation | null): TechnicalStepForm {
+  if (!installation) return EMPTY_TECHNICAL
+
+  const data = installation.technicalData
+
+  return {
+    typeOfInstallation: installation.typeOfInstallation,
+    dateOfInstallation: toDateInputValue(installation.dateOfInstallation),
+    feederType: data?.feederType ?? "",
+    bufferType: data?.bufferType ?? "",
+    napCode: data?.napCode ?? "",
+    napPort: data?.napPort ?? "",
+    napValue: data?.napValue ?? "",
+    onuSerial: data?.onuSerial ?? "",
+    receiverValue: data?.receiverValue ?? "",
+    dropStart:
+      data?.dropStart !== undefined && data?.dropStart !== null
+        ? String(data.dropStart)
+        : "",
+    dropEnd:
+      data?.dropEnd !== undefined && data?.dropEnd !== null
+        ? String(data.dropEnd)
+        : "",
+  }
+}
+
+/** Coordenadas precargadas desde una instalación existente. */
+export function initialLocation(installation?: Installation | null): GeoPoint | null {
+  if (!installation?.geolocationLatitude || !installation?.geolocationLongitude) {
+    return null
+  }
+
+  const latitude = Number(installation.geolocationLatitude)
+  const longitude = Number(installation.geolocationLongitude)
+
+  if (!Number.isFinite(latitude) || !Number.isFinite(longitude)) return null
+
+  return { latitude, longitude }
+}
+
+/** Fotos de la NAP que ya están guardadas en el backend. */
+export function initialNapPhotos(installation?: Installation | null): NapPhoto[] {
+  const urls = installation?.technicalData?.urlsArchives ?? []
+
+  return urls.filter(Boolean).map((url) => ({
+    previewUrl: resolveAssetUrl(url),
+    name: archiveName(url),
+    existingUrl: url,
+  }))
+}
+
+/** Materiales ya usados en la instalación. */
+export function initialMaterials(installation?: Installation | null): SelectedMaterial[] {
+  const items = installation?.installationMaterials ?? []
+
+  return items.map((item) => ({
+    materialId: item.materialId,
+    name: item.material?.name ?? `Material ${item.materialId}`,
+    unit: item.material?.unit ?? "",
+    quantity: item.quantity,
+  }))
 }

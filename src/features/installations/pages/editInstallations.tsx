@@ -1,9 +1,8 @@
-import { Wifi } from "lucide-react"
 import { useNavigate, useParams } from "react-router-dom"
 import { useAuth } from "@/app/providers/AuthProvider"
 import { Loader } from "@/components/common/Loader"
 import { Button } from "@/components/ui/Button"
-import { EmptyState } from "@/components/ui/EmptyState"
+import { ErrorState } from "@/components/ui/ErrorState"
 import { InstallationWizardLayout } from "@/features/installations/components/InstallationWizardLayout"
 import { useInstallationWizard } from "@/features/installations/hooks/useInstallationWizard"
 import { useInstallationDetail } from "@/shared/hooks/installation/useInstallation"
@@ -30,14 +29,21 @@ export function EditInstallations() {
   const installationId = Number(id)
   const isValidId = Number.isInteger(installationId) && installationId > 0
 
-  const { installation, loading } = useInstallationDetail(
+  const { installation, loading, error, refetch } = useInstallationDetail(
     installationId,
     isValidId,
   )
 
   if (isValidId && loading) return <Loader />
 
-  if (!installation) return <InstallationLoadError />
+  if (!installation) {
+    return (
+      <InstallationLoadError
+        description={error ?? undefined}
+        onRetry={isValidId ? () => void refetch() : undefined}
+      />
+    )
+  }
 
   return (
     <EditInstallationWizard
@@ -74,16 +80,25 @@ function EditInstallationWizard({ installation }: { installation: Installation }
 }
 
 /** Mensaje cuando la instalación no existe o no se puede consultar. */
-function InstallationLoadError() {
+function InstallationLoadError({
+  description,
+  onRetry,
+}: {
+  description?: string
+  onRetry?: () => void
+}) {
   const navigate = useNavigate()
   const listPath = useInstallationListPath()
 
   return (
     <main className="flex min-h-screen items-center justify-center bg-merlin-bg px-4 py-10">
-      <EmptyState
-        icon={<Wifi className="size-12" strokeWidth={1.5} />}
+      <ErrorState
         title="No pudimos cargar la instalación"
-        description="Es posible que ya no exista o que no tengas permisos para verla."
+        description={
+          description ??
+          "Es posible que ya no exista o que no tengas permisos para verla."
+        }
+        onRetry={onRetry}
         action={
           <Button onClick={() => navigate(listPath)}>Volver al listado</Button>
         }
