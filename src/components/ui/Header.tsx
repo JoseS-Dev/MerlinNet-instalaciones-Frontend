@@ -31,6 +31,7 @@ export function Header() {
             focus-visible:ring-merlin-accent focus-visible:ring-offset-4 focus-visible:ring-offset-merlin-surface"
           >
             <img
+              loading="lazy"
               src="/Logo.svg"
               alt=""
               className="h-12 w-auto sm:h-14 brightness-0 invert"

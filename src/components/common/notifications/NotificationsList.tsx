@@ -1,5 +1,6 @@
 import { BellOff } from "lucide-react"
 import { EmptyState } from "@/components/ui/EmptyState"
+import { ErrorState } from "@/components/ui/ErrorState"
 import { Pagination } from "@/components/ui/Pagination"
 import { NotificationCard } from "./NotificationCard"
 import type { Notification } from "@/shared/types"
@@ -9,6 +10,10 @@ type NotificationsListProps = {
   total: number
   onMarkAsRead: (id: number) => void
   loading?: boolean
+  /** Mensaje de error de la petición; tiene prioridad sobre el estado vacío. */
+  error?: string | null
+  /** Vuelve a solicitar las notificaciones al servidor. */
+  onRetry?: () => void
   pagination: {
     currentPage: number
     totalPages: number
@@ -26,6 +31,8 @@ export function NotificationsList({
   total,
   onMarkAsRead,
   loading = false,
+  error,
+  onRetry,
   pagination,
 }: NotificationsListProps) {
   return (
@@ -40,6 +47,12 @@ export function NotificationsList({
             />
           ))}
         </div>
+      ) : error ? (
+        <ErrorState
+          title="No pudimos cargar las notificaciones"
+          description={error}
+          onRetry={onRetry}
+        />
       ) : notifications.length > 0 ? (
         <div className="flex flex-col gap-3">
           {notifications.map((notification) => (
@@ -58,7 +71,7 @@ export function NotificationsList({
         />
       )}
 
-      {!loading && (
+      {!loading && !error && (
         <Pagination
           currentPage={pagination.currentPage}
           totalPages={pagination.totalPages}

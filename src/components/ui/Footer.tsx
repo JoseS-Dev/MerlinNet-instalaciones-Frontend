@@ -24,6 +24,7 @@ export function Footer() {
               <img
                 src="/Logo.svg"
                 alt="Merlin Net"
+                loading="lazy"
                 className="h-12 w-auto sm:h-14"
                 loading="lazy"
               />

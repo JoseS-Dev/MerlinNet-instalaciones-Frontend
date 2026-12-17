@@ -13,8 +13,15 @@ const NOTIFICATIONS_PAGE_SIZE = 5
  * global para que el contador del header y la lista siempre estén sincronizados.
  */
 export function NotificationsView() {
-  const { notifications, isLoading, unreadCount, markAsRead, markAllAsRead } =
-    useNotificationsContext()
+  const {
+    notifications,
+    isLoading,
+    error,
+    refresh,
+    unreadCount,
+    markAsRead,
+    markAllAsRead,
+  } = useNotificationsContext()
 
   const [isMarkingAll, setIsMarkingAll] = useState(false)
 
@@ -56,6 +63,8 @@ export function NotificationsView() {
         total={notifications.length}
         onMarkAsRead={markAsRead}
         loading={showSkeleton}
+        error={error}
+        onRetry={() => void refresh()}
         pagination={{
           currentPage: page,
           totalPages,
