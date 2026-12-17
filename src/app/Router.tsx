@@ -1,7 +1,17 @@
 import { lazy, Suspense } from "react";
+import type { SeoMeta, SeoRouteNode } from "@/shared/seo/seo";
 import { UserRole } from "@/shared/config/enum";
 import { ProtectedRoute } from "./ProtectedRoute";
 import { Loader } from "@/components/common/Loader";
+
+export type AppRouteMeta = SeoMeta;
+
+export interface AppRouteConfig
+    extends Omit<SeoRouteNode, "meta" | "children"> {
+    element: React.ReactNode;
+    meta?: AppRouteMeta;
+    children?: AppRouteConfig[];
+}
 
 const withSuspense = (element: React.ReactNode) => (
     <Suspense fallback={<Loader />}>{element}</Suspense>
@@ -44,34 +54,123 @@ const NewInstallations = lazy(() => import("@/features/installations/pages").the
 const EditInstallations = lazy(() => import("@/features/installations/pages").then(m => ({ default: m.EditInstallations })));
 
 // Rutas de la web
-export const routesConfig = [
-    {path: "/", element: withSuspense(<Landing />)},
-    {path: "/terminos", element: withSuspense(<Legal slug="terminos-y-condiciones"/>)},
-    {path: "/politicas", element: withSuspense(<Legal slug="politicas-de-privacidad"/>)},
+export const routesConfig: AppRouteConfig[] = [
+    {
+        path: "/",
+        element: withSuspense(<Landing />),
+        meta: {
+            title: "MerlinNet - Instalaciones",
+            description: "Gestión y servicios de instalación profesional con MerlinNet.",
+        },
+    },
+    {
+        path: "/terminos",
+        element: withSuspense(<Legal slug="terminos-y-condiciones"/>),
+        meta: {
+            title: "Términos y Condiciones | MerlinNet",
+            description: "Términos y condiciones de uso de MerlinNet.",
+        },
+    },
+    {
+        path: "/politicas",
+        element: withSuspense(<Legal slug="politicas-de-privacidad"/>),
+        meta: {
+            title: "Política de Privacidad | MerlinNet",
+            description: "Política de privacidad y protección de datos de MerlinNet.",
+        },
+    },
 
-    {path: "/login", element: withSuspense(<Login />)},
-    {path: "/registro", element: withSuspense(<Register />)},
+    {
+        path: "/login",
+        element: withSuspense(<Login />),
+        meta: { title: "Iniciar sesión | MerlinNet", noindex: true },
+    },
+    {
+        path: "/registro",
+        element: withSuspense(<Register />),
+        meta: { title: "Crear cuenta | MerlinNet", noindex: true },
+    },
     // Enlace de invitación: el código llega en la URL y valida solo
-    {path: "/validar-invitacion", element: withSuspense(<Register />)},
-    {path: "/verificar-cuenta", element: withSuspense(<Verify />)},
-    {path: "/cambiar-contraseña", element: withSuspense(<Change />)},
-    {path: "/recuperar-contraseña", element: withSuspense(<Forgot />)},
+    {
+        path: "/validar-invitacion",
+        element: withSuspense(<Register />),
+        meta: { title: "Validar invitación | MerlinNet", noindex: true },
+    },
+    {
+        path: "/verificar-cuenta",
+        element: withSuspense(<Verify />),
+        meta: { title: "Verificar cuenta | MerlinNet", noindex: true },
+    },
+    {
+        path: "/cambiar-contraseña",
+        element: withSuspense(<Change />),
+        meta: { title: "Cambiar contraseña | MerlinNet", noindex: true },
+    },
+    {
+        path: "/recuperar-contraseña",
+        element: withSuspense(<Forgot />),
+        meta: { title: "Recuperar contraseña | MerlinNet", noindex: true },
+    },
 
     // Vistas del panel de administración
     {
         element: <ProtectedRoute allowedRoles={[UserRole.Administrador]}/>,
         children: [
-            {path: "/admin/inicio", element: withSuspense(<AdminHome />)},
-            {path: "/admin/materiales", element: withSuspense(<AdminMaterial />)},
-            {path: "/admin/instalaciones", element: withSuspense(<AdminInstallations />)},
-            {path: "/admin/invitaciones", element: withSuspense(<AdminInvitation />)},
-            {path: "/admin/perfil", element: withSuspense(<AdminProfile />)},
-            {path: "/admin/suscripciones", element: withSuspense(<AdminSubscription />)},
-            {path: "/admin/equipos", element: withSuspense(<AdminTeam />)},
-            {path: "/admin/usuarios", element: withSuspense(<AdminUsers />)},
-            {path: "/admin/notificaciones", element: withSuspense(<AdminNotifications />)},
-            {path: "/admin/instalaciones/nueva", element: withSuspense(<NewInstallations />)},
-            {path: "/admin/instalaciones/editar/:id", element: withSuspense(<EditInstallations />)},
+            {
+                path: "/admin/inicio",
+                element: withSuspense(<AdminHome />),
+                meta: { title: "Inicio Admin | MerlinNet", noindex: true },
+            },
+            {
+                path: "/admin/materiales",
+                element: withSuspense(<AdminMaterial />),
+                meta: { title: "Materiales | MerlinNet", noindex: true },
+            },
+            {
+                path: "/admin/instalaciones",
+                element: withSuspense(<AdminInstallations />),
+                meta: { title: "Instalaciones | MerlinNet", noindex: true },
+            },
+            {
+                path: "/admin/invitaciones",
+                element: withSuspense(<AdminInvitation />),
+                meta: { title: "Invitaciones | MerlinNet", noindex: true },
+            },
+            {
+                path: "/admin/perfil",
+                element: withSuspense(<AdminProfile />),
+                meta: { title: "Perfil | MerlinNet", noindex: true },
+            },
+            {
+                path: "/admin/suscripciones",
+                element: withSuspense(<AdminSubscription />),
+                meta: { title: "Suscripciones | MerlinNet", noindex: true },
+            },
+            {
+                path: "/admin/equipos",
+                element: withSuspense(<AdminTeam />),
+                meta: { title: "Equipos | MerlinNet", noindex: true },
+            },
+            {
+                path: "/admin/usuarios",
+                element: withSuspense(<AdminUsers />),
+                meta: { title: "Usuarios | MerlinNet", noindex: true },
+            },
+            {
+                path: "/admin/notificaciones",
+                element: withSuspense(<AdminNotifications />),
+                meta: { title: "Notificaciones | MerlinNet", noindex: true },
+            },
+            {
+                path: "/admin/instalaciones/nueva",
+                element: withSuspense(<NewInstallations />),
+                meta: { title: "Nueva instalación | MerlinNet", noindex: true },
+            },
+            {
+                path: "/admin/instalaciones/editar/:id",
+                element: withSuspense(<EditInstallations />),
+                meta: { title: "Editar instalación | MerlinNet", noindex: true },
+            },
         ]
     },
 
@@ -79,15 +178,47 @@ export const routesConfig = [
     {
         element: <ProtectedRoute allowedRoles={[UserRole.Usuario]}/>,
         children: [
-            {path: "/technical/inicio", element: withSuspense(<TechnicalHome />)},
-            {path: "/technical/perfil", element: withSuspense(<TechnicalProfile />)},
-            {path: "/technical/instalaciones/nueva", element: withSuspense(<NewInstallations />)},
-            {path: "/technical/instalaciones/editar/:id", element: withSuspense(<EditInstallations />)},
-            {path: "/technical/notificaciones", element: withSuspense(<TechnicalNotifications />)},
-            {path: "/technical/instalaciones", element: withSuspense(<TechnicalInstallation />)},
-            {path: "/technical/equipos", element: withSuspense(<TechnicalTeam />)},
+            {
+                path: "/technical/inicio",
+                element: withSuspense(<TechnicalHome />),
+                meta: { title: "Inicio Técnico | MerlinNet", noindex: true },
+            },
+            {
+                path: "/technical/perfil",
+                element: withSuspense(<TechnicalProfile />),
+                meta: { title: "Perfil Técnico | MerlinNet", noindex: true },
+            },
+            {
+                path: "/technical/instalaciones/nueva",
+                element: withSuspense(<NewInstallations />),
+                meta: { title: "Nueva instalación | MerlinNet", noindex: true },
+            },
+            {
+                path: "/technical/instalaciones/editar/:id",
+                element: withSuspense(<EditInstallations />),
+                meta: { title: "Editar instalación | MerlinNet", noindex: true },
+            },
+            {
+                path: "/technical/notificaciones",
+                element: withSuspense(<TechnicalNotifications />),
+                meta: { title: "Notificaciones | MerlinNet", noindex: true },
+            },
+            {
+                path: "/technical/instalaciones",
+                element: withSuspense(<TechnicalInstallation />),
+                meta: { title: "Mis instalaciones | MerlinNet", noindex: true },
+            },
+            {
+                path: "/technical/equipos",
+                element: withSuspense(<TechnicalTeam />),
+                meta: { title: "Equipos | MerlinNet", noindex: true },
+            },
         ]
     },
 
-    {path: "*", element: withSuspense(<NotFound />)},
+    {
+        path: "*",
+        element: withSuspense(<NotFound />),
+        meta: { title: "Página no encontrada | MerlinNet", noindex: true },
+    },
 ];

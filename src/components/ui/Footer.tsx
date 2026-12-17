@@ -26,7 +26,6 @@ export function Footer() {
                 alt="Merlin Net"
                 loading="lazy"
                 className="h-12 w-auto sm:h-14"
-                loading="lazy"
               />
 
               <p className="font-serif text-lg italic text-merlin-ink sm:text-xl">
