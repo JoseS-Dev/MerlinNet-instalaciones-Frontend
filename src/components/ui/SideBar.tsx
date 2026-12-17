@@ -187,6 +187,7 @@ export function SideBar({ role }: SideBarProps) {
             focus-visible:ring-offset-2 focus-visible:ring-offset-merlin-ink"
           >
             <img
+              loading="lazy"
               src="/Logo.svg"
               alt=""
               className="h-9 w-auto brightness-0 invert"
@@ -290,6 +291,7 @@ export function SideBar({ role }: SideBarProps) {
             focus-visible:ring-offset-2 focus-visible:ring-offset-merlin-ink"
           >
             <img
+              loading="lazy"
               src="/Logo.svg"
               alt=""
               className={cn(

@@ -1,5 +1,6 @@
 import { Package } from "lucide-react"
 import { EmptyState } from "@/components/ui/EmptyState"
+import { ErrorState } from "@/components/ui/ErrorState"
 import { Pagination } from "@/components/ui/Pagination"
 import type { Material } from "@/shared/types"
 import { MaterialCard } from "./MaterialCard"
@@ -7,6 +8,10 @@ import { MaterialCard } from "./MaterialCard"
 type MaterialsGridProps = {
   materials: Material[]
   loading?: boolean
+  /** Mensaje de error de la petición; tiene prioridad sobre el estado vacío. */
+  error?: string | null
+  /** Vuelve a solicitar la lista al servidor. */
+  onRetry?: () => void
   isFiltered: boolean
   onClearFilters: () => void
   onEdit?: (material: Material) => void
@@ -23,6 +28,8 @@ type MaterialsGridProps = {
 export function MaterialsGrid({
   materials,
   loading = false,
+  error,
+  onRetry,
   isFiltered,
   onClearFilters,
   onEdit,
@@ -42,6 +49,16 @@ export function MaterialsGrid({
           />
         ))}
       </div>
+    )
+  }
+
+  if (error) {
+    return (
+      <ErrorState
+        title="No pudimos cargar los materiales"
+        description={error}
+        onRetry={onRetry}
+      />
     )
   }
 

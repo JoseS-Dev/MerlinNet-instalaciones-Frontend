@@ -1,6 +1,7 @@
 import { Users } from "lucide-react"
 import { Button } from "@/components/ui/Button"
 import { EmptyState } from "@/components/ui/EmptyState"
+import { ErrorState } from "@/components/ui/ErrorState"
 import { Pagination } from "@/components/ui/Pagination"
 import { UserCard } from "./UserCard"
 import type { User } from "@/shared/types"
@@ -10,6 +11,10 @@ type UsersGridProps = {
   isFiltered: boolean
   onClearFilters: () => void
   loading?: boolean
+  /** Mensaje de error de la petición; tiene prioridad sobre el estado vacío. */
+  error?: string | null
+  /** Vuelve a solicitar la lista al servidor. */
+  onRetry?: () => void
   pagination: {
     currentPage: number
     totalPages: number
@@ -28,6 +33,8 @@ export function UsersGrid({
   isFiltered,
   onClearFilters,
   loading = false,
+  error,
+  onRetry,
   pagination,
 }: UsersGridProps) {
   if (loading) {
@@ -44,6 +51,16 @@ export function UsersGrid({
           />
         ))}
       </div>
+    )
+  }
+
+  if (error) {
+    return (
+      <ErrorState
+        title="No pudimos cargar los usuarios"
+        description={error}
+        onRetry={onRetry}
+      />
     )
   }
 

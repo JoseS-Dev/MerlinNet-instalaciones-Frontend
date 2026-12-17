@@ -1,5 +1,6 @@
 import { UsersRound } from "lucide-react"
 import { EmptyState } from "@/components/ui/EmptyState"
+import { ErrorState } from "@/components/ui/ErrorState"
 import { Pagination } from "@/components/ui/Pagination"
 import type { Equipment } from "@/shared/types"
 import { TeamCard } from "./TeamCard"
@@ -7,6 +8,10 @@ import { TeamCard } from "./TeamCard"
 type TeamsGridProps = {
   teams: Equipment[]
   loading?: boolean
+  /** Mensaje de error de la petición; tiene prioridad sobre el estado vacío. */
+  error?: string | null
+  /** Vuelve a solicitar la lista al servidor. */
+  onRetry?: () => void
   isFiltered: boolean
   onClearFilters: () => void
   onView?: (team: Equipment) => void
@@ -25,6 +30,8 @@ type TeamsGridProps = {
 export function TeamsGrid({
   teams,
   loading = false,
+  error,
+  onRetry,
   isFiltered,
   onClearFilters,
   onView,
@@ -46,6 +53,16 @@ export function TeamsGrid({
           />
         ))}
       </div>
+    )
+  }
+
+  if (error) {
+    return (
+      <ErrorState
+        title="No pudimos cargar las cuadrillas"
+        description={error}
+        onRetry={onRetry}
+      />
     )
   }
 

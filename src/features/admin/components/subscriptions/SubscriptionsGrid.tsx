@@ -1,6 +1,7 @@
 import { Wifi } from "lucide-react"
 import { Button } from "@/components/ui/Button"
 import { EmptyState } from "@/components/ui/EmptyState"
+import { ErrorState } from "@/components/ui/ErrorState"
 import { Pagination } from "@/components/ui/Pagination"
 import { SubscriptionCard } from "./SubscriptionCard"
 import type { Subscription } from "@/shared/types"
@@ -8,6 +9,10 @@ import type { Subscription } from "@/shared/types"
 type SubscriptionsGridProps = {
   subscriptions: Subscription[]
   loading?: boolean
+  /** Mensaje de error de la petición; tiene prioridad sobre el estado vacío. */
+  error?: string | null
+  /** Vuelve a solicitar la lista al servidor. */
+  onRetry?: () => void
   isFiltered: boolean
   onClearFilters: () => void
   onEdit?: (subscription: Subscription) => void
@@ -25,6 +30,8 @@ type SubscriptionsGridProps = {
 export function SubscriptionsGrid({
   subscriptions,
   loading = false,
+  error,
+  onRetry,
   isFiltered,
   onClearFilters,
   onEdit,
@@ -45,6 +52,16 @@ export function SubscriptionsGrid({
           />
         ))}
       </div>
+    )
+  }
+
+  if (error) {
+    return (
+      <ErrorState
+        title="No pudimos cargar los planes"
+        description={error}
+        onRetry={onRetry}
+      />
     )
   }
 

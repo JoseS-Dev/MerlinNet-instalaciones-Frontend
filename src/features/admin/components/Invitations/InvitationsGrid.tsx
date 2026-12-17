@@ -1,6 +1,7 @@
 import { Inbox } from "lucide-react"
 import { Button } from "@/components/ui/Button"
 import { EmptyState } from "@/components/ui/EmptyState"
+import { ErrorState } from "@/components/ui/ErrorState"
 import { Pagination } from "@/components/ui/Pagination"
 import { InvitationCard } from "./InvitationCard"
 import type { Invitation } from "@/shared/types"
@@ -11,6 +12,10 @@ type InvitationsGridProps = {
   onClearFilters: () => void
   onRevoke?: (invitation: Invitation) => void
   loading?: boolean
+  /** Mensaje de error de la petición; tiene prioridad sobre el estado vacío. */
+  error?: string | null
+  /** Vuelve a solicitar la lista al servidor. */
+  onRetry?: () => void
   pagination: {
     currentPage: number
     totalPages: number
@@ -27,6 +32,8 @@ export function InvitationsGrid({
   onClearFilters,
   onRevoke,
   loading = false,
+  error,
+  onRetry,
   pagination,
 }: InvitationsGridProps) {
   if (loading) {
@@ -40,6 +47,16 @@ export function InvitationsGrid({
           />
         ))}
       </div>
+    )
+  }
+
+  if (error) {
+    return (
+      <ErrorState
+        title="No pudimos cargar las invitaciones"
+        description={error}
+        onRetry={onRetry}
+      />
     )
   }
 
