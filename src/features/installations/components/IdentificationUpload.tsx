@@ -68,6 +68,7 @@ export function IdentificationUpload({
           bg-merlin-bg aspect-4/3 lg:aspect-auto lg:min-h-28 lg:flex-1"
         >
           <img
+            loading="lazy"
             src={previewUrl}
             alt={
               file

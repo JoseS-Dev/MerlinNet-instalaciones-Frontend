@@ -145,6 +145,7 @@ export function ArchivesStep({ wizard }: ArchivesStepProps) {
                 border border-merlin-line bg-merlin-bg"
               >
                 <img
+                  loading="lazy"
                   src={photo.previewUrl}
                   alt={`Foto ${index + 1} de la NAP`}
                   className="size-full object-cover"

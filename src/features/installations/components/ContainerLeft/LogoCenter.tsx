@@ -29,6 +29,7 @@ export function LogoCenter(){
             bg-transparent p-10 transition-transform duration-500 hover:scale-105"
             >
               <img
+                loading="lazy"
                 src="/Logo.svg"
                 alt="MerlinNet"
                 draggable={false}
