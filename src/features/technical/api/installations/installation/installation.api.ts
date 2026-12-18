@@ -44,6 +44,22 @@ export class InstallationService {
         })
     }
 
+    // Método para descargar todos los archivos de las naps de una instalación
+    downloadInstallationNaps(id: number): Promise<Response> {
+        return fetchWithToken(`/installation/${id}/naps/download`, {
+            method: "GET",
+            credentials: "include",
+        })
+    }
+
+    // Método para descargar una nap por su posición en `urlsArchives`
+    downloadInstallationNap(id: number, index: number): Promise<Response> {
+        return fetchWithToken(`/installation/${id}/naps/${index}`, {
+            method: "GET",
+            credentials: "include",
+        })
+    }
+
     // Método para eliminar una instalación por su ID
     deleteInstallation(id: number) {
         return crud.remove(id)

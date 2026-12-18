@@ -2,6 +2,8 @@ import { useCallback } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { InstallationService } from "@/features/technical/api/installations/installation/installation.api";
 import { getQueryErrorMessage } from "@/shared/lib/query";
+import { metricKeys } from "@/shared/hooks/useMetric";
+import { saveResponseAsFile } from "@/shared/lib/download";
 import type {
   Installation,
   PaginationParams,
@@ -130,8 +132,11 @@ export function useInstallationDetailFetcher() {
 export function useInstallationMutations() {
   const queryClient = useQueryClient();
 
-  const invalidateList = () =>
-    queryClient.invalidateQueries({ queryKey: installationKeys.all });
+  // Las métricas del dashboard también dependen de las instalaciones
+  const invalidateList = () => {
+    void queryClient.invalidateQueries({ queryKey: installationKeys.all });
+    void queryClient.invalidateQueries({ queryKey: metricKeys.all });
+  };
 
   const createMutation = useMutation({
     mutationFn: (data: FormData) =>
@@ -148,6 +153,32 @@ export function useInstallationMutations() {
       if (res.success) invalidateList();
     },
   });
+
+  // Descargas: el servicio devuelve un `Response` binario que se guarda en el navegador
+  const downloadNapsMutation = useMutation({
+    mutationFn: async ({ id }: { id: number }) => {
+      const response = await installationService.downloadInstallationNaps(id)
+      await saveResponseAsFile(response, `instalacion_${id}_naps.zip`)
+    },
+  })
+
+  const downloadNapMutation = useMutation({
+    mutationFn: async ({
+      id,
+      index,
+      fileName,
+    }: {
+      id: number
+      index: number
+      fileName: string
+    }) => {
+      const response = await installationService.downloadInstallationNap(
+        id,
+        index,
+      )
+      await saveResponseAsFile(response, fileName)
+    },
+  })
 
   const updateStatusMutation = useMutation({
     mutationFn: ({ id, status }: { id: number; status: InstallationStatus }) =>
@@ -170,6 +201,7 @@ export function useInstallationMutations() {
     updateStatusMutation.isPending ||
     deleteMutation.isPending;
 
+
   const mutationError =
     createMutation.error ||
     updateMutation.error ||
@@ -184,6 +216,15 @@ export function useInstallationMutations() {
     createInstallation: createMutation.mutateAsync,
     updateInstallation: (id: number, data: FormData) =>
       updateMutation.mutateAsync({ id, data }),
+    downloadInstallationNap: (id: number, index: number, fileName: string) =>
+      downloadNapMutation.mutateAsync({ id, index, fileName }),
+    downloadInstallationNaps: (id: number) =>
+      downloadNapsMutation.mutateAsync({ id }),
+    /** Posición de la NAP que se está descargando (null si no hay ninguna). */
+    downloadingNapIndex: downloadNapMutation.isPending
+      ? (downloadNapMutation.variables?.index ?? null)
+      : null,
+    downloadingAllNaps: downloadNapsMutation.isPending,
     updateInstallationStatus: (id: number, status: InstallationStatus) =>
       updateStatusMutation.mutateAsync({ id, status }),
     deleteInstallation: deleteMutation.mutateAsync,

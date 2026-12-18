@@ -15,7 +15,7 @@ export interface MetricResponseAdmin {
         };
     }>;
     newUsersThree: User[];
-    newInstallationThree: Installation[];
+    newInstallationsThree: Installation[];
     totalInstallationsInstalled: number;
     totalInstallationsNotInstalled: number;
 }

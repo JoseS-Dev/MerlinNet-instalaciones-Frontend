@@ -47,7 +47,7 @@ function RecentInstallations({ installations }: { installations: Installation[] 
 
       <ul className="flex flex-col gap-4 divide-y divide-merlin-line">
         {installations.map((installation) => (
-          <li key={installation.id}>
+          <li key={installation.id} className="p-4">
             <Link
               to={`/admin/instalaciones/editar/${installation.id}`}
               className="group flex flex-col gap-2 py-3 transition-colors duration-200
