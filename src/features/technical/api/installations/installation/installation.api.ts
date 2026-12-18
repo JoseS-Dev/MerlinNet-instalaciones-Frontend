@@ -1,7 +1,7 @@
 import { fetchWithToken } from "@/shared/lib/function";
 import { createCrudService } from "@/shared/lib/factory";
 import { buildQuery } from "@/shared/config/common";
-import type { PaginationParams, Installation } from "@/shared/types"
+import type { PaginationParams, Installation, ApiResponse } from "@/shared/types"
 import { InstallationStatus } from "@/shared/config/enum";
 
 // Servicio para consumir el modulo de instalaciones
@@ -19,7 +19,11 @@ export class InstallationService {
     }
 
     // Método para obtener todas las instalaciones de un equipo por su ID
-    getAllInstallationsByEquipmentId(equipmentId: number, params?: PaginationParams, signal?: AbortSignal) {
+    getAllInstallationsByEquipmentId(
+        equipmentId: number,
+        params?: PaginationParams,
+        signal?: AbortSignal,
+    ): Promise<ApiResponse<Installation[]>> {
         return fetchWithToken(`/installation/team/${equipmentId}${buildQuery(params)}`, {
             method: "GET",
             signal,

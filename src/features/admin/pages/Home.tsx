@@ -6,7 +6,9 @@ import { HeaderView } from "@/components/ui/HeaderView"
 import { ToolbarView } from "@/components/ui/ToolbarView"
 import { Select } from "@/components/ui/Select"
 import { useEquipmentsList } from "@/shared/hooks/useEquipment"
+import { useAllInstallationsByEquipment } from "@/shared/hooks/installation/useInstallation"
 import { useMetricsAdmin } from "@/shared/hooks/useMetric"
+import { ExcelDownloadButton } from "@/shared/brand/Excel/ExcelDowloadButton"
 import { MetricStat } from "@/components/common/metrics/MetricStat"
 import { MetricsPanel } from "@/components/common/metrics/MetricsPanel"
 import { RecentLists } from "@/components/common/metrics/RecentLists"
@@ -17,6 +19,7 @@ import { MONTHS, YEARS } from "@/shared/config/common"
 export function AdminHome() {
   const [month, setMonth] = useState("")
   const [year, setYear] = useState("")
+  const [teamId, setTeamId] = useState("")
 
   const {
     metricsAdmin,
@@ -28,6 +31,13 @@ export function AdminHome() {
     year: year ? Number(year) : undefined,
   })
   const { equipments } = useEquipmentsList({ page: 1, limit: 100 })
+
+  // Instalaciones de la cuadrilla elegida para exportar a Excel
+  const { installations: teamInstallations, loading: isLoadingTeamInstallations } =
+    useAllInstallationsByEquipment(
+      teamId ? Number(teamId) : undefined,
+      Boolean(teamId),
+    )
 
   // El backend agrupa por `teamId`; se cruza con la lista de cuadrillas para
   // mostrar el nombre de cada equipo
@@ -43,6 +53,29 @@ export function AdminHome() {
       }))
       .sort((a, b) => b.count - a.count)
   }, [metricsAdmin, equipments])
+
+  const teamOptions = useMemo(
+    () =>
+      equipments.map((team) => ({
+        value: String(team.id),
+        label: team.nameTeam,
+      })),
+    [equipments],
+  )
+
+  // La exportación respeta el periodo elegido en el panel (mismo `createdAt`
+  // que usan las métricas del backend)
+  const exportInstallations = useMemo(() => {
+    if (!month && !year) return teamInstallations
+
+    return teamInstallations.filter((installation) => {
+      const date = new Date(installation.createdAt)
+      if (Number.isNaN(date.getTime())) return false
+      if (month && date.getMonth() + 1 !== Number(month)) return false
+      if (year && date.getFullYear() !== Number(year)) return false
+      return true
+    })
+  }, [teamInstallations, month, year])
 
   const totalInstallations = metricsAdmin?.totalInstallations ?? 0
   const totalUsers = metricsAdmin?.totalUsers ?? 0
@@ -103,22 +136,40 @@ export function AdminHome() {
                       className="bg-merlin-surface"
                     />
                   </div>
+
+                  <div className="md:w-62">
+                    <Select
+                      aria-label="Seleccionar cuadrilla para exportar a Excel"
+                      value={teamId}
+                      onChange={(event) => setTeamId(event.target.value)}
+                      placeholder="Seleccionar cuadrilla"
+                      options={teamOptions}
+                      className="bg-merlin-surface"
+                    />
+                  </div>
                 </>
               }
               actions={
-                hasFilter ? (
-                  <button
-                    type="button"
-                    onClick={clearFilters}
-                    className="h-12 shrink-0 cursor-pointer rounded-merlin border
-                    border-merlin-line bg-merlin-surface px-4 text-sm font-medium
-                    text-merlin-ink transition-colors duration-200 hover:border-merlin-accent
-                    hover:text-merlin-accent focus-visible:outline-2 focus-visible:outline-offset-2
-                    focus-visible:outline-merlin-accent"
-                  >
-                    Quitar filtro
-                  </button>
-                ) : undefined
+                <>
+                  <ExcelDownloadButton
+                    data={exportInstallations}
+                    isLoading={isLoadingTeamInstallations}
+                  />
+
+                  {hasFilter && (
+                    <button
+                      type="button"
+                      onClick={clearFilters}
+                      className="h-12 shrink-0 cursor-pointer rounded-merlin border
+                      border-merlin-line bg-merlin-surface px-4 text-sm font-medium
+                      text-merlin-ink transition-colors duration-200 hover:border-merlin-accent
+                      hover:text-merlin-accent focus-visible:outline-2 focus-visible:outline-offset-2
+                      focus-visible:outline-merlin-accent"
+                    >
+                      Quitar filtro
+                    </button>
+                  )}
+                </>
               }
             />
           </HeaderView>

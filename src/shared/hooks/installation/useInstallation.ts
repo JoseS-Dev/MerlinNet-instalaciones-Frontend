@@ -19,6 +19,8 @@ export const installationKeys = {
     [...installationKeys.all, "list", params] as const,
   byEquipment: (equipmentId: number, params: PaginationParams) =>
     [...installationKeys.all, "equipment", equipmentId, params] as const,
+  allByEquipment: (equipmentId: number) =>
+    [...installationKeys.all, "equipment-all", equipmentId] as const,
   detail: (id: number) => [...installationKeys.all, "detail", id] as const,
 };
 
@@ -82,6 +84,60 @@ export function useInstallationsByEquipmentList(
       : null,
     refetch: query.refetch,
   };
+}
+
+// Límite máximo de paginación que acepta el backend
+const INSTALLATIONS_PAGE_LIMIT = 100
+
+// Hook de lectura de todas las instalaciones de una cuadrilla, sin paginar.
+// Se usa para exportar: recorre todas las páginas disponibles.
+export function useAllInstallationsByEquipment(
+  equipmentId: number | undefined,
+  enabled = true,
+) {
+  const query = useQuery<Installation[]>({
+    queryKey: installationKeys.allByEquipment(equipmentId ?? 0),
+    queryFn: async ({ signal }) => {
+      const id = equipmentId as number
+      const firstPage = await installationService.getAllInstallationsByEquipmentId(
+        id,
+        { page: 1, limit: INSTALLATIONS_PAGE_LIMIT },
+        signal,
+      )
+      const totalPages = firstPage.meta?.totalPages ?? 1
+      const firstData = firstPage.data ?? []
+
+      if (totalPages <= 1) return firstData
+
+      const remainingPages = await Promise.all(
+        Array.from({ length: totalPages - 1 }, (_, index) =>
+          installationService.getAllInstallationsByEquipmentId(
+            id,
+            { page: index + 2, limit: INSTALLATIONS_PAGE_LIMIT },
+            signal,
+          ),
+        ),
+      )
+
+      return [
+        ...firstData,
+        ...remainingPages.flatMap((page) => page.data ?? []),
+      ]
+    },
+    enabled: Boolean(equipmentId) && enabled,
+    staleTime: 30_000,
+  })
+
+  return {
+    installations: query.data ?? [],
+    loading: Boolean(equipmentId) && (query.isPending || query.isFetching),
+    error: query.error
+      ? getQueryErrorMessage(
+          query.error,
+          "Error al obtener las instalaciones de la cuadrilla",
+        )
+      : null,
+  }
 }
 
 // Hook de lectura de una instalación por su ID
