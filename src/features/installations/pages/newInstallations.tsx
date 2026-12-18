@@ -1,5 +1,6 @@
 import { useNavigate } from "react-router-dom"
 import { useAuth } from "@/app/providers/AuthProvider"
+import { UserRole } from "@/shared/config/enum"
 import { InstallationWizardLayout } from "@/features/installations/components/InstallationWizardLayout"
 import { useInstallationWizard } from "@/features/installations/hooks/useInstallationWizard"
 import { SweetAlert } from "@/shared/ui/SweetAlert"
@@ -24,7 +25,11 @@ export function NewInstallations() {
       "Instalación creada",
       "Los datos de la instalación se guardaron correctamente.",
     )
-    navigate(user?.role ? "/technical/instalaciones" : "/admin/instalaciones")
+    navigate(
+      user?.role === UserRole.Administrador
+        ? "/admin/instalaciones"
+        : "/technical/instalaciones",
+    )
   }
 
   return (

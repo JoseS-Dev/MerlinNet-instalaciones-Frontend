@@ -195,7 +195,7 @@ export function AdminHome() {
 
               <section aria-label="Actividad reciente">
                 <RecentLists
-                  installations={metricsAdmin?.newInstallationThree ?? []}
+                  installations={metricsAdmin?.newInstallationsThree ?? []}
                   users={metricsAdmin?.newUsersThree ?? []}
                 />
               </section>

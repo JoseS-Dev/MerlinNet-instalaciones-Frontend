@@ -1,7 +1,8 @@
 import { useState } from "react"
-import { FileImage, ExternalLink, ImageOff } from "lucide-react"
+import { Download, FileImage, ExternalLink, ImageOff } from "lucide-react"
 import { resolveAssetUrl } from "@/shared/lib/function"
 import { cn } from "@/shared/lib/cn"
+import { Spinner } from "@/shared/ui/Spinner"
 
 export type ImagePreviewProps = {
   /** Ruta o URL de la imagen. */
@@ -11,19 +12,34 @@ export type ImagePreviewProps = {
   /** Etiqueta visible bajo la vista previa. */
   label?: string
   className?: string
+  /** Muestra el botón de descarga sobre la imagen. */
+  onDownload?: () => void
+  /** Etiqueta accesible del botón de descarga. */
+  downloadLabel?: string
+  /** Indica que la descarga de esta imagen está en curso. */
+  isDownloading?: boolean
 }
 
 /**
  * Vista previa de una imagen con degradado de carga y estado de error.
- * Permite abrir el archivo original en una pestaña nueva.
+ * Permite abrir el archivo original en una pestaña nueva y, opcionalmente,
+ * descargarlo.
  */
-export function ImagePreview({ src, alt, label, className }: ImagePreviewProps) {
+export function ImagePreview({
+  src,
+  alt,
+  label,
+  className,
+  onDownload,
+  downloadLabel,
+  isDownloading = false,
+}: ImagePreviewProps) {
   const [hasError, setHasError] = useState(false)
   const url = resolveAssetUrl(src)
 
   return (
     <figure className={cn("flex flex-col gap-2", className)}>
-      <div className="relative overflow-hidden rounded-merlin border border-merlin-line bg-merlin-bg">
+      <div className="group relative overflow-hidden rounded-merlin border border-merlin-line bg-merlin-bg">
         {hasError ? (
           <div
             className="flex aspect-4/3 flex-col items-center justify-center gap-2
@@ -41,8 +57,32 @@ export function ImagePreview({ src, alt, label, className }: ImagePreviewProps) 
             referrerPolicy="no-referrer"
             onError={() => setHasError(true)}
             className="aspect-4/3 w-full object-cover transition-transform duration-300
-            hover:scale-[1.03]"
+            group-hover:scale-[1.03]"
           />
+        )}
+
+        {onDownload && (
+          <button
+            type="button"
+            onClick={onDownload}
+            disabled={isDownloading}
+            aria-label={`Descargar ${downloadLabel ?? label ?? alt}`}
+            title="Descargar"
+            className="absolute right-2 top-2 z-10 inline-flex size-9 cursor-pointer
+            items-center justify-center rounded-full border border-white/25
+            bg-merlin-ink/75 text-merlin-surface shadow-merlin-sm backdrop-blur-sm
+            transition-opacity duration-200 hover:bg-merlin-ink focus-visible:opacity-100
+            focus-visible:outline-2 focus-visible:outline-offset-2
+            focus-visible:outline-merlin-gold-bright disabled:cursor-wait
+            disabled:opacity-100 sm:opacity-0 sm:group-hover:opacity-100
+            sm:group-focus-within:opacity-100"
+          >
+            {isDownloading ? (
+              <Spinner size="sm" className="text-merlin-surface" />
+            ) : (
+              <Download aria-hidden="true" className="size-4" strokeWidth={1.75} />
+            )}
+          </button>
         )}
       </div>
 

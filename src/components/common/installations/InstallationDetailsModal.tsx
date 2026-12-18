@@ -2,6 +2,7 @@ import {
   Activity,
   CalendarDays,
   CreditCard,
+  Download,
   FileImage,
   Fingerprint,
   Gauge,
@@ -17,6 +18,8 @@ import { Button } from "@/components/ui/Button"
 import { ImagePreview } from "@/components/ui/ImagePreview"
 import { Modal } from "@/components/ui/Modal"
 import { Tabs } from "@/components/ui/Tabs"
+import { useAuth } from "@/app/providers/AuthProvider"
+import { UserRole } from "@/shared/config/enum"
 import {
   INSTALLATION_STATUS_DOT,
   INSTALLATION_STATUS_LABELS,
@@ -26,6 +29,9 @@ import {
 import { EmptyHint } from "@/components/ui/EmptyHint"
 import { DetailRowAdmin, DetailSection } from "@/components/ui/DetailRow"
 import { formatCalendarDate, formatFullDate } from "@/shared/lib/function"
+import { archiveName } from "@/shared/lib/installations"
+import { useInstallationMutations } from "@/shared/hooks/installation/useInstallation"
+import { SweetAlert } from "@/shared/ui/SweetAlert"
 import type { Installation } from "@/shared/types"
 
 interface InstallationDetailsModalProps {
@@ -40,6 +46,14 @@ export function InstallationDetailsModal({
 }: InstallationDetailsModalProps) {
   const { address, technicalData } = installation
   const status = installation.status
+  const { user } = useAuth()
+  const canDownloadNaps = user?.role === UserRole.Administrador
+  const {
+    downloadInstallationNap,
+    downloadInstallationNaps,
+    downloadingNapIndex,
+    downloadingAllNaps,
+  } = useInstallationMutations()
 
   const technicalRows: Array<[string, string]> = technicalData
     ? (
@@ -60,11 +74,35 @@ export function InstallationDetailsModal({
   // Ojo con no formar `${UPLOADS_URL}/...` aquí, porque un valor ya absoluto o
   // vacío terminaría produciendo URLs inválidas (`.../undefined`).
   const identificationUrl = installation.urlIdentificationClient?.trim() ?? ""
-  const napArchives = (technicalData?.urlsArchives ?? []).filter(
-    (archive): archive is string => Boolean(archive?.trim()),
-  )
+  // Se conserva el índice original de `urlsArchives` porque el backend
+  // descarga la NAP por posición; filtrar sin guardarlo descargaría otra foto.
+  const napArchives = (technicalData?.urlsArchives ?? [])
+    .map((archive, index) => ({ url: archive?.trim() ?? "", index }))
+    .filter(({ url }) => Boolean(url))
   const hasArchives = Boolean(identificationUrl) || napArchives.length > 0
   const archiveCount = napArchives.length + (identificationUrl ? 1 : 0)
+
+  const handleDownloadNap = async (index: number, url: string) => {
+    try {
+      await downloadInstallationNap(installation.id, index, archiveName(url))
+    } catch (error) {
+      SweetAlert.error(
+        "No se pudo descargar la NAP",
+        error instanceof Error ? error.message : "Inténtalo de nuevo.",
+      )
+    }
+  }
+
+  const handleDownloadAllNaps = async () => {
+    try {
+      await downloadInstallationNaps(installation.id)
+    } catch (error) {
+      SweetAlert.error(
+        "No se pudieron descargar las NAP",
+        error instanceof Error ? error.message : "Inténtalo de nuevo.",
+      )
+    }
+  }
 
   const personalTab = (
     <div className="flex flex-col gap-6">
@@ -222,15 +260,43 @@ export function InstallationDetailsModal({
       {napArchives.length > 0 && (
         <DetailSection title="Fotos de la NAP">
           <div className="grid gap-4 sm:col-span-2 sm:grid-cols-2 lg:grid-cols-3">
-            {napArchives.map((archive, index) => (
+            {napArchives.map(({ url, index }, position) => (
               <ImagePreview
-                key={`${archive}-${index}`}
-                src={archive}
-                alt={`Archivo NAP ${index + 1} de ${installation.nameClient}`}
-                label={`NAP ${index + 1}`}
+                key={`${url}-${index}`}
+                src={url}
+                alt={`Archivo NAP ${position + 1} de ${installation.nameClient}`}
+                label={`NAP ${position + 1}`}
+                onDownload={
+                  canDownloadNaps
+                    ? () => handleDownloadNap(index, url)
+                    : undefined
+                }
+                downloadLabel={`NAP ${position + 1}`}
+                isDownloading={downloadingNapIndex === index}
               />
             ))}
           </div>
+
+          {canDownloadNaps && (
+            <div className="flex justify-end sm:col-span-2">
+              <Button
+                variant="secondary"
+                size="sm"
+                onClick={handleDownloadAllNaps}
+                isLoading={downloadingAllNaps}
+                loadingLabel="Preparando ZIP…"
+                startIcon={
+                  <Download
+                    aria-hidden="true"
+                    className="size-4"
+                    strokeWidth={1.75}
+                  />
+                }
+              >
+                Descargar todas las NAP
+              </Button>
+            </div>
+          )}
         </DetailSection>
       )}
     </div>

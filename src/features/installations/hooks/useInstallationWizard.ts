@@ -1,5 +1,8 @@
 import { useCallback, useState } from "react"
+import { useQueryClient } from "@tanstack/react-query"
 import { InstallationService } from "@/features/technical/api/installations/installation/installation.api"
+import { installationKeys } from "@/shared/hooks/installation/useInstallation"
+import { metricKeys } from "@/shared/hooks/useMetric"
 import { ApiError } from "@/shared/lib/error"
 import type { Installation } from "@/shared/types"
 import {
@@ -72,6 +75,7 @@ export function useInstallationWizard({
   installation,
 }: InstallationWizardOptions = {}) {
   const isEditing = Boolean(installation)
+  const queryClient = useQueryClient()
   const [step, setStep] = useState(0)
   // Estado del envío final al backend
   const [isSubmitting, setIsSubmitting] = useState(false)
@@ -198,6 +202,13 @@ export function useInstallationWizard({
         )
       }
 
+      // El asistente guarda con el servicio directo: hay que invalidar el
+      // listado y las métricas del dashboard para que muestren el cambio
+      await Promise.all([
+        queryClient.invalidateQueries({ queryKey: installationKeys.all }),
+        queryClient.invalidateQueries({ queryKey: metricKeys.all }),
+      ])
+
       return { success: true }
     } catch (error) {
       const fallback = isEditing
@@ -223,6 +234,7 @@ export function useInstallationWizard({
     isAddressValid,
     isEditing,
     isTechnicalValid,
+    queryClient,
     setAttempted,
     setAttemptedAddress,
     setAttemptedTechnical,
