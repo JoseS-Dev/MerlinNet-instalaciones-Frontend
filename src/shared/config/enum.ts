@@ -2,7 +2,8 @@
 // Los valores coinciden con los que envía el backend (strings del enum de Prisma)
 export enum UserRole {
     Administrador = "Administrador",
-    Usuario = "Usuario"
+    Tecnico = "Tecnico",
+    Vendedor = "Vendedor"
 }
 
 // Enum para los tipos de instalación

@@ -17,9 +17,9 @@ export function AdminLayout({ children }: { children: React.ReactNode }) {
 export function TechnicalLayout({ children }: { children: React.ReactNode }) {
     return (
         <div className="flex min-h-screen w-full flex-col bg-merlin-bg md:flex-row">
-            <SideBar role={UserRole.Usuario} />
+            <SideBar role={UserRole.Tecnico} />
             <div className="min-w-0 flex-1 flex flex-col">
-                <HeaderInternal role={UserRole.Usuario} />
+                <HeaderInternal role={UserRole.Tecnico} />
                 {children}
             </div>
         </div>

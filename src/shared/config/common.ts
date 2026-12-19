@@ -86,7 +86,8 @@ export const ROLES = [
 
 export const ROLE_LABEL: Record<UserRole, string> = {
   [UserRole.Administrador]: "Administrador",
-  [UserRole.Usuario]: "Técnico",
+  [UserRole.Tecnico]: "Técnico",
+  [UserRole.Vendedor]: "Vendedor",
 }
 
 // Unidades de medida disponibles para los materiales
@@ -103,7 +104,8 @@ export const UNIT_OPTIONS = [
 // Sección visible sobre el menú; resume el área del usuario
 export const ROLE_SECTION: Record<UserRole, string> = {
   [UserRole.Administrador]: "Administración",
-  [UserRole.Usuario]: "Operaciones",
+  [UserRole.Tecnico]: "Operaciones",
+  [UserRole.Vendedor]: "Ventas",
 }
 
 // Filtros para el listado de invitaciones
