@@ -124,18 +124,21 @@ export async function fetchWithToken(endpoint: string, options: FetchOptions = {
 // Ruta de inicio de cada rol
 const HOME_PATHS: Record<UserRole, string> = {
   [UserRole.Administrador]: '/admin/inicio',
-  [UserRole.Usuario]: '/technical/inicio',
+  [UserRole.Tecnico]: '/technical/inicio',
+  [UserRole.Vendedor]: '/seller/inicio',
 }
 
 export const ROLE_LABEL: Record<UserRole, string> = {
   [UserRole.Administrador]: "Administrador",
-  [UserRole.Usuario]: "Técnico",
+  [UserRole.Tecnico]: "Técnico",
+  [UserRole.Vendedor]: "Vendedor",
 }
 
 // Prefijos de rutas válidas por rol para no redirigir a un aréa ajena
 const ROLES_ROUTE_PREFIXES: Record<UserRole, string[]> = {
   [UserRole.Administrador]: ['/admin'],
-  [UserRole.Usuario]: ['/technical'],
+  [UserRole.Tecnico]: ['/technical'],
+  [UserRole.Vendedor]: ['/seller'],
 }
 
 // Un solo formateador reutilizado en cada render

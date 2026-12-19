@@ -20,9 +20,13 @@ export const ROLE_PATHS: Record<UserRole, { home: string; notifications: string 
         home: '/admin/inicio',
         notifications: '/admin/notificaciones',
     },
-    [UserRole.Usuario]: {
+    [UserRole.Tecnico]: {
         home: '/technical/inicio',
         notifications: '/technical/notificaciones',
+    },
+    [UserRole.Vendedor]: {
+        home: '/seller/inicio',
+        notifications: '/seller/notificaciones',
     },
 }
 
@@ -53,10 +57,10 @@ export const MENU_ITEMS: MenuItem[] = [
     {icon: User, label: 'Perfil', href: '/admin/perfil', roles: [UserRole.Administrador]},
 
     // Panel técnico
-    {icon: Home, label: 'Inicio', href: '/technical/inicio', roles: [UserRole.Usuario]},
-    {icon: User, label: 'Perfil', href: '/technical/perfil', roles: [UserRole.Usuario]},
-    {icon: MoundShovel, label: 'Instalaciones', href: '/technical/instalaciones', roles: [UserRole.Usuario]},
-    {icon: UserGroup, label: 'Equipos', href: '/technical/equipos', roles: [UserRole.Usuario]},
+    {icon: Home, label: 'Inicio', href: '/technical/inicio', roles: [UserRole.Tecnico]},
+    {icon: User, label: 'Perfil', href: '/technical/perfil', roles: [UserRole.Tecnico]},
+    {icon: MoundShovel, label: 'Instalaciones', href: '/technical/instalaciones', roles: [UserRole.Tecnico]},
+    {icon: UserGroup, label: 'Equipos', href: '/technical/equipos', roles: [UserRole.Tecnico]},
 ]
 
 

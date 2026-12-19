@@ -176,7 +176,7 @@ export const routesConfig: AppRouteConfig[] = [
 
     // Vista del panel técnico
     {
-        element: <ProtectedRoute allowedRoles={[UserRole.Usuario]}/>,
+        element: <ProtectedRoute allowedRoles={[UserRole.Tecnico]}/>,
         children: [
             {
                 path: "/technical/inicio",
