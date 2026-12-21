@@ -1,4 +1,4 @@
-import { ShieldCheck, ShieldOff, Wrench } from "lucide-react"
+import { Handshake, ShieldCheck, ShieldOff, Wrench, type LucideIcon } from "lucide-react"
 import { Badge } from "@/components/ui/Badge"
 import { DetailRow } from "@/components/ui/DetailRow"
 import { IconButton } from "@/components/ui/IconButton"
@@ -18,14 +18,20 @@ interface InvitationCardProps {
   onRevoke?: (invitation: Invitation) => void
 }
 
+// Icono con el que se presenta cada rol en la invitación
+const ROLE_ICONS: Record<UserRole, LucideIcon> = {
+  [UserRole.Administrador]: ShieldCheck,
+  [UserRole.Tecnico]: Wrench,
+  [UserRole.Vendedor]: Handshake,
+}
+
 /**
  * Carta de una invitación: cabecera con rol destino, vista previa del
  * código, fechas y personas relacionadas.
  */
 export function InvitationCard({ invitation, onRevoke }: InvitationCardProps) {
-  const isTechnical = invitation.role === UserRole.Tecnico
-  const RoleIcon = isTechnical ? Wrench : ShieldCheck
-  const roleLabel = ROLE_LABEL[invitation.role] ?? "Usuario"
+  const RoleIcon = ROLE_ICONS[invitation.role] ?? Wrench
+  const roleLabel = ROLE_LABEL[invitation.role] ?? "Sin rol"
 
   const isPending = invitation.status === InvitationStatus.Pendiente
 

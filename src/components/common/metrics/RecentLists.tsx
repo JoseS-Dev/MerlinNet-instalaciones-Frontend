@@ -5,7 +5,9 @@ import {
   INSTALLATION_STATUS_DOT,
   INSTALLATION_STATUS_LABELS,
   INSTALLATION_STATUS_VARIANTS,
+  ROLE_LABEL,
 } from "@/shared/config/common"
+import { UserRole } from "@/shared/config/enum"
 import { cn } from "@/shared/lib/cn"
 import { formatCalendarDate } from "@/shared/lib/function"
 import type { Installation, User } from "@/shared/types"
@@ -147,7 +149,9 @@ function RecentUsers({ users }: { users: User[] }) {
 
               <span className="flex shrink-0 items-center gap-1.5 text-xs text-merlin-muted sm:text-sm">
                 <UsersRound className="size-3.5" strokeWidth={1.75} />
-                {user.role === "Administrador" ? "Admin" : "Técnico"}
+                {user.role === UserRole.Administrador
+                  ? "Admin"
+                  : (ROLE_LABEL[user.role] ?? user.role)}
               </span>
             </li>
           ))}

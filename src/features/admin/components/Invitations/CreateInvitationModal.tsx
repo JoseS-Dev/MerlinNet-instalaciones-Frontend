@@ -1,5 +1,5 @@
 import { useState } from "react"
-import { AlertTriangle, Check, Copy, Info, Wrench } from "lucide-react"
+import { Handshake, AlertTriangle, Check, Copy, Info, Wrench, type LucideIcon } from "lucide-react"
 import { Badge } from "@/components/ui/Badge"
 import { Button } from "@/components/ui/Button"
 import { IconButton } from "@/components/ui/IconButton"
@@ -12,15 +12,26 @@ import { cn } from "@/shared/lib/cn"
 import { useCreateInvitationForm } from "@/features/admin/hooks/invitations/useCreateInvitationForm"
 import type { CreateInvitation, CreateInvitationResponse } from "@/shared/types"
 
-// Roles a los que se les puede enviar una invitación (el backend solo acepta Usuario)
-const ROLE_CARDS = [
+// Roles a los que se les puede enviar una invitación (backend: Tecnico y Vendedor)
+const ROLE_CARDS: ReadonlyArray<{
+  value: UserRole
+  label: string
+  description: string
+  icon: LucideIcon
+}> = [
   {
     value: UserRole.Tecnico,
     label: "Técnico",
     description: "Resolución de fallas, instalaciones y trabajo en campo.",
     icon: Wrench,
   },
-] as const
+  {
+    value: UserRole.Vendedor,
+    label: "Vendedor",
+    description: "Ventas de planes, atención comercial y seguimiento a clientes.",
+    icon: Handshake,
+  },
+]
 
 interface CreateInvitationModalProps {
   isOpen: boolean
@@ -31,7 +42,7 @@ interface CreateInvitationModalProps {
   onCreateAnother?: () => void
 }
 
-// Modal de creación de invitaciones para el rol técnico
+// Modal de creación de invitaciones para los roles internos
 export function CreateInvitationModal({
   isOpen,
   onClose,
@@ -46,8 +57,12 @@ export function CreateInvitationModal({
 
   const isCreated = createdInvitation !== null
   const createdRoleLabel = createdInvitation
-    ? (ROLE_LABEL[createdInvitation.role] ?? "Técnico")
-    : "Técnico"
+    ? (ROLE_LABEL[createdInvitation.role] ?? "Invitado")
+    : "Invitado"
+  const CreatedRoleIcon = createdInvitation
+    ? (ROLE_CARDS.find((option) => option.value === createdInvitation.role)
+        ?.icon ?? Wrench)
+    : Wrench
   // El enlace lleva el código dentro: es lo que se comparte con la persona invitada
   const invitationLink = createdInvitation
     ? buildInvitationLink(createdInvitation.code)
@@ -96,7 +111,7 @@ export function CreateInvitationModal({
       description={
         isCreated
           ? "El enlace ya está listo. Compártelo con la persona que se va a registrar."
-          : "Genera un código de un solo uso para que la persona invitada se registre como técnico."
+          : "Genera un código de un solo uso para que la persona invitada se registre con el rol que elijas."
       }
       size="md"
       footer={
@@ -165,7 +180,7 @@ export function CreateInvitationModal({
           <div className="flex flex-col gap-4 rounded-merlin border border-merlin-line bg-merlin-bg p-4">
             <div className="flex items-center justify-between gap-3">
               <span className="flex items-center gap-2 text-xs font-medium uppercase tracking-wide text-merlin-faint">
-                <Wrench aria-hidden="true" className="h-4 w-4" strokeWidth={1.75} />
+                <CreatedRoleIcon aria-hidden="true" className="h-4 w-4" strokeWidth={1.75} />
                 {createdRoleLabel}
               </span>
 
