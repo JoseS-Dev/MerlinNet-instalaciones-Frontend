@@ -3,6 +3,11 @@
   "private": true,
   "version": "0.0.0",
   "type": "module",
+  "author": "JoseS-Dev",
+  "packageManager": "pnpm@12.16.1",
+  "engines": {
+    "node": ">=26.15"
+  },
   "scripts": {
     "dev": "vite",
     "build": "tsc -b && vite build",
@@ -12,6 +17,7 @@
   "dependencies": {
     "@tanstack/react-query": "^5.108.7",
     "clsx": "^2.1.1",
+    "framer-motion": "^15.0.3",
     "leaflet": "^1.9.4",
     "leaflet-control-geocoder": "^42.0.0",
     "lucide-react": "^1.86.0",

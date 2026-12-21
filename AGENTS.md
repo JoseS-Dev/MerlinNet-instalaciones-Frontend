@@ -9,7 +9,7 @@ Guía técnica del frontend de **MerlinNet Instalaciones**. Interfaz en español
 - Tailwind CSS v4 vía `@tailwindcss/vite` (configuración CSS-first, sin `tailwind.config.js`).
 - Librerías ya instaladas: `lucide-react`, `socket.io-client`, `leaflet` + `leaflet-control-geocoder`, `sweetalert2`, `react-spinners`, `clsx`, `tailwind-merge`, `react-router-hash-link`.
 - React Compiler activo con `@rolldown/plugin-babel` + `babel-plugin-react-compiler`.
-- Linter: Oxlint (no ESLint). No hay runner de tests ni CI.
+- Linter: Oxlint (no ESLint). No hay runner de tests configurado en `package.json`. CI/CD en GitHub Actions (`.github/workflows/actions.yml`) con despliegue a Vercel (`vercel.json`).
 
 ## Comandos
 
@@ -20,6 +20,23 @@ El gestor de paquetes es **pnpm** (`pnpm-lock.yaml`). No agregues lockfiles de n
 - `pnpm build` — `tsc -b && vite build`. Es el único typecheck; ejecútalo después de cambios TS no triviales.
 - `pnpm lint` — Oxlint. No hay script de autofix y las reglas con tipos no están activas.
 - `pnpm preview` — sirve el build de `dist/`.
+
+## CI/CD y despliegue
+
+- **Workflow:** `.github/workflows/actions.yml` (`MerlinNet Frontend Instalaciones CI/CD`).
+  - **Triggers:** `push` y `pull_request` a `main`.
+  - **Concurrencia:** por rama; `cancel-in-progress` activo en PRs y desactivado en `main`.
+  - **Permisos:** `contents: read`.
+  - **Runtime:** `ubuntu-latest`, Node.js 24, `pnpm/action-setup@v4` con caché en `pnpm-lock.yaml`, `timeout-minutes: 15` por job.
+- **Job `ci`:** `pnpm install --frozen-lockfile` → `pnpm lint` → `pnpm typecheck` → `pnpm test` → `pnpm exec vite build` → `pnpm audit --prod --audit-level high` (`continue-on-error: true`).
+- **Job `deploy`:** `needs: ci`, solo `push` a `main`, `environment: production`, ejecuta `vercel pull --yes --environment=production`, `vercel build --prod` y `vercel deploy --prebuilt --prod` con `VERCEL_TOKEN`, `VERCEL_ORG_ID` y `VERCEL_PROJECT_ID`.
+- **Secrets de build:** el workflow lee las `VITE_*` desde GitHub Secrets (`Settings > Secrets and variables > Actions`).
+- **`vercel.json`:** `framework: vite`, `installCommand: pnpm install --frozen-lockfile`, `buildCommand: pnpm build`, `outputDirectory: dist`, `trailingSlash: false`, rewrite SPA `/(.*)` → `/index.html`, caché inmutable para `/assets/*`, `no-cache` para `/index.html` y cabeceras de seguridad (`X-Content-Type-Options`, `X-Frame-Options`, `Referrer-Policy`, `Permissions-Policy`, `Strict-Transport-Security`, `Cross-Origin-Opener-Policy`).
+- **Desalineaciones actuales entre `.github/workflows/actions.yml` y el repo:**
+  - `pnpm typecheck` y `pnpm test` no existen aún en `package.json`.
+  - `package.json` no tiene campo `packageManager` (requerido por `pnpm/action-setup@v4` si no se fija `version`).
+  - `actions.yml` declara `VITE_WHATSAPP_NUMBER`, pero `src/shared/config/validation/env.ts` y `.env.example` exigen `VITE_SITE_TICKETS_URL`.
+  - `actions.yml` apunta a `main` (minúscula), mientras que la rama local figura como `Main`.
 
 ## Variables de entorno
 
@@ -140,5 +157,5 @@ Los límites de cada campo (longitudes, tamaño máximo de foto, máximo de foto
 - Los enums de `src/shared/config/enum.ts` deben coincidir con los valores que envía el backend (Prisma).
 - Un elemento de menú nuevo necesita entrada en `MENU_ITEMS` (`src/shared/config/navigation.ts`) y su ruta en `Router.tsx`.
 - No rompas la cadena de plugins de `vite.config.ts`: React Compiler depende de `@rolldown/plugin-babel`.
-- La rama por defecto es `Main` (con mayúscula).
+- La rama por defecto en git local es `Main` (con mayúscula); `.github/workflows/actions.yml` actualmente escucha `main` (minúscula).
 - `README.md` describe el proyecto; el `docs/analisis-y-recomendaciones.md` contiene recomendaciones, no reglas.
