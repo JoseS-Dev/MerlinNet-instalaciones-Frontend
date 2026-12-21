@@ -42,7 +42,7 @@ export function useTeamForm({
   } = useUsersList({
     page: 1,
     limit: TECHNICIANS_LIMIT,
-    role: UserRole.Usuario,
+    role: UserRole.Tecnico,
   })
 
   const [nameTeam, setNameTeam] = useState(initialValues?.nameTeam ?? "")
@@ -53,7 +53,7 @@ export function useTeamForm({
     useState<User[]>(initialTechnicians)
 
   const technicians = useMemo(
-    () => users.filter((user) => user.role === UserRole.Usuario),
+    () => users.filter((user) => user.role === UserRole.Tecnico),
     [users],
   )
 

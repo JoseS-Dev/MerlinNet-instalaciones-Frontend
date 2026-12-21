@@ -14,9 +14,9 @@ type UseCreateInvitationFormOptions = {
 export function useCreateInvitationForm({
   onSubmit,
 }: UseCreateInvitationFormOptions) {
-  const [role, setRole] = useState<UserRole>(UserRole.Usuario)
+  const [role, setRole] = useState<UserRole>(UserRole.Tecnico)
 
-  const canSubmit = role === UserRole.Usuario
+  const canSubmit = role === UserRole.Tecnico
 
   const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault()
@@ -26,7 +26,7 @@ export function useCreateInvitationForm({
     onSubmit({ role })
   }
 
-  const reset = () => setRole(UserRole.Usuario)
+  const reset = () => setRole(UserRole.Tecnico)
 
   return {
     role,

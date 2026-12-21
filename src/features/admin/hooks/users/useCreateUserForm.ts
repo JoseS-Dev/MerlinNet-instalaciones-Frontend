@@ -21,7 +21,7 @@ export function useCreateUserForm(
   const [lastName, setLastName] = useState("")
   const [email, setEmail] = useState("")
   const [phone, setPhone] = useState("")
-  const [role, setRole] = useState<UserRole>(UserRole.Usuario)
+  const [role, setRole] = useState<UserRole>(UserRole.Tecnico)
 
   const isValidEmail = EMAIL_REGEX.test(email.trim())
   const canSubmit =
@@ -35,7 +35,7 @@ export function useCreateUserForm(
     setLastName("")
     setEmail("")
     setPhone("")
-    setRole(UserRole.Usuario)
+    setRole(UserRole.Tecnico)
   }
 
   const handleSubmit = (event: FormEvent<HTMLFormElement>) => {

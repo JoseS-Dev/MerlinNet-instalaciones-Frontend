@@ -60,7 +60,7 @@ export function Register() {
   const isChecking = status === "checking";
   const isComplete = slots.every(Boolean);
   const code = buildInvitationCode(slots.join(""));
-  const roleIsTechnical = role === UserRole.Usuario;
+  const roleIsTechnical = role === UserRole.Tecnico;
   const roleLabel = roleIsTechnical;
   const RoleIcon = Wrench;
 
