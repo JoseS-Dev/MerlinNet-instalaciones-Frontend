@@ -20,12 +20,14 @@ type UserCardProps = {
 // Color de la insignia según el rol del usuario
 const ROLE_VARIANTS: Record<UserRole, BadgeVariant> = {
   [UserRole.Administrador]: "gold",
-  [UserRole.Usuario]: "accent",
+  [UserRole.Tecnico]: "accent",
+  [UserRole.Vendedor]: "accent",
 }
 
 const ROLE_DOTS: Record<UserRole, string> = {
   [UserRole.Administrador]: "bg-merlin-gold",
-  [UserRole.Usuario]: "bg-merlin-accent",
+  [UserRole.Tecnico]: "bg-merlin-accent",
+  [UserRole.Vendedor]: "bg-merlin-accent",
 }
 
 // Iniciales del avatar a partir del nombre y el apellido

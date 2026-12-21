@@ -15,7 +15,7 @@ import type { CreateInvitation, CreateInvitationResponse } from "@/shared/types"
 // Roles a los que se les puede enviar una invitación (el backend solo acepta Usuario)
 const ROLE_CARDS = [
   {
-    value: UserRole.Usuario,
+    value: UserRole.Tecnico,
     label: "Técnico",
     description: "Resolución de fallas, instalaciones y trabajo en campo.",
     icon: Wrench,

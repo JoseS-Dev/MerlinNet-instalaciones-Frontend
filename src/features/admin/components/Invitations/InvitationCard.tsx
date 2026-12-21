@@ -23,7 +23,7 @@ interface InvitationCardProps {
  * código, fechas y personas relacionadas.
  */
 export function InvitationCard({ invitation, onRevoke }: InvitationCardProps) {
-  const isTechnical = invitation.role === UserRole.Usuario
+  const isTechnical = invitation.role === UserRole.Tecnico
   const RoleIcon = isTechnical ? Wrench : ShieldCheck
   const roleLabel = ROLE_LABEL[invitation.role] ?? "Usuario"
 
