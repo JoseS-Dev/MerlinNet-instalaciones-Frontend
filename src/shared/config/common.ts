@@ -78,10 +78,10 @@ export const strengthBarColors: Record<Exclude<PasswordStrength, 0>, string> = {
     4: "bg-merlin-success",
 };
 
-// Lista de Roles en la plataforma
+// Lista de Roles en la plataforma (roles que pueden gestionarse desde el panel)
 export const ROLES = [
-  { value: "Administrador", label: "Administrador" },
-  { value: "Usuario", label: "Técnico" },
+  { value: UserRole.Tecnico, label: "Técnico" },
+  { value: UserRole.Vendedor, label: "Vendedor" },
 ]
 
 export const ROLE_LABEL: Record<UserRole, string> = {

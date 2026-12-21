@@ -4,11 +4,13 @@ import { Link, useSearchParams } from "react-router-dom";
 import {
   BadgeCheck,
   ChevronLeft,
+  Handshake,
   Mail,
   Phone,
   ShieldCheck,
   User,
   Wrench,
+  type LucideIcon,
 } from "lucide-react";
 import { AuthShell } from "@/app/layouts/LayoutAuth";
 import { Button } from "@/components/ui/Button";
@@ -32,6 +34,14 @@ import {
   extractInvitationCodeChars,
 } from "@/shared/lib/function";
 import { STEPS, toSlots } from "@/shared/config/marketing";
+import { ROLE_LABEL } from "@/shared/config/common";
+
+// Icono con el que se presenta cada rol durante el registro
+const ROLE_ICONS: Record<UserRole, LucideIcon> = {
+  [UserRole.Administrador]: ShieldCheck,
+  [UserRole.Tecnico]: Wrench,
+  [UserRole.Vendedor]: Handshake,
+};
 
 const legalLinkClass =
   "text-merlin-accent underline underline-offset-4 transition-colors duration-200 hover:text-merlin-accent-2";
@@ -60,9 +70,8 @@ export function Register() {
   const isChecking = status === "checking";
   const isComplete = slots.every(Boolean);
   const code = buildInvitationCode(slots.join(""));
-  const roleIsTechnical = role === UserRole.Tecnico;
-  const roleLabel = roleIsTechnical;
-  const RoleIcon = Wrench;
+  const roleLabel = role ? (ROLE_LABEL[role] ?? role) : "Invitado";
+  const RoleIcon = role ? ROLE_ICONS[role] : User;
 
   // El código llega en la URL: se limpia y se valida automáticamente
   useEffect(() => {
