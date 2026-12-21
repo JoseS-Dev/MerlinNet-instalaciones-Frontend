@@ -1,0 +1,112 @@
+name: MerlinNet Frontend Instalaciones CI/CD
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+# Una ejecución por rama.
+# En main NO se cancela (un deploy a producción a medias es peor que esperar);
+# en ramas de PR sí se cancela al llegar un push nuevo.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
+
+# Permisos mínimos para el GITHUB_TOKEN
+permissions:
+  contents: read
+
+# Variables de build compartidas por CI y CD.
+# Definirlas en Settings > Secrets and variables > Actions (repo o entorno production).
+env:
+  VITE_BACKEND_URL: ${{ secrets.VITE_BACKEND_URL }}
+  VITE_WS_URL: ${{ secrets.VITE_WS_URL }}
+  VITE_UPLOADS_URL: ${{ secrets.VITE_UPLOADS_URL }}
+  VITE_WHATSAPP_NUMBER: ${{ secrets.VITE_WHATSAPP_NUMBER }}
+  VITE_SUPPORT_NUMBER: ${{ secrets.VITE_SUPPORT_NUMBER }}
+  VITE_SUPPORT_EMAIL: ${{ secrets.VITE_SUPPORT_EMAIL }}
+  VITE_INSTAGRAM_URL: ${{ secrets.VITE_INSTAGRAM_URL }}
+  VITE_MAIN_SITE_URL: ${{ secrets.VITE_MAIN_SITE_URL }}
+  VITE_PAYMENT_URL: ${{ secrets.VITE_PAYMENT_URL }}
+  VITE_ADDRESS_URL: ${{ secrets.VITE_ADDRESS_URL }}
+  VITE_WHATSAPP_URL: ${{ secrets.VITE_WHATSAPP_URL }}
+
+jobs:
+  # ── Integración continua: valida el código ─────────────────────
+  ci:
+    name: CI MerlinNet Frontend Instalaciones
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    steps:
+      - name: Checkout del repositorio
+        uses: actions/checkout@v4
+
+      # La versión de pnpm sale del campo packageManager de package.json
+      - name: Instalar pnpm
+        uses: pnpm/action-setup@v4
+
+      - name: Configurar Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: pnpm
+          cache-dependency-path: pnpm-lock.yaml
+
+      - name: Instalar dependencias
+        run: pnpm install --frozen-lockfile
+
+      - name: Ejecutar Lint
+        run: pnpm lint
+
+      - name: Ejecutar check de ts
+        run: pnpm typecheck
+
+      - name: Ejecutar tests unitarios
+        run: pnpm test
+
+      # tsc ya corrió en el step anterior; aquí solo se empaqueta
+      - name: Construir la aplicación
+        run: pnpm exec vite build
+
+      - name: Auditar dependencias de producción
+        run: pnpm audit --prod --audit-level high
+        continue-on-error: true
+
+  # ── Despliegue continuo: solo push a main, después del CI ──────
+  deploy:
+    name: CD MerlinNet Frontend Instalaciones (Vercel)
+    needs: ci
+    if: github.ref == 'refs/heads/main' && github.event_name == 'push'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    # Historial de deployments en GitHub + permite approval rules a futuro
+    environment: production
+
+    env:
+      VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
+      VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
+
+    steps:
+      - name: Checkout del repositorio
+        uses: actions/checkout@v4
+
+      # Necesarios para que `vercel build` resuelva pnpm y la versión de Node
+      - name: Instalar pnpm
+        uses: pnpm/action-setup@v4
+
+      - name: Configurar Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+
+      - name: Descargar entorno de Vercel
+        run: npx vercel pull --yes --environment=production --token=${{ secrets.VERCEL_TOKEN }}
+
+      - name: Construir artefactos de Vercel
+        run: npx vercel build --prod --token=${{ secrets.VERCEL_TOKEN }}
+
+      - name: Desplegar a Producción
+        run: npx vercel deploy --prebuilt --prod --token=${{ secrets.VERCEL_TOKEN }}
