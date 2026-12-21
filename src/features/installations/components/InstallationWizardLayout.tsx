@@ -13,7 +13,7 @@ import {
 } from "@/features/installations/hooks/useInstallationWizard"
 import { LogoCenter } from "@/features/installations/components/ContainerLeft/LogoCenter"
 import { NetworkDegraded } from "@/features/installations/components/ContainerLeft/NetworkDegraded"
-import { NewInstallationsHeader } from "./ContainerLeft/NewInstallationHeader"
+import { NewInstallationsHeader } from "./ContainerLeft/NewInstallationsHeader"
 import { NewInstallationsFooter } from "@/features/installations/components/ContainerLeft/NewInstallationFooter"
 
 interface InstallationWizardLayoutProps {
