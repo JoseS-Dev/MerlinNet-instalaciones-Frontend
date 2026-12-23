@@ -185,6 +185,23 @@ export function resolveAssetUrl(path: string): string {
   return `${UPLOADS_URL.replace(/\/$/, "")}${normalized}`
 }
 
+/**
+ * Normaliza la URL de un archivo servido por el backend.
+ *
+ * Las URLs firmadas de S3 ya son absolutas; en modo disco el backend devuelve
+ * la ruta pública del servidor, que hay que apuntar al origen de la API.
+ */
+export function resolveApiAssetUrl(url: string): string {
+  if (!url) return ""
+
+  if (/^https?:\/\//i.test(url)) return url
+
+  const normalized = url.startsWith("/") ? url : `/${url}`
+  const origin = /^https?:\/\//i.test(API_URL) ? new URL(API_URL).origin : ""
+
+  return `${origin}${normalized}`
+}
+
 export function formatDate(date = new Date()): string {
   const formatted = DATE_FORMATTER.format(date)
 

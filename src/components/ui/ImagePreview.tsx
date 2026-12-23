@@ -18,6 +18,10 @@ export type ImagePreviewProps = {
   downloadLabel?: string
   /** Indica que la descarga de esta imagen está en curso. */
   isDownloading?: boolean
+  /** La URL de la imagen todavía se está resolviendo. */
+  isLoading?: boolean
+  /** Mensaje de error al no poder obtener la imagen. */
+  error?: string | null
 }
 
 /**
@@ -33,21 +37,30 @@ export function ImagePreview({
   onDownload,
   downloadLabel,
   isDownloading = false,
+  isLoading = false,
+  error = null,
 }: ImagePreviewProps) {
   const [hasError, setHasError] = useState(false)
   const url = resolveAssetUrl(src)
+  const failed = Boolean(error) || hasError
 
   return (
     <figure className={cn("flex flex-col gap-2", className)}>
       <div className="group relative overflow-hidden rounded-merlin border border-merlin-line bg-merlin-bg">
-        {hasError ? (
+        {isLoading ? (
+          <div className="flex aspect-4/3 items-center justify-center bg-merlin-bg">
+            <Spinner size="md" />
+          </div>
+        ) : failed ? (
           <div
             className="flex aspect-4/3 flex-col items-center justify-center gap-2
             text-merlin-faint"
           >
             <ImageOff aria-hidden="true" className="size-8" strokeWidth={1.5} />
 
-            <span className="text-sm">No se pudo cargar la imagen</span>
+            <span className="px-4 text-center text-sm">
+              {error ?? "No se pudo cargar la imagen"}
+            </span>
           </div>
         ) : (
           <img
@@ -61,7 +74,7 @@ export function ImagePreview({
           />
         )}
 
-        {onDownload && (
+        {onDownload && !isLoading && !failed && (
           <button
             type="button"
             onClick={onDownload}
@@ -86,30 +99,32 @@ export function ImagePreview({
         )}
       </div>
 
-      <figcaption className="flex items-center justify-between gap-2">
-        <span className="inline-flex min-w-0 items-center gap-2 text-sm text-merlin-muted">
-          <FileImage
-            aria-hidden="true"
-            className="size-4 shrink-0 text-merlin-accent"
-            strokeWidth={1.75}
-          />
-          <span className="truncate">{label ?? alt}</span>
-        </span>
+      {!isLoading && !failed && (
+        <figcaption className="flex items-center justify-between gap-2">
+          <span className="inline-flex min-w-0 items-center gap-2 text-sm text-merlin-muted">
+            <FileImage
+              aria-hidden="true"
+              className="size-4 shrink-0 text-merlin-accent"
+              strokeWidth={1.75}
+            />
+            <span className="truncate">{label ?? alt}</span>
+          </span>
 
-        <a
-          href={url}
-          target="_blank"
-          rel="noreferrer"
-          aria-label={`Abrir ${label ?? alt} en una pestaña nueva`}
-          className="inline-flex shrink-0 items-center gap-1 rounded-pill px-2 py-1
-          text-sm font-medium text-merlin-accent transition-colors duration-200
-          hover:bg-merlin-accent-soft focus-visible:outline-2
-          focus-visible:outline-offset-2 focus-visible:outline-merlin-accent"
-        >
-          Abrir
-          <ExternalLink aria-hidden="true" className="size-3.5" strokeWidth={1.75} />
-        </a>
-      </figcaption>
+          <a
+            href={url}
+            target="_blank"
+            rel="noreferrer"
+            aria-label={`Abrir ${label ?? alt} en una pestaña nueva`}
+            className="inline-flex shrink-0 items-center gap-1 rounded-pill px-2 py-1
+            text-sm font-medium text-merlin-accent transition-colors duration-200
+            hover:bg-merlin-accent-soft focus-visible:outline-2
+            focus-visible:outline-offset-2 focus-visible:outline-merlin-accent"
+          >
+            Abrir
+            <ExternalLink aria-hidden="true" className="size-3.5" strokeWidth={1.75} />
+          </a>
+        </figcaption>
+      )}
     </figure>
   )
 }

@@ -31,6 +31,7 @@ import { DetailRowAdmin, DetailSection } from "@/components/ui/DetailRow"
 import { formatCalendarDate, formatFullDate } from "@/shared/lib/function"
 import { archiveName } from "@/shared/lib/installations"
 import { useInstallationMutations } from "@/shared/hooks/installation/useInstallation"
+import { useInstallationAssets } from "@/shared/hooks/installation/useInstallationAssets"
 import { SweetAlert } from "@/shared/ui/SweetAlert"
 import type { Installation } from "@/shared/types"
 
@@ -54,6 +55,9 @@ export function InstallationDetailsModal({
     downloadingNapIndex,
     downloadingAllNaps,
   } = useInstallationMutations()
+  // Las fotos pueden estar en disco o en S3: el backend devuelve la URL
+  // (pública o firmada) de cada archivo
+  const assets = useInstallationAssets(installation)
 
   const technicalRows: Array<[string, string]> = technicalData
     ? (
@@ -70,9 +74,8 @@ export function InstallationDetailsModal({
       ).filter((row): row is [string, string] => Boolean(row[1]))
     : []
 
-  // Se guardan rutas relativas: `ImagePreview` las resuelve con `resolveAssetUrl`.
-  // Ojo con no formar `${UPLOADS_URL}/...` aquí, porque un valor ya absoluto o
-  // vacío terminaría produciendo URLs inválidas (`.../undefined`).
+  // Clave del archivo de identificación en el almacenamiento (disco o S3).
+  // La URL real la resuelve `useInstallationAssets`.
   const identificationUrl = installation.urlIdentificationClient?.trim() ?? ""
   // Se conserva el índice original de `urlsArchives` porque el backend
   // descarga la NAP por posición; filtrar sin guardarlo descargaría otra foto.
@@ -249,10 +252,17 @@ export function InstallationDetailsModal({
       {identificationUrl && (
         <DetailSection title="Cédula del cliente">
           <ImagePreview
-            src={identificationUrl}
+            src={assets.identificationUrl ?? ""}
             alt={`Identificación de ${installation.nameClient}`}
             label="Documento de identificación"
             className="sm:col-span-2"
+            isLoading={assets.identificationLoading}
+            error={
+              assets.identificationError ??
+              (assets.identificationUrl
+                ? null
+                : "No se pudo cargar la foto de identificación")
+            }
           />
         </DetailSection>
       )}
@@ -260,21 +270,30 @@ export function InstallationDetailsModal({
       {napArchives.length > 0 && (
         <DetailSection title="Fotos de la NAP">
           <div className="grid gap-4 sm:col-span-2 sm:grid-cols-2 lg:grid-cols-3">
-            {napArchives.map(({ url, index }, position) => (
-              <ImagePreview
-                key={`${url}-${index}`}
-                src={url}
-                alt={`Archivo NAP ${position + 1} de ${installation.nameClient}`}
-                label={`NAP ${position + 1}`}
-                onDownload={
-                  canDownloadNaps
-                    ? () => handleDownloadNap(index, url)
-                    : undefined
-                }
-                downloadLabel={`NAP ${position + 1}`}
-                isDownloading={downloadingNapIndex === index}
-              />
-            ))}
+            {napArchives.map(({ url, index }, position) => {
+              const resolvedUrl = assets.napUrls[index] ?? null
+
+              return (
+                <ImagePreview
+                  key={`${url}-${index}`}
+                  src={resolvedUrl ?? ""}
+                  alt={`Archivo NAP ${position + 1} de ${installation.nameClient}`}
+                  label={`NAP ${position + 1}`}
+                  isLoading={assets.napLoading}
+                  error={
+                    assets.napError ??
+                    (resolvedUrl ? null : "No se pudo cargar la foto")
+                  }
+                  onDownload={
+                    canDownloadNaps
+                      ? () => handleDownloadNap(index, url)
+                      : undefined
+                  }
+                  downloadLabel={`NAP ${position + 1}`}
+                  isDownloading={downloadingNapIndex === index}
+                />
+              )
+            })}
           </div>
 
           {canDownloadNaps && (
