@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from "react"
+import { useCallback, useEffect, useMemo, useRef, useState } from "react"
 import type { Installation } from "@/shared/types"
 import type { NapPhoto, SelectedMaterial } from "@/shared/lib/installations"
 import { initialMaterials, initialNapPhotos } from "@/shared/lib/installations"
@@ -7,13 +7,18 @@ import { MAX_NAP_PHOTOS, MAX_PHOTO_BYTES } from "@/shared/config/constant"
 interface ArchivesStepOptions {
   /** Instalación existente. Cuando se envía, el asistente trabaja en modo edición. */
   installation?: Installation | null
+  /** URLs ya resueltas de las fotos guardadas, en el orden de `urlsArchives`. */
+  napUrls?: Array<string | null>
 }
 
 /** Estado del paso 4: fotos de la NAP y materiales utilizados. */
-export function useArchivesStep({ installation }: ArchivesStepOptions = {}) {
+export function useArchivesStep({
+  installation,
+  napUrls,
+}: ArchivesStepOptions = {}) {
   // Fotos de la NAP y materiales usados (paso 4)
-  const [napPhotos, setNapPhotos] = useState<NapPhoto[]>(() =>
-    initialNapPhotos(installation),
+  const [photos, setPhotos] = useState<NapPhoto[]>(() =>
+    initialNapPhotos(installation, napUrls),
   )
   const [napPhotoError, setNapPhotoError] = useState<string | null>(null)
   const [materialsUsed, setMaterialsUsed] = useState<SelectedMaterial[]>(() =>
@@ -21,6 +26,21 @@ export function useArchivesStep({ installation }: ArchivesStepOptions = {}) {
   )
   // Última lista de fotos de la NAP, para revocar sus URLs al desmontar
   const napPhotosRef = useRef<NapPhoto[]>([])
+
+  // Las fotos ya guardadas usan la URL que resuelve el backend (firmada en S3
+  // o pública en disco), así que se derivan en vez de guardarse en el estado
+  const napPhotos = useMemo(
+    () =>
+      photos.map((photo) => {
+        if (photo.file || photo.sourceIndex === undefined) return photo
+
+        const resolved = napUrls?.[photo.sourceIndex]
+        if (!resolved || resolved === photo.previewUrl) return photo
+
+        return { ...photo, previewUrl: resolved }
+      }),
+    [photos, napUrls],
+  )
 
   // Mantiene la referencia y libera las URLs de la NAP al desmontar
   useEffect(() => {
@@ -70,7 +90,7 @@ export function useArchivesStep({ installation }: ArchivesStepOptions = {}) {
       setNapPhotoError(error)
 
       if (accepted.length > 0) {
-        setNapPhotos((current) => [
+        setPhotos((current) => [
           ...current,
           ...accepted.map((file) => ({
             file,
@@ -84,7 +104,7 @@ export function useArchivesStep({ installation }: ArchivesStepOptions = {}) {
   )
 
   const removeNapPhoto = useCallback((index: number) => {
-    setNapPhotos((current) => {
+    setPhotos((current) => {
       const target = current[index]
       // Solo las fotos nuevas tienen una URL de objeto que liberar
       if (target?.file) URL.revokeObjectURL(target.previewUrl)
