@@ -96,6 +96,8 @@ export interface NapPhoto {
   name: string
   /** Ruta relativa de una foto ya guardada (solo en edición). */
   existingUrl?: string
+  /** Posición de la foto en `technicalData.urlsArchives` (solo en edición). */
+  sourceIndex?: number
 }
 
 /** Material elegido para la instalación, con lo necesario para mostrarlo. */
@@ -206,15 +208,27 @@ export function initialLocation(installation?: Installation | null): GeoPoint | 
   return { latitude, longitude }
 }
 
-/** Fotos de la NAP que ya están guardadas en el backend. */
-export function initialNapPhotos(installation?: Installation | null): NapPhoto[] {
+/**
+ * Fotos de la NAP que ya están guardadas en el backend.
+ *
+ * `resolvedUrls` trae las URLs ya resueltas por el backend (firmadas en S3 o
+ * públicas en disco) y mantiene el mismo orden que `urlsArchives`.
+ */
+export function initialNapPhotos(
+  installation?: Installation | null,
+  resolvedUrls?: Array<string | null>,
+): NapPhoto[] {
   const urls = installation?.technicalData?.urlsArchives ?? []
 
-  return urls.filter(Boolean).map((url) => ({
-    previewUrl: resolveAssetUrl(url),
-    name: archiveName(url),
-    existingUrl: url,
-  }))
+  return urls
+    .map((url, index) => ({ url, index }))
+    .filter(({ url }) => Boolean(url?.trim()))
+    .map(({ url, index }) => ({
+      previewUrl: resolvedUrls?.[index] ?? resolveAssetUrl(url),
+      name: archiveName(url),
+      existingUrl: url,
+      sourceIndex: index,
+    }))
 }
 
 /** Materiales ya usados en la instalación. */
