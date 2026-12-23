@@ -136,6 +136,20 @@ Los límites de cada campo (longitudes, tamaño máximo de foto, máximo de foto
 
 `NotificationsProvider` carga las notificaciones una vez por sesión y abre un único socket en el canal `/notifications` (`useSocket`). Los eventos `notification` se insertan al inicio de la lista. El contador de no leídas se deriva en el proveedor (`unreadCount`, `hasUnread`). Si el socket falla por sesión expirada, renueva la sesión y reconecta una vez.
 
+## Archivos de instalaciones (disco o S3)
+
+El backend puede guardar los archivos (fotos de la NAP y cédula del cliente) en disco o en Neon Object Storage (S3), según `STORAGE_TYPE`. En la base de datos solo se guarda la **clave** del archivo (`naps/1700000000-foto.webp`), nunca una URL.
+
+- Para mostrar las imágenes hay que pedir la URL al backend:
+  - `GET /installation/:id/identification/url` → `{ url, expiresIn }` (Administrador y Técnico).
+  - `GET /installation/:id/naps/:index/url` → `{ url, expiresIn }` (solo Administrador).
+  - `GET /technical-data/:id/archives/:index/url` → `{ url, expiresIn }` (Administrador y Técnico; es la vía para los técnicos, cuyo endpoint de instalación está restringido).
+- En S3 la URL es **firmada y caduca** (5 min por defecto): el hook `useInstallationAssets` la pide con margen (`staleTime` de 4 min).
+- En disco la URL es pública y puede venir como ruta del servidor: `resolveApiAssetUrl` la apunta al origen de la API.
+- `resolveAssetUrl` (prefijo `VITE_UPLOADS_URL`) queda solo como respaldo para datos antiguos; no sirve para claves guardadas en S3.
+- El hook resuelve las URLs por posición: el índice de `technicalData.urlsArchives` es el mismo que usan la descarga individual y la descarga ZIP.
+- Las descargas (individual y ZIP) no pasan por el navegador con URL firmada: el backend hace streaming con `GET /installation/:id/naps/:index` y `GET /installation/:id/naps/download`.
+
 ## Estilos
 
 - No existe `tailwind.config.js`: la configuración vive en `src/assets/styles/App.css` dentro de `@theme static`.
