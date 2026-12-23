@@ -16,6 +16,14 @@ export interface ApiResponse<T, M = PaginationMeta> {
     meta?: M;
 }
 
+// URL de un archivo guardado en el almacenamiento (disco o S3)
+export interface StorageAssetUrl {
+    /** URL absoluta (S3 firmado) o ruta servida por la API (disco). */
+    url: string;
+    /** Segundos de validez de la URL firmada; `null` cuando es pública. */
+    expiresIn: number | null;
+}
+
 // Interfaz para los parametros de paginación
 export interface PaginationParams {
     page?: number;

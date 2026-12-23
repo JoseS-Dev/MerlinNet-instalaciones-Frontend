@@ -28,6 +28,7 @@ import { useAddressStep } from "@/features/installations/hooks/steps/useAddressS
 import { useTechnicalStep } from "@/features/installations/hooks/steps/useTechnicalStep"
 import { useArchivesStep } from "@/features/installations/hooks/steps/useArchivesStep"
 import { buildInstallationFormData } from "@/features/installations/hooks/buildInstallationFormData"
+import { useInstallationAssets } from "@/shared/hooks/installation/useInstallationAssets"
 
 /** Pasos del asistente de creación de una instalación. */
 export const INSTALLATION_STEPS = [
@@ -81,10 +82,17 @@ export function useInstallationWizard({
   const [isSubmitting, setIsSubmitting] = useState(false)
   const [submitError, setSubmitError] = useState<string | null>(null)
 
-  const client = useClientStep({ installation })
+  // Las fotos de la NAP y la cédula pueden estar en disco o en S3: el backend
+  // devuelve la URL (pública o firmada) de cada archivo
+  const assets = useInstallationAssets(installation, { enabled: Boolean(installation) })
+
+  const client = useClientStep({
+    installation,
+    identificationUrl: assets.identificationUrl,
+  })
   const addressStep = useAddressStep({ installation })
   const technicalStep = useTechnicalStep({ installation })
-  const archives = useArchivesStep({ installation })
+  const archives = useArchivesStep({ installation, napUrls: assets.napUrls })
 
   const { canContinue, attempted, setAttempted } = client
   const { isAddressValid, setAttemptedAddress } = addressStep

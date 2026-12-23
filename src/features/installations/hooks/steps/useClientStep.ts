@@ -9,29 +9,42 @@ import { NAME_MIN_LENGTH, TODAY_ISO, MAX_PHOTO_BYTES } from "@/shared/config/con
 interface ClientStepOptions {
   /** Instalación existente. Cuando se envía, el asistente trabaja en modo edición. */
   installation?: Installation | null
+  /** URL ya resuelta de la foto de identificación (S3 firmada o disco). */
+  identificationUrl?: string | null
 }
 
 /**
  * Estado y validación del paso 1: datos del cliente, plan, cuadrilla y foto
  * de la cédula.
  */
-export function useClientStep({ installation }: ClientStepOptions = {}) {
+export function useClientStep({
+  installation,
+  identificationUrl,
+}: ClientStepOptions = {}) {
   const [form, setForm] = useState<ClientStepForm>(() => initialForm(installation))
   const [attempted, setAttempted] = useState(false)
   const [photo, setPhoto] = useState<File | null>(null)
-  // Ruta de la cédula que ya existe; se conserva si no se reemplaza ni se quita
-  const [existingIdentificationUrl, setExistingIdentificationUrl] = useState<
-    string | null
-  >(installation?.urlIdentificationClient ?? null)
   const [removeIdentification, setRemoveIdentification] = useState(false)
-  const [photoPreview, setPhotoPreview] = useState<string | null>(() =>
-    installation?.urlIdentificationClient
+  // URL de la vista previa de la cédula ya guardada: la que resuelve el
+  // backend (S3 firmada o disco) y, como respaldo, la ruta pública del storage
+  const savedIdentificationUrl =
+    identificationUrl ??
+    (installation?.urlIdentificationClient
       ? resolveAssetUrl(installation.urlIdentificationClient)
-      : null,
-  )
+      : null)
+  // Vista previa del archivo local recién elegido
+  const [localPreview, setLocalPreview] = useState<string | null>(null)
   const [photoError, setPhotoError] = useState<string | null>(null)
   // URL del objeto que se está previsualizando, para revocarla al cambiar la foto
   const previewUrlRef = useRef<string | null>(null)
+
+  // Vista previa de la cédula: el archivo local si se acaba de elegir o la
+  // foto guardada mientras no se haya marcado para eliminar
+  const photoPreview = photo
+    ? localPreview
+    : removeIdentification
+      ? null
+      : savedIdentificationUrl
 
   // Libera la URL de la vista previa al desmontar el asistente
   useEffect(() => {
@@ -126,18 +139,13 @@ export function useClientStep({ installation }: ClientStepOptions = {}) {
           previewUrlRef.current = null
         }
 
+        setLocalPreview(null)
+
         if (photo) {
           setPhoto(null)
-          setPhotoPreview(
-            existingIdentificationUrl
-              ? resolveAssetUrl(existingIdentificationUrl)
-              : null,
-          )
           return
         }
 
-        setExistingIdentificationUrl(null)
-        setPhotoPreview(null)
         setRemoveIdentification(Boolean(installation?.urlIdentificationClient))
         return
       }
@@ -156,11 +164,11 @@ export function useClientStep({ installation }: ClientStepOptions = {}) {
 
       const previewUrl = URL.createObjectURL(file)
       previewUrlRef.current = previewUrl
-      setPhotoPreview(previewUrl)
+      setLocalPreview(previewUrl)
       setPhoto(file)
       setRemoveIdentification(false)
     },
-    [existingIdentificationUrl, installation?.urlIdentificationClient, photo],
+    [installation?.urlIdentificationClient, photo],
   )
 
   return {

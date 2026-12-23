@@ -1,7 +1,7 @@
 import { fetchWithToken } from "@/shared/lib/function";
 import { createCrudService } from "@/shared/lib/factory";
 import { buildQuery } from "@/shared/config/common";
-import type { PaginationParams, Installation, ApiResponse } from "@/shared/types"
+import type { PaginationParams, Installation, ApiResponse, StorageAssetUrl } from "@/shared/types"
 import { InstallationStatus } from "@/shared/config/enum";
 
 // Servicio para consumir el modulo de instalaciones
@@ -61,6 +61,21 @@ export class InstallationService {
         return fetchWithToken(`/installation/${id}/naps/${index}`, {
             method: "GET",
             credentials: "include",
+        })
+    }
+
+    // Método para obtener la URL de una NAP por su posición en `urlsArchives`
+    // En S3 devuelve una URL firmada de corta duración; en disco, la pública
+    getNapFileUrl(id: number, index: number): Promise<ApiResponse<StorageAssetUrl>> {
+        return fetchWithToken(`/installation/${id}/naps/${index}/url`, {
+            method: "GET",
+        })
+    }
+
+    // Método para obtener la URL de la foto de identificación del cliente
+    getIdentificationUrl(id: number): Promise<ApiResponse<StorageAssetUrl>> {
+        return fetchWithToken(`/installation/${id}/identification/url`, {
+            method: "GET",
         })
     }
 
