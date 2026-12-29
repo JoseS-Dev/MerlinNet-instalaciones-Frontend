@@ -1,6 +1,7 @@
 export * from './auth'
 export * from './teams'
 export * from './materials'
+export * from './sales/index'
 export * from './installations'
 export * from './api/api.types'
 export * from './mailer/mail.types'
