@@ -54,7 +54,7 @@ export function useInstallationAssets(
     () => installation?.technicalData?.urlsArchives ?? [],
     [installation?.technicalData?.urlsArchives],
   )
-  const identificationKey = installation?.urlIdentificationClient?.trim() ?? ""
+  const identificationKey = installation?.client?.urlIdentificationClient?.trim() ?? ""
   const hasIdentification = Boolean(identificationKey)
   const directIdentificationUrl = isAbsoluteUrl(identificationKey)
     ? identificationKey

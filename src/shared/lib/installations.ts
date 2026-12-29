@@ -141,17 +141,19 @@ export function archiveName(url: string) {
 export function initialForm(installation?: Installation | null): ClientStepForm {
   if (!installation) return EMPTY_FORM
 
+  const client = installation.client
+
   return {
     subscriptionPlanId: installation.subscriptionPlanId
       ? String(installation.subscriptionPlanId)
       : "",
-    teamId: String(installation.teamId),
-    nameClient: installation.nameClient,
-    identificationClient: installation.identificationClient,
-    dateOfBirth: toDateInputValue(installation.dateOfBirth),
-    mainPhoneNumber: installation.mainPhoneNumber,
-    secondaryPhoneNumber: installation.secondaryPhoneNumber ?? "",
-    emailClient: installation.emailClient,
+    teamId: installation.teamId ? String(installation.teamId) : "",
+    nameClient: client?.nameClient ?? "",
+    identificationClient: client?.identificationClient ?? "",
+    dateOfBirth: toDateInputValue(client?.dateOfBirth),
+    mainPhoneNumber: client?.mainPhoneNumber ?? "",
+    secondaryPhoneNumber: client?.secondaryPhoneNumber ?? "",
+    emailClient: client?.emailClient ?? "",
   }
 }
 
