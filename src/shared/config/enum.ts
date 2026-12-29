@@ -39,3 +39,10 @@ export enum InstallationStatus {
     Pendiente = "Pendiente",
     Cancelada = "Cancelada",
 }
+
+// Enum para los estados de las ventas
+export enum SaleStatus {
+    Oportunidad = "Oportunidad",
+    Activo = "Activo",
+    Anulado = "Anulado",
+}

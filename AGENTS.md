@@ -132,6 +132,36 @@ Todas las vistas son `lazy` con fallback `<Loader />`. Añade nuevas páginas al
 
 Los límites de cada campo (longitudes, tamaño máximo de foto, máximo de fotos) están en `src/shared/config/constant.ts` y replican las validaciones del backend. La misma vista se usa en ambos paneles.
 
+### Cliente, dirección y venta en el asistente
+
+Con la normalización de las tablas (`Client`, `Address`, `Sale`), el backend ya no acepta campos planos del cliente en la instalación:
+
+- El cliente viaja anidado en el campo `client` (JSON) y la dirección en `address` (JSON); la foto de la cédula sigue en el campo `identifications` y el backend la asocia al cliente.
+- `POST /installation` y `PATCH /installation/:id` aceptan `saleId` para vincular la instalación a una venta: el backend reutiliza el cliente y la dirección de esa venta. `removeSale` (booleano) desvincula la venta en edición.
+- `GET /sale/link` (Administrador y Técnico) lista las ventas no anuladas con su cliente y su dirección, para poder asociarlas en el asistente.
+
+En el frontend:
+
+- `buildInstallationFormData` arma el `FormData` con `client`, `address`, `technicalData`, `materials` y `saleId`.
+- `SaleLinkPicker` (paso 1) es un bloque compacto con la pregunta "¿Quieres asociar una venta a esta instalación?" y el botón "Ver ventas": la lista se abre en `SaleLinkModal` (búsqueda + paginación) para no ocupar el paso. Al elegir la venta se rellenan el cliente, el plan y la dirección (paso 2), esos campos quedan bloqueados y el mapa pasa a modo lectura.
+- `useSalesForInstallation` (`src/shared/hooks/`) consulta `GET /sale/link` y expone la paginación.
+
+## Panel del vendedor (ventas)
+
+`src/features/seller/` sigue el mismo patrón por capas que el resto de features:
+
+- `api/sales/client/client.api.ts` y `api/sales/sale/sale.api.ts`: servicios de clientes y ventas.
+- `hooks/client/useClient.ts`: `useClientsList`, `useClientDetail`, `useClientIdentificationUrl` (URL de la cédula, disk o S3) y `useClientMutations`.
+- `hooks/sale/useSale.ts`: `useSalesList`, `useSalesBySellerList`, `useSaleDetail` y `useSaleMutations` (incluye `changeSaleStatus`, que usa `PATCH /sale/:id/status`).
+- `hooks/sale/useSaleList.ts`: estado del listado (búsqueda, filtro de estado y paginación) del vendedor. Incluye `handleAdvanceStatus`, que avanza la venta al siguiente estado desde el icono de la carta (`SaleCard`), con confirmación previa.
+- `components/sales/`: `SaleCard`, `SalesGrid`, `SalesSection` y `SaleDetailsModal`.
+
+Filtros que acepta el backend en `/sale/seller/:sellerId`: `search` (plan, cliente o dirección) y `status` (`Oportunidad`, `Activo`, `Anulado`). Los estados y sus transiciones válidas están en `src/shared/config/common.ts` (`SALE_STATUS_*`, `SALE_STATUS_TRANSITIONS`).
+
+El panel del vendedor (`pages/Home.tsx`) consume `GET /metrics/seller/:sellerId` con `month` y `year` mediante `useMetricsSeller` (`src/shared/hooks/useMetric.ts`). El backend responde `{ totalSales, newSales }`; el tipo vive en `MetricResponseSeller`. Los componentes del panel (`SalesStatusRing`, `RecentSales`) son propios del vendedor.
+
+La creación de ventas (`pages/newSale.tsx`, ruta `/seller/ventas/nueva`) es un asistente de tres pasos (`useSaleWizard`): datos del cliente y cédula, dirección con mapa, y plan + fecha de la venta. Reutiliza `useClientStep` (con `requireTeam: false`, porque la venta no lleva cuadrilla) y `useAddressStep` del asistente de instalaciones. El envío es un `FormData` con `client` y `address` como texto JSON y la foto de la cédula en el campo `file` (`buildSaleFormData`).
+
 ## Notificaciones en tiempo real
 
 `NotificationsProvider` carga las notificaciones una vez por sesión y abre un único socket en el canal `/notifications` (`useSocket`). Los eventos `notification` se insertan al inicio de la lista. El contador de no leídas se deriva en el proveedor (`unreadCount`, `hasUnread`). Si el socket falla por sesión expirada, renueva la sesión y reconecta una vez.

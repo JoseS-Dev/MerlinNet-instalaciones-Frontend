@@ -6,6 +6,7 @@ import type {
   MetricResponseAdmin,
   MetricResponseTechnical,
   ApiResponse,
+  MetricResponseSeller
 } from "@/shared/types";
 
 const metricService = new MetricService();
@@ -62,6 +63,33 @@ export function useMetricsTechnical(
       ? getQueryErrorMessage(
           query.error,
           "Error al obtener las métricas del equipo",
+        )
+      : null,
+    refetch: query.refetch,
+  };
+}
+
+// Hook de lectura de las métricas de un vendedor
+export function useMetricsSeller(
+  sellerId: number,
+  params: PaginationParams = {},
+  enabled = true,
+) {
+  const query = useQuery<ApiResponse<MetricResponseSeller>>({
+    queryKey: [...metricKeys.all, "seller", sellerId, params] as const,
+    queryFn: () => metricService.getAllMetricsSeller(sellerId, params),
+    enabled: Boolean(sellerId) && enabled,
+    placeholderData: (prev) => prev,
+    staleTime: 30_000,
+  });
+
+  return {
+    metricsSeller: query.data?.data ?? null,
+    loading: query.isPending || query.isFetching,
+    error: query.error
+      ? getQueryErrorMessage(
+          query.error,
+          "Error al obtener las métricas del vendedor",
         )
       : null,
     refetch: query.refetch,
