@@ -119,12 +119,12 @@ export function InstallationCard({
             className="line-clamp-2 font-display text-xl font-semibold leading-snug
             text-merlin-surface"
           >
-            {installation.nameClient}
+            {installation.client?.nameClient ?? "Cliente"}
           </h3>
 
           <p className="inline-flex items-center gap-2 text-sm text-merlin-surface/80">
             <Fingerprint aria-hidden="true" className="size-3.5" strokeWidth={1.75} />
-            {installation.identificationClient}
+            {installation.client?.identificationClient ?? "Sin identificación"}
           </p>
         </div>
       </header>
@@ -216,8 +216,8 @@ export function InstallationCard({
                 <IconButton
                   label={
                     nextStatus
-                      ? `Avanzar estado de la instalación de ${installation.nameClient} a ${INSTALLATION_STATUS_LABELS[nextStatus]}`
-                      : `La instalación de ${installation.nameClient} ya está en su estado final`
+                      ? `Avanzar estado de la instalación de ${installation.client?.nameClient ?? "cliente"} a ${INSTALLATION_STATUS_LABELS[nextStatus]}`
+                      : `La instalación de ${installation.client?.nameClient ?? "cliente"} ya está en su estado final`
                   }
                   size="sm"
                   onClick={() => onAdvanceStatus(installation)}
@@ -234,7 +234,7 @@ export function InstallationCard({
               {canManage && (
                 <>
                   <IconButton
-                    label={`Editar instalación de ${installation.nameClient}`}
+                    label={`Editar instalación de ${installation.client?.nameClient ?? "cliente"}`}
                     size="sm"
                     onClick={() => onEdit?.(installation)}
                     disabled={!onEdit}
@@ -243,7 +243,7 @@ export function InstallationCard({
                   </IconButton>
 
                   <IconButton
-                    label={`Eliminar instalación de ${installation.nameClient}`}
+                    label={`Eliminar instalación de ${installation.client?.nameClient ?? "cliente"}`}
                     size="sm"
                     variant="danger"
                     onClick={() => onDelete?.(installation)}

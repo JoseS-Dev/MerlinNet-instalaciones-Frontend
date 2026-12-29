@@ -76,7 +76,7 @@ export function InstallationDetailsModal({
 
   // Clave del archivo de identificación en el almacenamiento (disco o S3).
   // La URL real la resuelve `useInstallationAssets`.
-  const identificationUrl = installation.urlIdentificationClient?.trim() ?? ""
+  const identificationUrl = installation.client?.urlIdentificationClient?.trim() ?? ""
   // Se conserva el índice original de `urlsArchives` porque el backend
   // descarga la NAP por posición; filtrar sin guardarlo descargaría otra foto.
   const napArchives = (technicalData?.urlsArchives ?? [])
@@ -113,39 +113,39 @@ export function InstallationDetailsModal({
         <DetailRowAdmin
           icon={<UserRound className="size-4" strokeWidth={1.75} />}
           label="Nombre"
-          value={installation.nameClient}
+          value={installation.client?.nameClient ?? "—"}
         />
 
         <DetailRowAdmin
           icon={<Fingerprint className="size-4" strokeWidth={1.75} />}
           label="Identificación"
-          value={installation.identificationClient}
+          value={installation.client?.identificationClient ?? "—"}
         />
 
         <DetailRowAdmin
           icon={<Mail className="size-4" strokeWidth={1.75} />}
           label="Correo"
-          value={installation.emailClient}
+          value={installation.client?.emailClient ?? "—"}
         />
 
         <DetailRowAdmin
           icon={<Phone className="size-4" strokeWidth={1.75} />}
           label="Teléfono principal"
-          value={installation.mainPhoneNumber}
+          value={installation.client?.mainPhoneNumber ?? "—"}
         />
 
-        {installation.secondaryPhoneNumber && (
+        {installation.client?.secondaryPhoneNumber && (
           <DetailRowAdmin
             icon={<Phone className="size-4" strokeWidth={1.75} />}
             label="Teléfono secundario"
-            value={installation.secondaryPhoneNumber}
+            value={installation.client.secondaryPhoneNumber}
           />
         )}
 
         <DetailRowAdmin
           icon={<CalendarDays className="size-4" strokeWidth={1.75} />}
           label="Fecha de nacimiento"
-          value={formatCalendarDate(installation.dateOfBirth)}
+          value={installation.client?.dateOfBirth ? formatCalendarDate(installation.client.dateOfBirth) : "—"}
         />
       </DetailSection>
 
@@ -253,7 +253,7 @@ export function InstallationDetailsModal({
         <DetailSection title="Cédula del cliente">
           <ImagePreview
             src={assets.identificationUrl ?? ""}
-            alt={`Identificación de ${installation.nameClient}`}
+            alt={`Identificación de ${installation.client?.nameClient ?? "cliente"}`}
             label="Documento de identificación"
             className="sm:col-span-2"
             isLoading={assets.identificationLoading}
@@ -277,7 +277,7 @@ export function InstallationDetailsModal({
                 <ImagePreview
                   key={`${url}-${index}`}
                   src={resolvedUrl ?? ""}
-                  alt={`Archivo NAP ${position + 1} de ${installation.nameClient}`}
+                  alt={`Archivo NAP ${position + 1} de ${installation.client?.nameClient ?? "cliente"}`}
                   label={`NAP ${position + 1}`}
                   isLoading={assets.napLoading}
                   error={
@@ -327,7 +327,7 @@ export function InstallationDetailsModal({
     <Modal
       isOpen
       onClose={onClose}
-      title={installation.nameClient}
+      title={installation.client?.nameClient ?? "Instalación"}
       description={address?.addressComplete || "Sin dirección registrada"}
       size="xl"
       footer={
