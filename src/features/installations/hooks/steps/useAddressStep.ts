@@ -37,6 +37,16 @@ export function useAddressStep({ installation }: AddressStepOptions = {}) {
   )
 
   /**
+   * Reemplaza los campos de la dirección con los valores recibidos.
+   *
+   * Se usa cuando la dirección viene de otra entidad (por ejemplo, la venta
+   * que se asocia a la instalación).
+   */
+  const applyAddress = useCallback((values: AddressStepForm) => {
+    setAddress({ ...values })
+  }, [])
+
+  /**
    * Aplica el punto elegido en el mapa. Si el geocodificador inverso devolvió
    * una dirección, reemplaza los campos; si no, solo guarda las coordenadas
    * para no borrar lo que el usuario haya escrito a mano.
@@ -109,6 +119,7 @@ export function useAddressStep({ installation }: AddressStepOptions = {}) {
     attemptedAddress,
     setAttemptedAddress,
     location,
+    applyAddress,
     applyLocation,
     clearLocation,
   }

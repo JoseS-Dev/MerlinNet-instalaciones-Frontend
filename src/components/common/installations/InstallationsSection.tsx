@@ -80,7 +80,7 @@ export function InstallationsSection({
       <div className="pt-6">
         {isLoading ? (
           <div
-            className="grid gap-4 sm:grid-cols-2 sm:gap-5 lg:grid-cols-3"
+            className="grid gap-4 xl:grid-cols-3 xl:gap-5 grid-cols-3"
             aria-hidden="true"
           >
             {[0, 1, 2, 3, 4, 5].map((item) => (

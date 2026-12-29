@@ -11,6 +11,11 @@ interface ClientStepOptions {
   installation?: Installation | null
   /** URL ya resuelta de la foto de identificación (S3 firmada o disco). */
   identificationUrl?: string | null
+  /**
+   * Cuando es `false`, la cuadrilla deja de ser obligatoria. Se usa en las
+   * ventas, donde el técnico responsable se asigna al crear la instalación.
+   */
+  requireTeam?: boolean
 }
 
 /**
@@ -20,6 +25,7 @@ interface ClientStepOptions {
 export function useClientStep({
   installation,
   identificationUrl,
+  requireTeam = true,
 }: ClientStepOptions = {}) {
   const [form, setForm] = useState<ClientStepForm>(() => initialForm(installation))
   const [attempted, setAttempted] = useState(false)
@@ -29,8 +35,8 @@ export function useClientStep({
   // backend (S3 firmada o disco) y, como respaldo, la ruta pública del storage
   const savedIdentificationUrl =
     identificationUrl ??
-    (installation?.urlIdentificationClient
-      ? resolveAssetUrl(installation.urlIdentificationClient)
+    (installation?.client?.urlIdentificationClient
+      ? resolveAssetUrl(installation.client.urlIdentificationClient)
       : null)
   // Vista previa del archivo local recién elegido
   const [localPreview, setLocalPreview] = useState<string | null>(null)
@@ -104,9 +110,13 @@ export function useClientStep({
           ? "Debe contener exactamente 11 dígitos"
           : undefined,
 
-      teamId: !form.teamId ? "Selecciona la cuadrilla que realiza la instalación" : undefined,
+      teamId: requireTeam
+        ? form.teamId
+          ? undefined
+          : "Selecciona la cuadrilla que realiza la instalación"
+        : undefined,
     }
-  }, [form])
+  }, [form, requireTeam])
 
   const canContinue = useMemo(
     () => Object.values(errors).every((error) => !error),
@@ -146,7 +156,7 @@ export function useClientStep({
           return
         }
 
-        setRemoveIdentification(Boolean(installation?.urlIdentificationClient))
+        setRemoveIdentification(Boolean(installation?.client?.urlIdentificationClient))
         return
       }
 
@@ -168,7 +178,7 @@ export function useClientStep({
       setPhoto(file)
       setRemoveIdentification(false)
     },
-    [installation?.urlIdentificationClient, photo],
+    [installation?.client?.urlIdentificationClient, photo],
   )
 
   return {

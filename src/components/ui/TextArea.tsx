@@ -11,6 +11,8 @@ export type TextAreaProps = {
   name?: string
   id?: string
   disabled?: boolean
+  /** Muestra el valor sin permitir la edición (datos que vienen de otra entidad). */
+  readOnly?: boolean
   required?: boolean
   maxLength?: number
   /** Marca el campo como inválido (borde y foco en rojo). */

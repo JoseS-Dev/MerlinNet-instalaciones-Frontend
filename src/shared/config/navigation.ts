@@ -7,7 +7,8 @@ import {
     MoundShovel,
     Rss,
     Mails,
-    Hammer
+    Hammer,
+    DollarSign
 } from "lucide-react"
 import { UserRole } from "./enum"
 
@@ -61,6 +62,12 @@ export const MENU_ITEMS: MenuItem[] = [
     {icon: User, label: 'Perfil', href: '/technical/perfil', roles: [UserRole.Tecnico]},
     {icon: MoundShovel, label: 'Instalaciones', href: '/technical/instalaciones', roles: [UserRole.Tecnico]},
     {icon: UserGroup, label: 'Equipos', href: '/technical/equipos', roles: [UserRole.Tecnico]},
+
+    // Panel vendedor
+    {icon: Home, label: 'Inicio', href: '/seller/inicio', roles: [UserRole.Vendedor]},
+    {icon: User, label: 'Perfil', href: '/seller/perfil', roles: [UserRole.Vendedor]},
+    {icon: DollarSign, label: 'Ventas', href: '/seller/ventas', roles: [UserRole.Vendedor]},
+    
 ]
 
 

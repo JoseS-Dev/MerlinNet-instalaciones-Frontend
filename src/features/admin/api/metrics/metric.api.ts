@@ -16,4 +16,10 @@ export class MetricService {
             method: "GET"
         })
     }
+
+    async getAllMetricsSeller(sellerId: number, params?: PaginationParams) {
+        return fetchWithToken(`/metrics/seller/${sellerId}${buildQuery(params)}`, {
+            method: "GET"
+        })
+    }
 }

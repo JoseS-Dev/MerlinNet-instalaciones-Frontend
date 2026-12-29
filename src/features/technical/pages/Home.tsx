@@ -137,7 +137,7 @@ export function TechnicalHome() {
 
           {isTeamsLoading ? (
             <div
-              className="grid gap-4 sm:grid-cols-2 sm:gap-5"
+              className="grid gap-4 xl:grid-cols-2 xl:gap-5"
               aria-busy="true"
             >
               {[0, 1].map((item) => (
@@ -168,7 +168,7 @@ export function TechnicalHome() {
           ) : (
             <section
               aria-label="Indicadores de la cuadrilla"
-              className="grid gap-4 sm:grid-cols-2 sm:gap-5"
+              className="grid gap-4 xl:grid-cols-2 xl:gap-5"
             >
               <MetricStat
                 label="Instalaciones de la cuadrilla"

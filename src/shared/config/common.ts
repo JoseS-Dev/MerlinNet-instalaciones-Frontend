@@ -6,7 +6,7 @@ import {
   TICKETS_URL,
   WHATSAPP_URL,
 } from "./constant"
-import { UserRole, InvitationStatus, InstallationStatus, InstallationType } from "./enum"
+import { UserRole, InvitationStatus, InstallationStatus, InstallationType, SaleStatus } from "./enum"
 import type { BadgeVariant } from "@/components/ui/Badge"
 
 const instagramHandle =
@@ -188,6 +188,63 @@ export function getNextInstallationStatus(
   const index = INSTALLATION_STATUS_ORDER.indexOf(status)
   if (index < 0 || index >= INSTALLATION_STATUS_ORDER.length - 1) return null
   return INSTALLATION_STATUS_ORDER[index + 1]
+}
+
+// Etiquetas legibles del estado de una venta
+export const SALE_STATUS_LABELS: Record<SaleStatus, string> = {
+  [SaleStatus.Oportunidad]: "Oportunidad",
+  [SaleStatus.Activo]: "Activo",
+  [SaleStatus.Anulado]: "Anulado",
+}
+
+// Variante visual del estado de la venta
+export const SALE_STATUS_VARIANTS: Record<SaleStatus, BadgeVariant> = {
+  [SaleStatus.Oportunidad]: "gold",
+  [SaleStatus.Activo]: "success",
+  [SaleStatus.Anulado]: "danger",
+}
+
+// Color del punto y de la franja superior según el estado
+export const SALE_STATUS_DOT: Record<SaleStatus, string> = {
+  [SaleStatus.Oportunidad]: "bg-merlin-gold",
+  [SaleStatus.Activo]: "bg-merlin-success",
+  [SaleStatus.Anulado]: "bg-merlin-danger",
+}
+
+export const SALE_STATUS_BAR: Record<SaleStatus, string> = {
+  [SaleStatus.Oportunidad]:
+    "bg-linear-to-r from-merlin-gold to-merlin-gold-bright",
+  [SaleStatus.Activo]: "bg-merlin-success",
+  [SaleStatus.Anulado]: "bg-merlin-danger",
+}
+
+// Opciones del filtro por estado de venta
+export const SALE_STATUS_OPTIONS: { value: SaleStatus; label: string }[] = [
+  { value: SaleStatus.Oportunidad, label: "Oportunidad" },
+  { value: SaleStatus.Activo, label: "Activo" },
+  { value: SaleStatus.Anulado, label: "Anulado" },
+]
+
+// Transiciones válidas del estado de una venta (las valida el backend)
+export const SALE_STATUS_TRANSITIONS: Record<SaleStatus, SaleStatus[]> = {
+  [SaleStatus.Oportunidad]: [SaleStatus.Activo, SaleStatus.Anulado],
+  [SaleStatus.Activo]: [SaleStatus.Anulado],
+  [SaleStatus.Anulado]: [],
+}
+
+// Orden del ciclo de vida para el avance rápido desde la carta.
+// Cada salto es una transición válida en el backend y `Anulado` es terminal.
+export const SALE_STATUS_ORDER: SaleStatus[] = [
+  SaleStatus.Oportunidad,
+  SaleStatus.Activo,
+  SaleStatus.Anulado,
+]
+
+/** Siguiente estado de una venta, o `null` si ya está en el estado final. */
+export function getNextSaleStatus(status: SaleStatus): SaleStatus | null {
+  const index = SALE_STATUS_ORDER.indexOf(status)
+  if (index < 0 || index >= SALE_STATUS_ORDER.length - 1) return null
+  return SALE_STATUS_ORDER[index + 1]
 }
 
 export const MONTHS = [

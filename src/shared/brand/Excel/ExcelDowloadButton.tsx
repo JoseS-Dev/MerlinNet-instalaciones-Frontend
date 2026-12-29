@@ -67,11 +67,11 @@ export function ExcelDownloadButton({ data, isLoading = false }: ExcelDownloadBu
 
                 return [
                     installation.id,
-                    text(installation.nameClient),
-                    text(installation.emailClient),
-                    text(installation.identificationClient),
-                    text(installation.mainPhoneNumber),
-                    text(installation.secondaryPhoneNumber),
+                    text(installation.client?.nameClient),
+                    text(installation.client?.emailClient),
+                    text(installation.client?.identificationClient),
+                    text(installation.client?.mainPhoneNumber),
+                    text(installation.client?.secondaryPhoneNumber),
                     text(installation.team?.nameTeam),
                     text(installation.address?.street),
                     readableDate(installation.dateOfInstallation),

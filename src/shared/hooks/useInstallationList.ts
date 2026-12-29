@@ -13,7 +13,7 @@ import {
 import type { InstallationStatus } from "@/shared/config/enum";
 import type { Installation } from "@/shared/types";
 
-// Instalaciones por página: 3 columnas × 2 filas en escritorio
+// Instalaciones por página: 6, suficiente para 2 o 3 columnas en escritorio
 export const INSTALLATIONS_LIST_LIMIT = 6;
 
 export type UseInstallationListOptions = {
@@ -112,7 +112,7 @@ export function useInstallationList({
 
       const confirmation = await SweetAlert.confirm(
         "Avanzar estado de la instalación",
-        `¿Deseas cambiar el estado de la instalación de "${installation.nameClient}" de ${INSTALLATION_STATUS_LABELS[installation.status]} a ${INSTALLATION_STATUS_LABELS[nextStatus]}?`,
+        `¿Deseas cambiar el estado de la instalación de "${installation.client?.nameClient ?? "cliente"}" de ${INSTALLATION_STATUS_LABELS[installation.status]} a ${INSTALLATION_STATUS_LABELS[nextStatus]}?`,
         {
           confirmButtonText: "Avanzar",
           cancelButtonText: "Cancelar",
@@ -147,7 +147,7 @@ export function useInstallationList({
     async (installation: Installation) => {
       const confirmation = await SweetAlert.confirm(
         "Eliminar instalación",
-        `¿Estás seguro de que deseas eliminar la instalación de "${installation.nameClient}"? Esta acción no se puede deshacer.`,
+        `¿Estás seguro de que deseas eliminar la instalación de "${installation.client?.nameClient ?? "cliente"}"? Esta acción no se puede deshacer.`,
       );
 
       if (!confirmation.isConfirmed) return;

@@ -53,6 +53,13 @@ const TechnicalTeam = lazy(() => import("@/features/technical/pages").then(m => 
 const NewInstallations = lazy(() => import("@/features/installations/pages").then(m => ({ default: m.NewInstallations })));
 const EditInstallations = lazy(() => import("@/features/installations/pages").then(m => ({ default: m.EditInstallations })));
 
+// Vistas de Vendedor
+const SellerHome = lazy(() => import("@/features/seller/pages").then(m => ({ default: m.SellerHome })));
+const SellerProfile = lazy(() => import("@/features/seller/pages").then(m => ({ default: m.SellerProfile })));
+const SellerSales = lazy(() => import("@/features/seller/pages").then(m => ({ default: m.SellerSales })));
+const SellerNotifications = lazy(() => import("@/features/seller/pages").then(m => ({ default: m.SellerNotifications })));
+const NewSale = lazy(() => import("@/features/seller/pages").then(m => ({ default: m.NewSale })));
+
 // Rutas de la web
 export const routesConfig: AppRouteConfig[] = [
     {
@@ -212,6 +219,38 @@ export const routesConfig: AppRouteConfig[] = [
                 path: "/technical/equipos",
                 element: withSuspense(<TechnicalTeam />),
                 meta: { title: "Equipos | MerlinNet", noindex: true },
+            },
+        ]
+    },
+
+    // Vista del panel vendedor
+    {
+        element: <ProtectedRoute allowedRoles={[UserRole.Vendedor]}/>,
+        children: [
+            {
+                path: "/seller/inicio",
+                element: withSuspense(<SellerHome />),
+                meta: { title: "Inicio Vendedor | MerlinNet", noindex: true },
+            },
+            {
+                path: "/seller/perfil",
+                element: withSuspense(<SellerProfile />),
+                meta: { title: "Perfil Vendedor | MerlinNet", noindex: true },
+            },
+            {
+                path: "/seller/ventas",
+                element: withSuspense(<SellerSales />),
+                meta: { title: "Ventas Vendedor | MerlinNet", noindex: true },
+            },
+            {
+                path: "/seller/ventas/nueva",
+                element: withSuspense(<NewSale />),
+                meta: { title: "Nueva venta | MerlinNet", noindex: true },
+            },
+            {
+                path: "/seller/notificaciones",
+                element: withSuspense(<SellerNotifications />),
+                meta: { title: "Notificaciones Vendedor | MerlinNet", noindex: true },
             },
         ]
     },

@@ -20,7 +20,7 @@ type RecentListsProps = {
 /** Últimas instalaciones y últimos usuarios registrados. */
 export function RecentLists({ installations, users }: RecentListsProps) {
   return (
-    <div className="grid gap-6 xl:grid-cols-2">
+    <div className="grid gap-6 2xl:grid-cols-2">
       <RecentInstallations installations={installations} />
       <RecentUsers users={users} />
     </div>
@@ -68,7 +68,7 @@ function RecentInstallations({ installations }: { installations: Installation[] 
               <span className="flex min-w-0 flex-col gap-1 sm:flex-1 sm:flex-row sm:items-center sm:gap-3">
                 <span className="flex min-w-0 flex-col sm:flex-1">
                   <span className="truncate font-medium text-merlin-ink transition-colors duration-200 group-hover:text-merlin-accent">
-                    {installation.nameClient}
+                   {installation.client?.nameClient ?? "Cliente"}
                   </span>
                   <span className="truncate text-sm text-merlin-muted">
                     {installation.team?.nameTeam ?? "Sin cuadrilla"}
