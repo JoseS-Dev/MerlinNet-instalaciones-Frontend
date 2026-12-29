@@ -17,6 +17,10 @@ export interface BuildInstallationFormDataInput {
   materialsUsed: SelectedMaterial[]
   photo: File | null
   removeIdentification: boolean
+  /** Venta a la que se asocia la instalación. */
+  saleId?: number | null
+  /** Desvincula la venta que tenía la instalación (solo en edición). */
+  removeSale?: boolean
   isEditing: boolean
 }
 
@@ -24,8 +28,10 @@ export interface BuildInstallationFormDataInput {
  * Arma el `FormData` que espera el backend para crear (`POST`) o actualizar
  * (`PATCH`) una instalación.
  *
- * En edición, los campos opcionales vacíos se envían como `null` (o con su
- * flag `remove*`) para limpiarlos.
+ * El cliente y la dirección viajan anidados como texto JSON (son tablas
+ * propias del modelo normalizado) y la foto de la cédula en el campo
+ * `identifications`. En edición, los campos opcionales vacíos se envían como
+ * `null` (o con su flag `remove*`) para limpiarlos.
  */
 export function buildInstallationFormData({
   form,
@@ -36,6 +42,8 @@ export function buildInstallationFormData({
   materialsUsed,
   photo,
   removeIdentification,
+  saleId,
+  removeSale,
   isEditing,
 }: BuildInstallationFormDataInput): FormData {
   const data = new FormData()
@@ -53,17 +61,28 @@ export function buildInstallationFormData({
   } else if (isEditing) {
     data.append("removeSubscriptionPlan", "true")
   }
-  data.append("nameClient", form.nameClient.trim().replace(/\s+/g, " "))
-  data.append("identificationClient", form.identificationClient.trim().toUpperCase())
-  data.append("emailClient", form.emailClient.trim().toLowerCase())
-  data.append("dateOfBirth", form.dateOfBirth)
-  data.append("mainPhoneNumber", form.mainPhoneNumber.trim())
 
+  // Cliente: se crea o actualiza según su identificación. El backend guarda
+  // la foto de la cédula en este mismo registro.
   const secondaryPhone = optionalText(form.secondaryPhoneNumber)
-  if (secondaryPhone) {
-    data.append("secondaryPhoneNumber", secondaryPhone)
-  } else if (isEditing) {
-    data.append("removeSecondaryPhoneNumber", "true")
+
+  data.append(
+    "client",
+    JSON.stringify({
+      nameClient: form.nameClient.trim().replace(/\s+/g, " "),
+      identificationClient: form.identificationClient.trim().toUpperCase(),
+      emailClient: form.emailClient.trim().toLowerCase(),
+      dateOfBirth: form.dateOfBirth,
+      mainPhoneNumber: form.mainPhoneNumber.trim(),
+      ...(secondaryPhone ? { secondaryPhoneNumber: secondaryPhone } : {}),
+    }),
+  )
+
+  // Venta asociada: el backend reutiliza su cliente y su dirección
+  if (saleId) {
+    data.append("saleId", String(saleId))
+  } else if (removeSale) {
+    data.append("removeSale", "true")
   }
 
   // Programación de la instalación

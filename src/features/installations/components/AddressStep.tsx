@@ -25,13 +25,19 @@ export function AddressStep({ wizard }: AddressStepProps) {
     applyLocation,
     clearLocation,
     limits,
+    isLinkedToSale,
+    linkedSale,
   } = wizard
 
   return (
     <div className="grid min-h-0 gap-4 lg:h-full lg:grid-cols-5 lg:grid-rows-1">
       {/* Mapa (60%) */}
       <div className="min-h-80 lg:col-span-3 lg:min-h-0">
-        <AddressMap location={location} onSelect={applyLocation} />
+        <AddressMap
+          location={location}
+          onSelect={applyLocation}
+          readOnly={isLinkedToSale}
+        />
       </div>
 
       {/* Campos de la dirección (40%) */}
@@ -54,7 +60,11 @@ export function AddressStep({ wizard }: AddressStepProps) {
 
         <FormSection
           title="Dirección"
-          description="Revisa los datos detectados y ajusta lo que haga falta."
+          description={
+            isLinkedToSale
+              ? `Dirección de la venta #${linkedSale?.id ?? ""}: no se puede editar.`
+              : "Revisa los datos detectados y ajusta lo que haga falta."
+          }
           className="lg:flex-1"
         >
           <div className="grid gap-4">
@@ -71,6 +81,7 @@ export function AddressStep({ wizard }: AddressStepProps) {
                 maxLength={limits.addressPartLimit}
                 placeholder="Urb. Los Robles"
                 autoComplete="off"
+                readOnly={isLinkedToSale}
                 invalid={Boolean(addressFieldError("urbanization"))}
               />
             </Field>
@@ -89,6 +100,7 @@ export function AddressStep({ wizard }: AddressStepProps) {
                   maxLength={limits.addressPartLimit}
                   placeholder="Av. Principal"
                   autoComplete="off"
+                  readOnly={isLinkedToSale}
                   invalid={Boolean(addressFieldError("street"))}
                 />
               </Field>
@@ -106,6 +118,7 @@ export function AddressStep({ wizard }: AddressStepProps) {
                   maxLength={limits.houseNumberLimit}
                   placeholder="Casa 12"
                   autoComplete="off"
+                  readOnly={isLinkedToSale}
                   invalid={Boolean(addressFieldError("houseNumber"))}
                 />
               </Field>
@@ -125,6 +138,7 @@ export function AddressStep({ wizard }: AddressStepProps) {
                 onChange={(event) => updateAddressField("addressComplete", event.target.value)}
                 maxLength={limits.addressCompleteLimit}
                 placeholder="Urb. Los Robles, Av. Principal, Casa 12"
+                readOnly={isLinkedToSale}
                 invalid={Boolean(addressFieldError("addressComplete"))}
               />
             </Field>
@@ -156,7 +170,7 @@ export function AddressStep({ wizard }: AddressStepProps) {
               </div>
             </div>
 
-            {location && (
+            {location && !isLinkedToSale && (
               <button
                 type="button"
                 onClick={clearLocation}

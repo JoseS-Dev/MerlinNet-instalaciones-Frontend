@@ -13,6 +13,7 @@ import { Select } from "@/components/ui/Select"
 import { useEquipmentsList } from "@/shared/hooks/useEquipment"
 import { useSubscriptionsList } from "@/features/admin/hooks/subscriptions/useSubscriptions"
 import { IdentificationUpload } from "@/features/installations/components/IdentificationUpload"
+import { SaleLinkPicker } from "@/features/installations/components/SaleLinkPicker"
 import type { InstallationWizardState } from "@/features/installations/hooks/useInstallationWizard"
 import { FormSection } from "@/features/installations/components/FormSection"
 import { formatPrice } from "@/shared/lib/function"
@@ -33,8 +34,17 @@ const LABEL_CLASS = "text-[15px] font-medium"
  * del panel sin hacer scroll.
  */
 export function ClientDataStep({ wizard }: ClientDataStepProps) {
-  const { form, updateField, fieldError, limits, photo, photoPreview, photoError, selectPhoto } =
-    wizard
+  const {
+    form,
+    updateField,
+    fieldError,
+    limits,
+    photo,
+    photoPreview,
+    photoError,
+    selectPhoto,
+    isLinkedToSale,
+  } = wizard
 
   const { subscriptions } = useSubscriptionsList({ page: 1, limit: 100 })
   const { equipments } = useEquipmentsList({ page: 1, limit: 100 })
@@ -56,11 +66,18 @@ export function ClientDataStep({ wizard }: ClientDataStepProps) {
 
   return (
     <div className="flex h-full min-h-0 flex-col gap-4">
+      {/* Venta asociada: rellena el cliente y la dirección de los pasos 1 y 2 */}
+      <SaleLinkPicker wizard={wizard} />
+
       {/* Fila superior: datos personales + plan y cuadrilla */}
       <div className="grid gap-4 lg:grid-cols-12">
         <FormSection
           title="Datos del cliente"
-          description="Información personal de la persona que contrata el servicio."
+          description={
+            isLinkedToSale
+              ? "Datos tomados de la venta asociada: no se pueden editar."
+              : "Información personal de la persona que contrata el servicio."
+          }
           className="lg:col-span-7"
         >
           <div className="grid gap-4 sm:grid-cols-2">
@@ -79,6 +96,7 @@ export function ClientDataStep({ wizard }: ClientDataStepProps) {
                 maxLength={limits.nameLimit}
                 placeholder="Por ejemplo: Juan Pérez"
                 autoComplete="off"
+                readOnly={isLinkedToSale}
                 invalid={Boolean(fieldError("nameClient"))}
                 startIcon={<UserRound className="size-4" strokeWidth={1.75} />}
               />
@@ -100,6 +118,7 @@ export function ClientDataStep({ wizard }: ClientDataStepProps) {
                 maxLength={limits.identificationLimit}
                 placeholder="V-12345678"
                 autoComplete="off"
+                readOnly={isLinkedToSale}
                 invalid={Boolean(fieldError("identificationClient"))}
                 startIcon={<Fingerprint className="size-4" strokeWidth={1.75} />}
               />
@@ -118,6 +137,7 @@ export function ClientDataStep({ wizard }: ClientDataStepProps) {
                 value={form.dateOfBirth}
                 max={limits.maxBirthDate}
                 onChange={(event) => updateField("dateOfBirth", event.target.value)}
+                readOnly={isLinkedToSale}
                 invalid={Boolean(fieldError("dateOfBirth"))}
                 startIcon={<CalendarDays className="size-4" strokeWidth={1.75} />}
               />
@@ -139,6 +159,7 @@ export function ClientDataStep({ wizard }: ClientDataStepProps) {
                 maxLength={limits.emailLimit}
                 placeholder="cliente@correo.com"
                 autoComplete="off"
+                readOnly={isLinkedToSale}
                 invalid={Boolean(fieldError("emailClient"))}
                 startIcon={<Mail className="size-4" strokeWidth={1.75} />}
               />
@@ -162,6 +183,7 @@ export function ClientDataStep({ wizard }: ClientDataStepProps) {
                 }
                 placeholder="04144204521"
                 autoComplete="off"
+                readOnly={isLinkedToSale}
                 invalid={Boolean(fieldError("mainPhoneNumber"))}
                 startIcon={<Phone className="size-4" strokeWidth={1.75} />}
               />
@@ -184,6 +206,7 @@ export function ClientDataStep({ wizard }: ClientDataStepProps) {
                 }
                 placeholder="4249876543"
                 autoComplete="off"
+                readOnly={isLinkedToSale}
                 invalid={Boolean(fieldError("secondaryPhoneNumber"))}
                 startIcon={<Phone className="size-4" strokeWidth={1.75} />}
               />

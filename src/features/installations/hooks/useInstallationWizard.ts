@@ -4,7 +4,9 @@ import { InstallationService } from "@/features/technical/api/installations/inst
 import { installationKeys } from "@/shared/hooks/installation/useInstallation"
 import { metricKeys } from "@/shared/hooks/useMetric"
 import { ApiError } from "@/shared/lib/error"
-import type { Installation } from "@/shared/types"
+import { toDateInputValue } from "@/shared/lib/installations"
+import type { ResolvedAddress } from "@/shared/lib/installations"
+import type { Installation, Sale } from "@/shared/types"
 import {
   NAME_LIMIT,
   EMAIL_LIMIT,
@@ -81,6 +83,10 @@ export function useInstallationWizard({
   // Estado del envío final al backend
   const [isSubmitting, setIsSubmitting] = useState(false)
   const [submitError, setSubmitError] = useState<string | null>(null)
+  // Venta que se asocia a la instalación: sus datos rellenan los pasos 1 y 2
+  const [linkedSale, setLinkedSale] = useState<Sale | null>(
+    () => installation?.sale ?? null,
+  )
 
   // Las fotos de la NAP y la cédula pueden estar en disco o en S3: el backend
   // devuelve la URL (pública o firmada) de cada archivo
@@ -93,6 +99,97 @@ export function useInstallationWizard({
   const addressStep = useAddressStep({ installation })
   const technicalStep = useTechnicalStep({ installation })
   const archives = useArchivesStep({ installation, napUrls: assets.napUrls })
+
+  /**
+   * Asocia una venta a la instalación.
+   *
+   * Los datos del cliente de la venta rellenan el paso 1 y su dirección el
+   * paso 2; el backend reutiliza ese mismo cliente y esa misma dirección, así
+   * que los campos quedan bloqueados mientras haya una venta asociada.
+   */
+  const selectSale = useCallback(
+    (sale: Sale) => {
+      setLinkedSale(sale)
+
+      const saleClient = sale.client
+      if (saleClient) {
+        client.updateField("nameClient", saleClient.nameClient ?? "")
+        client.updateField(
+          "identificationClient",
+          saleClient.identificationClient ?? "",
+        )
+        client.updateField(
+          "dateOfBirth",
+          toDateInputValue(saleClient.dateOfBirth),
+        )
+        client.updateField("emailClient", saleClient.emailClient ?? "")
+        client.updateField("mainPhoneNumber", saleClient.mainPhoneNumber ?? "")
+        client.updateField(
+          "secondaryPhoneNumber",
+          saleClient.secondaryPhoneNumber ?? "",
+        )
+      }
+
+      if (sale.subscriptionPlanId) {
+        client.updateField("subscriptionPlanId", String(sale.subscriptionPlanId))
+      }
+
+      const saleAddress = sale.address
+      if (saleAddress) {
+        addressStep.applyAddress({
+          urbanization: saleAddress.urbanization ?? "",
+          street: saleAddress.street ?? "",
+          houseNumber: saleAddress.houseNumber ?? "",
+          addressComplete: saleAddress.addressComplete ?? "",
+        })
+      }
+
+      if (sale.geolocationLatitude != null && sale.geolocationLongitude != null) {
+        const latitude = Number(sale.geolocationLatitude)
+        const longitude = Number(sale.geolocationLongitude)
+
+        if (Number.isFinite(latitude) && Number.isFinite(longitude)) {
+          addressStep.applyLocation({ latitude, longitude })
+        }
+      }
+    },
+    [addressStep, client],
+  )
+
+  /**
+   * Aplica el punto elegido en el mapa.
+   *
+   * Con una venta asociada la dirección no se modifica: el punto viene de la
+   * venta y el backend reutiliza su dirección.
+   */
+  const applyLocation = useCallback(
+    (resolved: ResolvedAddress) => {
+      if (linkedSale) return
+      addressStep.applyLocation(resolved)
+    },
+    [addressStep, linkedSale],
+  )
+
+  /** Quita la asociación con la venta y deja los campos editables. */  const clearSale = useCallback(() => {
+    setLinkedSale(null)
+
+    // En edición el cliente y la dirección ya pertenecen a la instalación
+    if (isEditing) return
+
+    client.updateField("nameClient", "")
+    client.updateField("identificationClient", "")
+    client.updateField("dateOfBirth", "")
+    client.updateField("emailClient", "")
+    client.updateField("mainPhoneNumber", "")
+    client.updateField("secondaryPhoneNumber", "")
+
+    addressStep.applyAddress({
+      urbanization: "",
+      street: "",
+      houseNumber: "",
+      addressComplete: "",
+    })
+  }, [addressStep, client, isEditing])
 
   const { canContinue, attempted, setAttempted } = client
   const { isAddressValid, setAttemptedAddress } = addressStep
@@ -194,6 +291,8 @@ export function useInstallationWizard({
       materialsUsed: archives.materialsUsed,
       photo: client.photo,
       removeIdentification: client.removeIdentification,
+      saleId: linkedSale?.id ?? null,
+      removeSale: isEditing && !linkedSale && Boolean(installation?.saleId),
       isEditing,
     })
 
@@ -247,6 +346,7 @@ export function useInstallationWizard({
     setAttemptedAddress,
     setAttemptedTechnical,
     technicalStep.technical,
+    linkedSale,
   ])
 
   return {
@@ -272,7 +372,7 @@ export function useInstallationWizard({
     addressFieldError: addressStep.addressFieldError,
     isAddressValid,
     location: addressStep.location,
-    applyLocation: addressStep.applyLocation,
+    applyLocation,
     clearLocation: addressStep.clearLocation,
     // Datos técnicos (paso 3)
     technical: technicalStep.technical,
@@ -284,6 +384,11 @@ export function useInstallationWizard({
     photoPreview: client.photoPreview,
     photoError: client.photoError,
     selectPhoto: client.selectPhoto,
+    // Venta asociada (rellena los pasos 1 y 2)
+    linkedSale,
+    isLinkedToSale: Boolean(linkedSale),
+    selectSale,
+    clearSale,
     // Archivos y materiales (paso 4)
     napPhotos: archives.napPhotos,
     napPhotoError: archives.napPhotoError,
