@@ -43,7 +43,7 @@ export function ProfileView() {
       />
 
       <form onSubmit={form.handleSubmit} noValidate className="w-full">
-        <div className="grid items-start gap-6 xl:grid-cols-[minmax(0,1fr)_20rem]">
+        <div className="grid items-start gap-6 2xl:grid-cols-[minmax(0,1fr)_20rem]">
           <div className="flex min-w-0 flex-col gap-6">
             <PersonalInfoSection
               disabled={!form.editing}
@@ -68,7 +68,7 @@ export function ProfileView() {
             />
           </div>
 
-          <aside className="flex flex-col gap-6 xl:sticky xl:top-6">
+          <aside className="flex flex-col gap-6 2xl:sticky 2xl:top-6">
             <AccountSummary
               roleLabel={form.roleLabel}
               verified={form.verified}

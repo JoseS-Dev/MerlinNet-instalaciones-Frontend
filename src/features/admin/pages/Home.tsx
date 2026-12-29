@@ -176,7 +176,7 @@ export function AdminHome() {
 
           {isLoading && !metricsAdmin ? (
             <div className="flex flex-col gap-6" aria-busy="true">
-              <div className="grid gap-4 sm:grid-cols-2 sm:gap-5">
+              <div className="grid gap-4 xl:grid-cols-2 xl:gap-5">
                 {[0, 1].map((item) => (
                   <div
                     key={item}
@@ -184,7 +184,7 @@ export function AdminHome() {
                   />
                 ))}
               </div>
-              <div className="grid gap-6 xl:grid-cols-2">
+              <div className="grid gap-6 2xl:grid-cols-2">
                 {[0, 1].map((item) => (
                   <div
                     key={item}
@@ -203,7 +203,7 @@ export function AdminHome() {
             <>
               <section
                 aria-label="Indicadores del periodo"
-                className="grid gap-4 sm:grid-cols-2 sm:gap-5"
+                className="grid gap-4 xl:grid-cols-2 xl:gap-5"
               >
                 <MetricStat
                   label="Instalaciones"
@@ -222,7 +222,7 @@ export function AdminHome() {
                 />
               </section>
 
-              <section className="grid gap-6 xl:grid-cols-2">
+              <section className="grid gap-6 2xl:grid-cols-2">
                 <MetricsPanel
                   title="Instalaciones por cuadrilla"
                   description="Reparto del trabajo de instalación entre los equipos"

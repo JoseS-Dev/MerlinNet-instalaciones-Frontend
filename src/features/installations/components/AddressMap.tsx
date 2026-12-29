@@ -13,6 +13,8 @@ interface AddressMapProps {
   location: GeoPoint | null
   /** Notifica el punto elegido y la dirección detectada. */
   onSelect: (resolved: ResolvedAddress) => void
+  /** Bloquea la interacción: el punto viene de otra entidad (por ejemplo, una venta). */
+  readOnly?: boolean
   className?: string
 }
 
@@ -44,7 +46,7 @@ const MARKER_ICON = L.divIcon({
  * Permite buscar una dirección, hacer clic o arrastrar el pin y usar la
  * ubicación actual. El geocodificador inverso completa los campos.
  */
-export function AddressMap({ location, onSelect, className }: AddressMapProps) {
+export function AddressMap({ location, onSelect, readOnly = false, className }: AddressMapProps) {
   const containerRef = useRef<HTMLDivElement | null>(null)
   const mapRef = useRef<L.Map | null>(null)
   const markerRef = useRef<L.Marker | null>(null)
@@ -52,6 +54,7 @@ export function AddressMap({ location, onSelect, className }: AddressMapProps) {
   const initialLocationRef = useRef(location)
   const requestIdRef = useRef(0)
   const isMountedRef = useRef(true)
+  const readOnlyRef = useRef(readOnly)
 
   const [status, setStatus] = useState<"idle" | "loading" | "error">("idle")
   const [message, setMessage] = useState<string | null>(null)
@@ -60,6 +63,10 @@ export function AddressMap({ location, onSelect, className }: AddressMapProps) {
   useEffect(() => {
     onSelectRef.current = onSelect
   }, [onSelect])
+
+  useEffect(() => {
+    readOnlyRef.current = readOnly
+  }, [readOnly])
 
   useEffect(() => {
     isMountedRef.current = true
@@ -103,7 +110,7 @@ export function AddressMap({ location, onSelect, className }: AddressMapProps) {
 
       markerRef.current = L.marker(latlng, {
         icon: MARKER_ICON,
-        draggable: true,
+        draggable: !readOnlyRef.current,
         title: "Ubicación de la instalación",
       })
         .addTo(map)
@@ -179,6 +186,8 @@ export function AddressMap({ location, onSelect, className }: AddressMapProps) {
 
     // Clic en el mapa: mueve el pin y busca la dirección
     map.on("click", (event: L.LeafletMouseEvent) => {
+      if (readOnlyRef.current) return
+
       setMarker(event.latlng)
 
       // Un poco de zoom ayuda a que la dirección inversa sea más precisa
@@ -191,6 +200,8 @@ export function AddressMap({ location, onSelect, className }: AddressMapProps) {
 
     // Ubicación actual del navegador
     map.on("locationfound", (event: L.LocationEvent) => {
+      if (readOnlyRef.current) return
+
       map.flyTo(event.latlng, FOCUS_ZOOM, { duration: 0.6 })
       setMarker(event.latlng)
       void resolveAddress(event.latlng)
@@ -242,17 +253,19 @@ export function AddressMap({ location, onSelect, className }: AddressMapProps) {
       <div ref={containerRef} className="size-full" />
 
       {/* Botón para centrar en la ubicación del dispositivo */}
-      <button
-        type="button"
-        onClick={locateMe}
-        title="Usar mi ubicación actual"
-        className="absolute right-3 top-3 z-950 inline-flex size-10 items-center justify-center
-        rounded-merlin border border-merlin-line bg-merlin-surface text-merlin-ink
-        shadow-merlin transition-colors duration-200 hover:bg-merlin-accent-soft
-        focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-merlin-accent"
-      >
-        <Crosshair aria-hidden="true" className="size-5" strokeWidth={1.75} />
-      </button>
+      {!readOnly && (
+        <button
+          type="button"
+          onClick={locateMe}
+          title="Usar mi ubicación actual"
+          className="absolute right-3 top-3 z-950 inline-flex size-10 items-center justify-center
+          rounded-merlin border border-merlin-line bg-merlin-surface text-merlin-ink
+          shadow-merlin transition-colors duration-200 hover:bg-merlin-accent-soft
+          focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-merlin-accent"
+        >
+          <Crosshair aria-hidden="true" className="size-5" strokeWidth={1.75} />
+        </button>
+      )}
 
       {/* Estado del geocodificador */}
       {status === "loading" && (
