@@ -2,7 +2,6 @@ import {
   ArrowUpRight,
   CalendarDays,
   CreditCard,
-  MapPin,
   Pencil,
   ShoppingCart,
   StepForward,
