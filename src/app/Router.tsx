@@ -41,6 +41,8 @@ const AdminTeam = lazy(() => import("@/features/admin/pages").then(m => ({ defau
 const AdminUsers = lazy(() => import("@/features/admin/pages").then(m => ({ default: m.AdminUsers })));
 const AdminNotifications = lazy(() => import("@/features/admin/pages").then(m => ({ default: m.AdminNotifications })));
 const AdminInstallations = lazy(() => import("@/features/admin/pages").then(m => ({ default: m.AdminInstallations })));
+const AdminSales = lazy(() => import("@/features/admin/pages").then(m => ({ default: m.AdminSales })));
+const AdminClients = lazy(() => import("@/features/admin/pages").then(m => ({ default: m.AdminClients })));
 
 // Vistas de Técnico
 const TechnicalHome = lazy(() => import("@/features/technical/pages").then(m => ({ default: m.TechnicalHome })));
@@ -59,6 +61,8 @@ const SellerProfile = lazy(() => import("@/features/seller/pages").then(m => ({ 
 const SellerSales = lazy(() => import("@/features/seller/pages").then(m => ({ default: m.SellerSales })));
 const SellerNotifications = lazy(() => import("@/features/seller/pages").then(m => ({ default: m.SellerNotifications })));
 const NewSale = lazy(() => import("@/features/seller/pages").then(m => ({ default: m.NewSale })));
+const EditSale = lazy(() => import("@/features/seller/pages").then(m => ({ default: m.EditSale })));
+const SellerClients = lazy(() => import("@/features/seller/pages").then(m => ({ default: m.SellerClients })));
 
 // Rutas de la web
 export const routesConfig: AppRouteConfig[] = [
@@ -178,6 +182,16 @@ export const routesConfig: AppRouteConfig[] = [
                 element: withSuspense(<EditInstallations />),
                 meta: { title: "Editar instalación | MerlinNet", noindex: true },
             },
+            {
+                path: "/admin/ventas",
+                element: withSuspense(<AdminSales />),
+                meta: { title: "Ventas | MerlinNet", noindex: true },
+            },
+            {
+                path: "/admin/clientes",
+                element: withSuspense(<AdminClients />),
+                meta: { title: "Clientes | MerlinNet", noindex: true },
+            }
         ]
     },
 
@@ -248,10 +262,20 @@ export const routesConfig: AppRouteConfig[] = [
                 meta: { title: "Nueva venta | MerlinNet", noindex: true },
             },
             {
+                path: "/seller/ventas/editar/:id",
+                element: withSuspense(<EditSale />),
+                meta: { title: "Editar venta | MerlinNet", noindex: true },
+            },
+            {
                 path: "/seller/notificaciones",
                 element: withSuspense(<SellerNotifications />),
                 meta: { title: "Notificaciones Vendedor | MerlinNet", noindex: true },
             },
+            {
+                path: "/seller/clientes",
+                element: withSuspense(<SellerClients />),
+                meta: { title: "Clientes Vendedor | MerlinNet", noindex: true },
+            }
         ]
     },
 
