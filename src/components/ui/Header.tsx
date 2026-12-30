@@ -1,12 +1,25 @@
 import { useEffect, useState } from "react"
 import { Link } from "react-router-dom"
-import { LogIn, Menu, X, ArrowRight } from "lucide-react"
+import { LogIn, Menu, X, ArrowRight, UserRound } from "lucide-react"
 import { NavBar } from "./NavBar"
+import { useAuth } from "@/app/providers/AuthProvider"
 import { TICKETS_URL } from "@/shared/config/constant"
-import { landingLinks, loginPath } from "@/shared/config/navigation"
+import { landingLinks, loginPath, ROLE_PATHS } from "@/shared/config/navigation"
+
+// Iniciales del usuario a partir del nombre y el apellido
+function getInitials(firstName?: string, lastName?: string) {
+  return `${firstName?.charAt(0) ?? ""}${lastName?.charAt(0) ?? ""}`.toUpperCase()
+}
 
 export function Header() {
   const [menuOpen, setMenuOpen] = useState(false)
+  const { user } = useAuth()
+
+  const fullName = user
+    ? `${user.firstName ?? ""} ${user.lastName ?? ""}`.trim()
+    : ""
+  const initials = user ? getInitials(user.firstName, user.lastName) : ""
+  const profilePath = user ? ROLE_PATHS[user.role]?.profile : null
 
   useEffect(() => {
     if (!menuOpen) return
@@ -44,16 +57,37 @@ export function Header() {
           </div>
 
           <div className="flex items-center gap-2">
-            <Link
-              to={loginPath}
-              className="hidden h-11 items-center justify-center gap-2 rounded-pill bg-merlin-accent px-5 text-sm font-semibold 
-              text-merlin-surface shadow-[inset_0_1px_0_rgba(255,255,255,0.14)] transition-colors hover:bg-merlin-ink-2 
-              focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-merlin-accent focus-visible:ring-offset-2 
-              focus-visible:ring-offset-merlin-surface active:translate-y-px sm:inline-flex"
-            >
-              <LogIn className="size-5" strokeWidth={1.8} aria-hidden="true" />
-              Iniciar sesión
-            </Link>
+            {user && profilePath ? (
+              <Link
+                to={profilePath}
+                aria-label={`Ir al perfil de ${fullName || "usuario"}`}
+                className="hidden h-11 items-center justify-center gap-2 rounded-pill bg-merlin-accent px-3 pr-5 text-sm font-semibold 
+                text-merlin-surface shadow-[inset_0_1px_0_rgba(255,255,255,0.14)] transition-colors hover:bg-merlin-ink-2 
+                focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-merlin-accent focus-visible:ring-offset-2 
+                focus-visible:ring-offset-merlin-surface active:translate-y-px sm:inline-flex"
+              >
+                <span
+                  aria-hidden="true"
+                  className="grid size-8 shrink-0 place-items-center rounded-full bg-merlin-surface/20 text-xs font-semibold"
+                >
+                  {initials || (
+                    <UserRound className="size-4" strokeWidth={1.8} />
+                  )}
+                </span>
+                <span className="max-w-36 truncate">{fullName || "Mi perfil"}</span>
+              </Link>
+            ) : (
+              <Link
+                to={loginPath}
+                className="hidden h-11 items-center justify-center gap-2 rounded-pill bg-merlin-accent px-5 text-sm font-semibold 
+                text-merlin-surface shadow-[inset_0_1px_0_rgba(255,255,255,0.14)] transition-colors hover:bg-merlin-ink-2 
+                focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-merlin-accent focus-visible:ring-offset-2 
+                focus-visible:ring-offset-merlin-surface active:translate-y-px sm:inline-flex"
+              >
+                <LogIn className="size-5" strokeWidth={1.8} aria-hidden="true" />
+                Iniciar sesión
+              </Link>
+            )}
 
             <a
                 href={TICKETS_URL}
@@ -98,16 +132,36 @@ export function Header() {
             />
 
             <div className="mt-2 border-t border-merlin-line/80 pt-3">
-              <Link
-                to={loginPath}
-                onClick={() => setMenuOpen(false)}
-                className="flex h-12 w-full items-center justify-center gap-2 rounded-pill bg-merlin-accent px-5 text-sm font-semibold 
-                text-merlin-surface transition-colors hover:bg-merlin-ink focus-visible:outline-none focus-visible:ring-2 
-                focus-visible:ring-merlin-accent focus-visible:ring-offset-2 focus-visible:ring-offset-merlin-surface"
-              >
-                <LogIn className="size-4" strokeWidth={1.8} aria-hidden="true" />
-                Iniciar sesión
-              </Link>
+              {user && profilePath ? (
+                <Link
+                  to={profilePath}
+                  onClick={() => setMenuOpen(false)}
+                  className="flex h-12 w-full items-center justify-center gap-2 rounded-pill bg-merlin-accent px-5 text-sm font-semibold 
+                  text-merlin-surface transition-colors hover:bg-merlin-ink focus-visible:outline-none focus-visible:ring-2 
+                  focus-visible:ring-merlin-accent focus-visible:ring-offset-2 focus-visible:ring-offset-merlin-surface"
+                >
+                  <span
+                    aria-hidden="true"
+                    className="grid size-7 shrink-0 place-items-center rounded-full bg-merlin-surface/20 text-xs font-semibold"
+                  >
+                    {initials || (
+                      <UserRound className="size-4" strokeWidth={1.8} />
+                    )}
+                  </span>
+                  <span className="max-w-52 truncate">{fullName || "Mi perfil"}</span>
+                </Link>
+              ) : (
+                <Link
+                  to={loginPath}
+                  onClick={() => setMenuOpen(false)}
+                  className="flex h-12 w-full items-center justify-center gap-2 rounded-pill bg-merlin-accent px-5 text-sm font-semibold 
+                  text-merlin-surface transition-colors hover:bg-merlin-ink focus-visible:outline-none focus-visible:ring-2 
+                  focus-visible:ring-merlin-accent focus-visible:ring-offset-2 focus-visible:ring-offset-merlin-surface"
+                >
+                  <LogIn className="size-4" strokeWidth={1.8} aria-hidden="true" />
+                  Iniciar sesión
+                </Link>
+              )}
 
               <a
                   href={TICKETS_URL}

@@ -14,7 +14,12 @@ type SalesSectionProps = {
   /** Estado y acciones del listado (ver `useSaleList`). */
   source: SaleListSource
   onView?: (sale: Sale) => void
+  onEdit?: (sale: Sale) => void
   onAdvanceStatus?: (sale: Sale) => void
+  /** Elimina la venta. Solo lo usa el administrador. */
+  onDelete?: (sale: Sale) => void
+  /** Muestra el vendedor que registró cada venta. */
+  showSeller?: boolean
   searchPlaceholder?: string
   searchLabel?: string
   /** Controles extra antes del buscador. */
@@ -33,7 +38,10 @@ export function SalesSection({
   subtitle,
   source,
   onView,
+  onEdit,
   onAdvanceStatus,
+  onDelete,
+  showSeller = false,
   searchPlaceholder = "Buscar por plan o dirección…",
   searchLabel = "Buscar ventas",
   headerExtra,
@@ -80,7 +88,7 @@ export function SalesSection({
           </div>
         ) : source.error ? (
           <ErrorState
-            title="No pudimos cargar tus ventas"
+            title="No pudimos cargar las ventas"
             description={source.error}
             onRetry={source.reload}
           />
@@ -92,7 +100,10 @@ export function SalesSection({
             isFiltered={source.isFiltered}
             onClearFilters={source.clearFilters}
             onView={onView}
+            onEdit={onEdit}
             onAdvanceStatus={onAdvanceStatus ?? source.handleAdvanceStatus}
+            onDelete={onDelete}
+            showSeller={showSeller}
             pagination={source.pagination}
           />
         )}

@@ -15,6 +15,7 @@ import type { SaleWizardState } from "@/features/seller/hooks/sale/useSaleWizard
 
 interface SaleWizardLayoutProps {
   wizard: SaleWizardState
+  mode?: "create" | "edit"
   onSave: () => void | Promise<void>
 }
 
@@ -23,11 +24,17 @@ const STEP_ICONS = [UserRound, MapPin, Receipt]
 
 /**
  * Estructura visual del asistente de ventas: panel de marca a la izquierda y
- * pasos a la derecha, igual que el asistente de instalaciones.
+ * pasos a la derecha, igual que el asistente de instalaciones. La misma vista
+ * sirve para crear una venta y para actualizarla.
  */
-export function SaleWizardLayout({ wizard, onSave }: SaleWizardLayoutProps) {
+export function SaleWizardLayout({
+  wizard,
+  mode = "create",
+  onSave,
+}: SaleWizardLayoutProps) {
   const navigate = useNavigate()
   const totalSteps = SALE_STEPS.length
+  const isEditing = mode === "edit"
 
   const {
     step,
@@ -63,8 +70,12 @@ export function SaleWizardLayout({ wizard, onSave }: SaleWizardLayoutProps) {
 
         {/* Título y descripción */}
         <NewInstallationsHeader
-          title="Nueva Venta"
-          description="Registra los datos del cliente, la dirección y el plan de la nueva venta en un mismo lugar."
+          title={isEditing ? "Actualizar Venta" : "Nueva Venta"}
+          description={
+            isEditing
+              ? "Actualiza los datos del cliente, la dirección y el plan de la venta."
+              : "Registra los datos del cliente, la dirección y el plan de la nueva venta en un mismo lugar."
+          }
         />
 
         {/* Logo centrado, con halos y anillos */}
@@ -76,7 +87,11 @@ export function SaleWizardLayout({ wizard, onSave }: SaleWizardLayoutProps) {
 
       {/* Panel derecho: asistente */}
       <section
-        aria-label="Formulario de venta"
+        aria-label={
+          isEditing
+            ? "Formulario de actualización de venta"
+            : "Formulario de venta"
+        }
         className="flex min-h-0 flex-1 flex-col bg-merlin-bg"
       >
         <div className="flex-1 lg:min-h-0 lg:overflow-y-auto">
@@ -160,7 +175,11 @@ export function SaleWizardLayout({ wizard, onSave }: SaleWizardLayoutProps) {
                     )
                   }
                 >
-                  {isLastStep ? "Guardar venta" : "Siguiente"}
+                  {isLastStep
+                    ? isEditing
+                      ? "Guardar cambios"
+                      : "Guardar venta"
+                    : "Siguiente"}
                 </Button>
               </div>
             </div>

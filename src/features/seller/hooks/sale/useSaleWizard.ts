@@ -2,13 +2,16 @@ import { useCallback, useState } from "react"
 import { useQueryClient } from "@tanstack/react-query"
 import { useClientStep } from "@/features/installations/hooks/steps/useClientStep"
 import { useAddressStep } from "@/features/installations/hooks/steps/useAddressStep"
+import { useClientIdentificationUrl } from "@/features/seller/hooks/client/useClient"
 import { useSaleMutations } from "./useSale"
 import { useSaleDataStep } from "./useSaleDataStep"
 import { buildSaleFormData } from "./buildSaleFormData"
+import { initialSaleData, initialSaleLocation } from "@/shared/lib/sales"
 import { metricKeys } from "@/shared/hooks/useMetric"
 import { ApiError } from "@/shared/lib/error"
+import type { Sale } from "@/shared/types"
 
-/** Pasos del asistente de creación de una venta. */
+/** Pasos del asistente de ventas. */
 export const SALE_STEPS = [
   {
     id: "client",
@@ -32,25 +35,48 @@ export type SaleStepId = (typeof SALE_STEPS)[number]["id"]
 interface SaleWizardOptions {
   /** Vendedor al que se asigna la venta (el usuario autenticado). */
   sellerId?: number
+  /** Venta existente. Cuando se envía, el asistente trabaja en modo edición. */
+  sale?: Sale | null
 }
 
 /**
- * Estado y validación del asistente de creación de ventas.
+ * Estado y validación del asistente de ventas.
  *
  * Reutiliza los pasos de cliente y dirección del asistente de instalaciones
  * (sin cuadrilla) y añade el paso propio de la venta: plan y fecha.
+ *
+ * Si recibe una venta, precarga sus datos y guarda los cambios con
+ * `PATCH /sale/:id`; si no, crea la venta con `POST /sale`.
  */
-export function useSaleWizard({ sellerId }: SaleWizardOptions = {}) {
+export function useSaleWizard({ sellerId, sale }: SaleWizardOptions = {}) {
   const queryClient = useQueryClient()
+  const isEditing = Boolean(sale)
   const [step, setStep] = useState(0)
   const [isSubmitting, setIsSubmitting] = useState(false)
   const [submitError, setSubmitError] = useState<string | null>(null)
 
+  // La foto de la cédula del cliente puede estar en disco o en S3: el backend
+  // devuelve su URL (pública o firmada)
+  const clientId = sale?.client?.id
+  const { identificationUrl } = useClientIdentificationUrl(
+    clientId,
+    Boolean(clientId),
+  )
+
   // La venta no lleva cuadrilla: se asigna al crear la instalación
-  const client = useClientStep({ requireTeam: false })
-  const addressStep = useAddressStep()
-  const saleData = useSaleDataStep()
-  const { createSale } = useSaleMutations()
+  const client = useClientStep({
+    requireTeam: false,
+    client: sale?.client ?? null,
+    identificationUrl,
+  })
+  const addressStep = useAddressStep({
+    address: sale?.address ?? null,
+    location: initialSaleLocation(sale),
+  })
+  const saleData = useSaleDataStep({
+    initial: sale ? initialSaleData(sale) : undefined,
+  })
+  const { createSale, updateSale } = useSaleMutations()
 
   const { canContinue, attempted, setAttempted } = client
   const { isAddressValid, setAttemptedAddress } = addressStep
@@ -102,10 +128,11 @@ export function useSaleWizard({ sellerId }: SaleWizardOptions = {}) {
    * Revisa los pasos anteriores y envía la venta como `FormData`.
    *
    * Si algún paso quedó incompleto, lleva al usuario hasta él en vez de
-   * enviar una petición que el backend rechazaría.
+   * enviar una petición que el backend rechazaría. En edición se usa
+   * `PATCH /sale/:id`; en creación, `POST /sale`.
    */
   const submitSale = useCallback(async () => {
-    if (!sellerId) {
+    if (!isEditing && !sellerId) {
       setSubmitError("No se pudo identificar al vendedor")
       return { success: false, message: "No se pudo identificar al vendedor" }
     }
@@ -141,13 +168,21 @@ export function useSaleWizard({ sellerId }: SaleWizardOptions = {}) {
       sale: saleData.form,
       photo: client.photo,
       sellerId,
+      removeIdentification: client.removeIdentification,
+      isEditing,
     })
 
     try {
-      const response = await createSale(data)
+      const response = isEditing
+        ? await updateSale(sale!.id, data)
+        : await createSale(data)
 
       if (!response?.success) {
-        throw new Error("No se pudo crear la venta")
+        throw new Error(
+          isEditing
+            ? "No se pudo actualizar la venta"
+            : "No se pudo crear la venta",
+        )
       }
 
       // Las métricas del panel del vendedor también dependen de las ventas
@@ -155,7 +190,9 @@ export function useSaleWizard({ sellerId }: SaleWizardOptions = {}) {
 
       return { success: true }
     } catch (error) {
-      const fallback = "No se pudo crear la venta. Inténtalo de nuevo."
+      const fallback = isEditing
+        ? "No se pudo actualizar la venta. Inténtalo de nuevo."
+        : "No se pudo crear la venta. Inténtalo de nuevo."
       const message = error instanceof ApiError ? error.message : fallback
 
       setSubmitError(message)
@@ -169,18 +206,26 @@ export function useSaleWizard({ sellerId }: SaleWizardOptions = {}) {
     canContinue,
     client.form,
     client.photo,
+    client.removeIdentification,
     createSale,
     isAddressValid,
+    isEditing,
     isSaleValid,
     queryClient,
+    sale,
     saleData.form,
     sellerId,
     setAttempted,
     setAttemptedAddress,
     setAttemptedSale,
+    updateSale,
   ])
 
   return {
+    // Modo del asistente y estado actual de la venta
+    isEditing,
+    status: sale?.status,
+    // Navegación
     step,
     currentStep,
     isLastStep,

@@ -3,8 +3,15 @@ import type { User, LoginUserType, AuthContextProps } from '@/shared/types';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { UserService } from '@/features/auth/api/auth/users/user.api';
 import { useSession } from '@/features/auth/hooks/auth/sessions/useSession';
-import { clearSession, getAccessToken, refreshSession, getSessionUserId } from '@/shared/lib/session-client';
-import { getHomePath } from '@/shared/lib/function';
+import {
+    clearSession,
+    getAccessToken,
+    getSessionUser,
+    getSessionUserId,
+    hasSessionHint,
+    refreshSession,
+} from '@/shared/lib/session-client';
+import { getHomePath, isProtectedPath } from '@/shared/lib/function';
 
 
 const userService = new UserService();
@@ -47,11 +54,16 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     }, [navigate]);
 
     const loadSession = useCallback(async () => {
+        localStorage.removeItem("token");
+        localStorage.removeItem("user");
+
+        if (!hasSessionHint() && !isProtectedPath(window.location.pathname)) {
+            setBooting(false);
+            return;
+        }
+
         setLoading(true);
         try {
-            localStorage.removeItem("token");
-            localStorage.removeItem("user");
-
             const refreshToken = await refreshSession();
             const userId = refreshToken ? getSessionUserId() : null;
 
@@ -59,6 +71,15 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
                 setUser(null);
                 setAccessToken(null);
                 clearSession();
+                return;
+            }
+
+            // Si el refresh ya trae el perfil se evita la segunda petición en cascada.
+            const sessionUser = getSessionUser();
+
+            if (sessionUser) {
+                setUser(sessionUser);
+                setAccessToken(getAccessToken());
                 return;
             }
 

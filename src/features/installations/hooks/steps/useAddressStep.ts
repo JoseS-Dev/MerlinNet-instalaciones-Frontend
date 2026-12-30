@@ -1,5 +1,5 @@
 import { useCallback, useMemo, useState } from "react"
-import type { Installation } from "@/shared/types"
+import type { Address, Installation } from "@/shared/types"
 import type {
   AddressStepErrors,
   AddressStepForm,
@@ -7,6 +7,7 @@ import type {
   ResolvedAddress,
 } from "@/shared/lib/installations"
 import { initialAddress, initialLocation } from "@/shared/lib/installations"
+import { initialAddressForm } from "@/shared/lib/sales"
 import {
   ADDRESS_COMPLETE_MIN_LENGTH,
   ADDRESS_COMPLETE_LIMIT,
@@ -17,15 +18,25 @@ import {
 interface AddressStepOptions {
   /** Instalación existente. Cuando se envía, el asistente trabaja en modo edición. */
   installation?: Installation | null
+  /** Dirección de una venta existente (modo edición de una venta). */
+  address?: Address | null
+  /** Coordenadas de una venta existente (modo edición de una venta). */
+  location?: GeoPoint | null
 }
 
 /** Estado y validación del paso 2: dirección y ubicación en el mapa. */
-export function useAddressStep({ installation }: AddressStepOptions = {}) {
+export function useAddressStep({
+  installation,
+  address: saleAddress,
+  location: saleLocation,
+}: AddressStepOptions = {}) {
   const [address, setAddress] = useState<AddressStepForm>(() =>
-    initialAddress(installation),
+    installation
+      ? initialAddress(installation)
+      : initialAddressForm(saleAddress),
   )
   const [location, setLocation] = useState<GeoPoint | null>(() =>
-    initialLocation(installation),
+    installation ? initialLocation(installation) : (saleLocation ?? null),
   )
   const [attemptedAddress, setAttemptedAddress] = useState(false)
 

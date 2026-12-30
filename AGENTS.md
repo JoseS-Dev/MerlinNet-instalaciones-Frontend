@@ -153,14 +153,24 @@ En el frontend:
 - `api/sales/client/client.api.ts` y `api/sales/sale/sale.api.ts`: servicios de clientes y ventas.
 - `hooks/client/useClient.ts`: `useClientsList`, `useClientDetail`, `useClientIdentificationUrl` (URL de la cédula, disk o S3) y `useClientMutations`.
 - `hooks/sale/useSale.ts`: `useSalesList`, `useSalesBySellerList`, `useSaleDetail` y `useSaleMutations` (incluye `changeSaleStatus`, que usa `PATCH /sale/:id/status`).
-- `hooks/sale/useSaleList.ts`: estado del listado (búsqueda, filtro de estado y paginación) del vendedor. Incluye `handleAdvanceStatus`, que avanza la venta al siguiente estado desde el icono de la carta (`SaleCard`), con confirmación previa.
-- `components/sales/`: `SaleCard`, `SalesGrid`, `SalesSection` y `SaleDetailsModal`.
+- `hooks/sale/useSaleList.ts`: estado del listado (búsqueda, filtro de estado y paginación). Con `mode: "seller"` usa `/sale/seller/:sellerId`; con `mode: "admin"` usa `GET /sale` (todas las ventas). Incluye `handleAdvanceStatus` (avanza al siguiente estado desde el icono de la carta, con confirmación previa) y `handleDelete` (elimina la venta; solo se conecta en el panel del administrador).
+- `components/sales/`: `SaleCard`, `SalesGrid`, `SalesSection` y `SaleDetailsModal`. `SaleCard` acepta `onEdit`, `onDelete`, `onAdvanceStatus` y `showSeller` (la vista del administrador muestra el vendedor y no pasa `onEdit`).
+- `src/features/admin/pages/Sales.tsx`: vista general de ventas del administrador (`/admin/ventas`), sin botón de creación ni edición; permite ver detalles, avanzar estado y eliminar.
 
-Filtros que acepta el backend en `/sale/seller/:sellerId`: `search` (plan, cliente o dirección) y `status` (`Oportunidad`, `Activo`, `Anulado`). Los estados y sus transiciones válidas están en `src/shared/config/common.ts` (`SALE_STATUS_*`, `SALE_STATUS_TRANSITIONS`).
+Filtros que acepta el backend en `/sale/seller/:sellerId` y `/sale`: `search` (plan, cliente o dirección) y `status` (`Oportunidad`, `Activo`, `Anulado`). Los estados y sus transiciones válidas están en `src/shared/config/common.ts` (`SALE_STATUS_*`, `SALE_STATUS_TRANSITIONS`).
 
 El panel del vendedor (`pages/Home.tsx`) consume `GET /metrics/seller/:sellerId` con `month` y `year` mediante `useMetricsSeller` (`src/shared/hooks/useMetric.ts`). El backend responde `{ totalSales, newSales }`; el tipo vive en `MetricResponseSeller`. Los componentes del panel (`SalesStatusRing`, `RecentSales`) son propios del vendedor.
 
 La creación de ventas (`pages/newSale.tsx`, ruta `/seller/ventas/nueva`) es un asistente de tres pasos (`useSaleWizard`): datos del cliente y cédula, dirección con mapa, y plan + fecha de la venta. Reutiliza `useClientStep` (con `requireTeam: false`, porque la venta no lleva cuadrilla) y `useAddressStep` del asistente de instalaciones. El envío es un `FormData` con `client` y `address` como texto JSON y la foto de la cédula en el campo `file` (`buildSaleFormData`).
+
+### Actualización de ventas
+
+`pages/EditSale.tsx` (ruta `/seller/ventas/editar/:id`) reutiliza el mismo asistente en modo edición: `useSaleWizard({ sale })` precarga los tres pasos y guarda con `PATCH /sale/:id`. `SaleCard` recibe `onEdit` para abrir la vista desde el listado.
+
+- El paso de cliente se precarga con `useClientStep({ client, identificationUrl })`; la foto actual se resuelve con `useClientIdentificationUrl` (`GET /client/:id/identification/url`, disco o S3 firmado).
+- El paso de dirección se precarga con `useAddressStep({ address, location })` y el de venta con `useSaleDataStep({ initial })`; los helpers viven en `src/shared/lib/sales.ts`.
+- En actualización `buildSaleFormData` omite `sellerId` (la venta conserva su vendedor) y añade `removeIdentification` cuando se quita la foto. El estado **no** se cambia aquí: se modifica con `PATCH /sale/:id/status`.
+- En el backend, `PATCH /sale/:id` actualiza el cliente de la venta en el sitio (no hace upsert por identificación), asocia la foto al cliente y solo crea una fila `Address` nueva cuando la dirección está compartida con otra venta o instalación.
 
 ## Notificaciones en tiempo real
 

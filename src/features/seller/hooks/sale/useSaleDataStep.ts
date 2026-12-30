@@ -14,12 +14,20 @@ export const EMPTY_SALE_DATA: SaleDataForm = {
   dateOfSale: TODAY_ISO,
 }
 
+interface SaleDataStepOptions {
+  /** Datos precargados (modo edición de una venta). */
+  initial?: Partial<SaleDataForm>
+}
+
 /**
  * Estado y validación del paso de datos de la venta: plan de suscripción y
  * fecha de la venta.
  */
-export function useSaleDataStep() {
-  const [form, setForm] = useState<SaleDataForm>(EMPTY_SALE_DATA)
+export function useSaleDataStep({ initial }: SaleDataStepOptions = {}) {
+  const [form, setForm] = useState<SaleDataForm>(() => ({
+    ...EMPTY_SALE_DATA,
+    ...initial,
+  }))
   const [attempted, setAttempted] = useState(false)
 
   const updateField = useCallback(

@@ -149,6 +149,16 @@ const DATE_FORMATTER = new Intl.DateTimeFormat("es-VE", {
   year: "numeric",
 })
 
+// Áreas que exigen sesión: si la ruta no empieza por uno de estos prefijos es pública
+const PROTECTED_ROUTE_PREFIXES = ["/admin", "/technical", "/seller"]
+
+// Indica si la ruta actual pertenece a un área protegida
+export function isProtectedPath(pathname: string): boolean {
+  return PROTECTED_ROUTE_PREFIXES.some(
+    (prefix) => pathname === prefix || pathname.startsWith(`${prefix}/`),
+  )
+}
+
 // Resuelve la ruta de destino validando que pertenezca al área del rol
 export function getHomePath(role: UserRole, from: string | null): string {
     const home = HOME_PATHS[role] ?? '/inicio';

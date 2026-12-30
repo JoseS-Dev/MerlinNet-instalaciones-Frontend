@@ -12,6 +12,8 @@ import { Select } from "@/components/ui/Select"
 import { useSubscriptionsList } from "@/features/admin/hooks/subscriptions/useSubscriptions"
 import { FORM_LABEL_CLASS, FormSection } from "@/features/installations/components/FormSection"
 import type { SaleWizardState } from "@/features/seller/hooks/sale/useSaleWizard"
+import { SALE_STATUS_LABELS } from "@/shared/config/common"
+import { SaleStatus } from "@/shared/config/enum"
 import { TODAY_ISO } from "@/shared/config/constant"
 import { formatPrice } from "@/shared/lib/function"
 
@@ -22,6 +24,9 @@ interface SaleDataStepProps {
 /**
  * Tercer paso del asistente de ventas: plan de suscripción, fecha de la venta
  * y resumen de lo registrado.
+ *
+ * El estado no se cambia desde aquí: se modifica con el endpoint de
+ * transiciones, desde la carta o el detalle de la venta.
  */
 export function SaleDataStep({ wizard }: SaleDataStepProps) {
   const {
@@ -30,6 +35,8 @@ export function SaleDataStep({ wizard }: SaleDataStepProps) {
     saleFieldError,
     form,
     address,
+    isEditing,
+    status,
   } = wizard
 
   const { subscriptions } = useSubscriptionsList({ page: 1, limit: 100 })
@@ -185,11 +192,18 @@ export function SaleDataStep({ wizard }: SaleDataStepProps) {
               </span>
               <div className="flex min-w-0 flex-col">
                 <dt className="text-[11px] uppercase tracking-eyebrow text-merlin-faint">
-                  Estado inicial
+                  {isEditing ? "Estado actual" : "Estado inicial"}
                 </dt>
                 <dd className="truncate text-sm font-semibold text-merlin-ink">
-                  Oportunidad
+                  {isEditing
+                    ? (status ? SALE_STATUS_LABELS[status] : "Sin estado")
+                    : SALE_STATUS_LABELS[SaleStatus.Oportunidad]}
                 </dd>
+                {isEditing && (
+                  <dd className="text-xs text-merlin-muted">
+                    El estado se cambia desde el listado de ventas.
+                  </dd>
+                )}
               </div>
             </div>
           </dl>

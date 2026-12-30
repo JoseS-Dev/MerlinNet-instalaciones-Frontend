@@ -2,9 +2,10 @@ import {
   ArrowUpRight,
   CalendarDays,
   CreditCard,
-  MapPin,
+  Pencil,
   ShoppingCart,
   StepForward,
+  Trash2,
   UserRound,
 } from "lucide-react"
 import { Badge } from "@/components/ui/Badge"
@@ -25,15 +26,28 @@ type SaleCardProps = {
   sale: Sale
   /** Abre el modal con la información detallada de la venta. */
   onView?: (sale: Sale) => void
+  /** Abre el asistente de actualización de la venta. */
+  onEdit?: (sale: Sale) => void
   /** Avanza la venta al siguiente estado del ciclo de vida. */
   onAdvanceStatus?: (sale: Sale) => void
+  /** Elimina la venta. Solo lo usa el administrador. */
+  onDelete?: (sale: Sale) => void
+  /** Muestra el vendedor que registró la venta (vista general del administrador). */
+  showSeller?: boolean
 }
 
 /**
  * Carta de venta con cabecera degradada, insignia de estado, resumen en
  * fichas (plan, dirección, fecha y vendedor) y acceso a los detalles.
  */
-export function SaleCard({ sale, onView, onAdvanceStatus }: SaleCardProps) {
+export function SaleCard({
+  sale,
+  onView,
+  onEdit,
+  onAdvanceStatus,
+  onDelete,
+  showSeller = false,
+}: SaleCardProps) {
   const plan = sale.subscriptionPlan
   const planName = plan?.name?.trim() || "Sin plan"
   const planDetail = plan
@@ -41,13 +55,13 @@ export function SaleCard({ sale, onView, onAdvanceStatus }: SaleCardProps) {
     : "Sin información del plan"
   const address = sale.address?.addressComplete?.trim() || "Sin dirección"
   const saleDate = formatCalendarDate(sale.dateOfSale)
-  const sellerName = sale.seller
-    ? `${sale.seller.firstName} ${sale.seller.lastName}`.trim()
-    : "Sin vendedor"
   const clientName = sale.client?.nameClient?.trim() || "Cliente sin datos"
+  const sellerName = sale.seller
+    ? `${sale.seller.firstName ?? ""} ${sale.seller.lastName ?? ""}`.trim()
+    : ""
   const status = sale.status
   const nextStatus = getNextSaleStatus(status)
-  const hasFooterActions = Boolean(onAdvanceStatus)
+  const hasFooterActions = Boolean(onAdvanceStatus || onEdit || onDelete)
 
   return (
     <article
@@ -64,7 +78,7 @@ export function SaleCard({ sale, onView, onAdvanceStatus }: SaleCardProps) {
 
       <header
         className="relative overflow-hidden bg-linear-to-br from-merlin-accent
-        via-merlin-accent-2 to-merlin-ink px-5 pt-6 pb-8"
+        via-merlin-accent-2 to-merlin-ink px-5 pt-6 pb-6"
       >
         {/* Textura decorativa de la cabecera */}
         <ShoppingCart
@@ -117,7 +131,7 @@ export function SaleCard({ sale, onView, onAdvanceStatus }: SaleCardProps) {
       </header>
 
       <div className="flex flex-1 flex-col gap-4 p-5">
-        <dl className="grid gap-2.5">
+        <dl className="grid gap-4">
           <div
             className="flex items-center gap-3 rounded-merlin border border-merlin-line
             bg-merlin-bg px-3 py-2.5"
@@ -153,31 +167,6 @@ export function SaleCard({ sale, onView, onAdvanceStatus }: SaleCardProps) {
               className="grid h-8 w-8 shrink-0 place-items-center rounded-merlin
               bg-merlin-accent-soft text-merlin-accent"
             >
-              <MapPin className="size-4" strokeWidth={1.75} />
-            </span>
-
-            <div className="flex min-w-0 flex-col">
-              <dt className="text-xs uppercase tracking-eyebrow text-merlin-faint">
-                Dirección
-              </dt>
-              <dd
-                className="truncate text-sm font-semibold text-merlin-ink"
-                title={address}
-              >
-                {address}
-              </dd>
-            </div>
-          </div>
-
-          <div
-            className="flex items-center gap-3 rounded-merlin border border-merlin-line
-            bg-merlin-bg px-3 py-2.5"
-          >
-            <span
-              aria-hidden="true"
-              className="grid h-8 w-8 shrink-0 place-items-center rounded-merlin
-              bg-merlin-accent-soft text-merlin-accent"
-            >
               <CalendarDays className="size-4" strokeWidth={1.75} />
             </span>
 
@@ -191,30 +180,32 @@ export function SaleCard({ sale, onView, onAdvanceStatus }: SaleCardProps) {
             </div>
           </div>
 
-          <div
-            className="flex items-center gap-3 rounded-merlin border border-merlin-line
-            bg-merlin-bg px-3 py-2.5"
-          >
-            <span
-              aria-hidden="true"
-              className="grid h-8 w-8 shrink-0 place-items-center rounded-merlin
-              bg-merlin-accent-soft text-merlin-accent"
+          {showSeller && (
+            <div
+              className="flex items-center gap-3 rounded-merlin border border-merlin-line
+              bg-merlin-bg px-3 py-2.5"
             >
-              <UserRound className="size-4" strokeWidth={1.75} />
-            </span>
-
-            <div className="flex min-w-0 flex-col">
-              <dt className="text-xs uppercase tracking-eyebrow text-merlin-faint">
-                Vendedor
-              </dt>
-              <dd
-                className="truncate text-sm font-semibold text-merlin-ink"
-                title={sellerName}
+              <span
+                aria-hidden="true"
+                className="grid h-8 w-8 shrink-0 place-items-center rounded-merlin
+                bg-merlin-accent-soft text-merlin-accent"
               >
-                {sellerName}
-              </dd>
+                <UserRound className="size-4" strokeWidth={1.75} />
+              </span>
+
+              <div className="flex min-w-0 flex-col">
+                <dt className="text-xs uppercase tracking-eyebrow text-merlin-faint">
+                  Vendedor
+                </dt>
+                <dd
+                  className="truncate text-sm font-semibold text-merlin-ink"
+                  title={sellerName || "Sin vendedor"}
+                >
+                  {sellerName || "Sin vendedor"}
+                </dd>
+              </div>
             </div>
-          </div>
+          )}
         </dl>
 
         <footer
@@ -225,22 +216,53 @@ export function SaleCard({ sale, onView, onAdvanceStatus }: SaleCardProps) {
         >
           {hasFooterActions && (
             <div className="flex items-center gap-1">
-              <IconButton
-                label={
-                  nextStatus
-                    ? `Avanzar estado de la venta de ${clientName} a ${SALE_STATUS_LABELS[nextStatus]}`
-                    : `La venta de ${clientName} ya está en su estado final`
-                }
-                size="sm"
-                onClick={() => onAdvanceStatus?.(sale)}
-                disabled={!nextStatus}
-              >
-                <StepForward
-                  aria-hidden="true"
-                  className="size-4"
-                  strokeWidth={1.75}
-                />
-              </IconButton>
+              {onAdvanceStatus && (
+                <IconButton
+                  label={
+                    nextStatus
+                      ? `Avanzar estado de la venta de ${clientName} a ${SALE_STATUS_LABELS[nextStatus]}`
+                      : `La venta de ${clientName} ya está en su estado final`
+                  }
+                  size="sm"
+                  onClick={() => onAdvanceStatus(sale)}
+                  disabled={!nextStatus}
+                >
+                  <StepForward
+                    aria-hidden="true"
+                    className="size-4"
+                    strokeWidth={1.75}
+                  />
+                </IconButton>
+              )}
+
+              {onEdit && (
+                <IconButton
+                  label={`Editar la venta de ${clientName}`}
+                  size="sm"
+                  onClick={() => onEdit(sale)}
+                >
+                  <Pencil
+                    aria-hidden="true"
+                    className="size-4"
+                    strokeWidth={1.75}
+                  />
+                </IconButton>
+              )}
+
+              {onDelete && (
+                <IconButton
+                  label={`Eliminar la venta de ${clientName}`}
+                  size="sm"
+                  variant="danger"
+                  onClick={() => onDelete(sale)}
+                >
+                  <Trash2
+                    aria-hidden="true"
+                    className="size-4"
+                    strokeWidth={1.75}
+                  />
+                </IconButton>
+              )}
             </div>
           )}
 

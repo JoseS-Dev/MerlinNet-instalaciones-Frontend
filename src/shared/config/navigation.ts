@@ -8,7 +8,8 @@ import {
     Rss,
     Mails,
     Hammer,
-    DollarSign
+    DollarSign,
+    Users
 } from "lucide-react"
 import { UserRole } from "./enum"
 
@@ -16,18 +17,21 @@ import { UserRole } from "./enum"
 export const loginPath = '/login'
 
 // Rutas base de cada panel; evita repetir ternarios por rol en la UI
-export const ROLE_PATHS: Record<UserRole, { home: string; notifications: string }> = {
+export const ROLE_PATHS: Record<UserRole, { home: string; notifications: string; profile: string }> = {
     [UserRole.Administrador]: {
         home: '/admin/inicio',
         notifications: '/admin/notificaciones',
+        profile: '/admin/perfil',
     },
     [UserRole.Tecnico]: {
         home: '/technical/inicio',
         notifications: '/technical/notificaciones',
+        profile: '/technical/perfil',
     },
     [UserRole.Vendedor]: {
         home: '/seller/inicio',
         notifications: '/seller/notificaciones',
+        profile: '/seller/perfil',
     },
 }
 
@@ -50,7 +54,9 @@ export const MENU_ITEMS: MenuItem[] = [
     // Panel de administración
     {icon: Home, label: 'Inicio', href: '/admin/inicio', roles: [UserRole.Administrador]},
     {icon: Hammer, label: 'Instalaciones', href: '/admin/instalaciones', roles: [UserRole.Administrador]},
+    {icon: DollarSign, label: 'Ventas', href: '/admin/ventas', roles: [UserRole.Administrador]},
     {icon: UsersRound, label: 'Usuarios', href: '/admin/usuarios', roles: [UserRole.Administrador]},
+    {icon: Users, label: 'Clientes', href: '/admin/clientes', roles: [UserRole.Administrador]},
     {icon: UserGroup, label: 'Equipos', href: '/admin/equipos', roles: [UserRole.Administrador]},
     {icon: MoundShovel, label: 'Materiales', href: '/admin/materiales', roles: [UserRole.Administrador]},
     {icon: Mails, label: 'Invitaciones', href: '/admin/invitaciones', roles: [UserRole.Administrador]},
@@ -65,9 +71,9 @@ export const MENU_ITEMS: MenuItem[] = [
 
     // Panel vendedor
     {icon: Home, label: 'Inicio', href: '/seller/inicio', roles: [UserRole.Vendedor]},
-    {icon: User, label: 'Perfil', href: '/seller/perfil', roles: [UserRole.Vendedor]},
     {icon: DollarSign, label: 'Ventas', href: '/seller/ventas', roles: [UserRole.Vendedor]},
-    
+    {icon: Users, label: 'Clientes', href: '/seller/clientes', roles: [UserRole.Vendedor]},
+    {icon: User, label: 'Perfil', href: '/seller/perfil', roles: [UserRole.Vendedor]},
 ]
 
 
