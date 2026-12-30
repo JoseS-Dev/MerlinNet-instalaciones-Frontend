@@ -15,7 +15,12 @@ type SalesGridProps = {
   isFiltered: boolean
   onClearFilters: () => void
   onView?: (sale: Sale) => void
+  onEdit?: (sale: Sale) => void
   onAdvanceStatus?: (sale: Sale) => void
+  /** Elimina la venta. Solo lo usa el administrador. */
+  onDelete?: (sale: Sale) => void
+  /** Muestra el vendedor que registró cada venta. */
+  showSeller?: boolean
   pagination: {
     currentPage: number
     totalPages: number
@@ -34,7 +39,10 @@ export function SalesGrid({
   isFiltered,
   onClearFilters,
   onView,
+  onEdit,
   onAdvanceStatus,
+  onDelete,
+  showSeller = false,
   pagination,
 }: SalesGridProps) {
   if (loading) {
@@ -57,7 +65,7 @@ export function SalesGrid({
   if (error) {
     return (
       <ErrorState
-        title="No pudimos cargar tus ventas"
+        title="No pudimos cargar las ventas"
         description={error}
         onRetry={onRetry}
       />
@@ -96,7 +104,10 @@ export function SalesGrid({
             key={sale.id}
             sale={sale}
             onView={onView}
+            onEdit={onEdit}
             onAdvanceStatus={onAdvanceStatus}
+            onDelete={onDelete}
+            showSeller={showSeller}
           />
         ))}
       </div>

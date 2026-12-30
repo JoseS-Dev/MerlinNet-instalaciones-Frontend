@@ -1,20 +1,18 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react"
 import { resolveAssetUrl } from "@/shared/lib/function"
 import { IDENTIFICATION_REGEX, PHONE_REGEX, EMAIL_REGEX } from "@/shared/validate/registerValidation"
-import type { Installation } from "@/shared/types"
+import type { Client, Installation } from "@/shared/types"
 import type { ClientStepErrors, ClientStepForm } from "@/shared/lib/installations"
 import { initialForm } from "@/shared/lib/installations"
+import { initialClientForm } from "@/shared/lib/sales"
 import { NAME_MIN_LENGTH, TODAY_ISO, MAX_PHOTO_BYTES } from "@/shared/config/constant"
 
 interface ClientStepOptions {
   /** Instalación existente. Cuando se envía, el asistente trabaja en modo edición. */
   installation?: Installation | null
+  client?: Client | null
   /** URL ya resuelta de la foto de identificación (S3 firmada o disco). */
   identificationUrl?: string | null
-  /**
-   * Cuando es `false`, la cuadrilla deja de ser obligatoria. Se usa en las
-   * ventas, donde el técnico responsable se asigna al crear la instalación.
-   */
   requireTeam?: boolean
 }
 
@@ -24,10 +22,13 @@ interface ClientStepOptions {
  */
 export function useClientStep({
   installation,
+  client,
   identificationUrl,
   requireTeam = true,
 }: ClientStepOptions = {}) {
-  const [form, setForm] = useState<ClientStepForm>(() => initialForm(installation))
+  const [form, setForm] = useState<ClientStepForm>(() =>
+    installation ? initialForm(installation) : initialClientForm(client),
+  )
   const [attempted, setAttempted] = useState(false)
   const [photo, setPhoto] = useState<File | null>(null)
   const [removeIdentification, setRemoveIdentification] = useState(false)
@@ -37,7 +38,9 @@ export function useClientStep({
     identificationUrl ??
     (installation?.client?.urlIdentificationClient
       ? resolveAssetUrl(installation.client.urlIdentificationClient)
-      : null)
+      : client?.urlIdentificationClient
+        ? resolveAssetUrl(client.urlIdentificationClient)
+        : null)
   // Vista previa del archivo local recién elegido
   const [localPreview, setLocalPreview] = useState<string | null>(null)
   const [photoError, setPhotoError] = useState<string | null>(null)
@@ -156,7 +159,12 @@ export function useClientStep({
           return
         }
 
-        setRemoveIdentification(Boolean(installation?.client?.urlIdentificationClient))
+        setRemoveIdentification(
+          Boolean(
+            installation?.client?.urlIdentificationClient ??
+              client?.urlIdentificationClient,
+          ),
+        )
         return
       }
 
@@ -178,7 +186,11 @@ export function useClientStep({
       setPhoto(file)
       setRemoveIdentification(false)
     },
-    [installation?.client?.urlIdentificationClient, photo],
+    [
+      installation?.client?.urlIdentificationClient,
+      client?.urlIdentificationClient,
+      photo,
+    ],
   )
 
   return {
