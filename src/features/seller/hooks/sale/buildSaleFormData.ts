@@ -17,15 +17,21 @@ export interface BuildSaleFormDataInput {
   sale: SaleDataForm
   /** Foto de la cédula del cliente. */
   photo: File | null
-  /** Vendedor al que se le asigna la venta. */
-  sellerId: number
+  /** Vendedor al que se le asigna la venta. Solo se envía al crear. */
+  sellerId?: number
+  /** Marca la foto de la cédula para eliminarla (solo en actualización). */
+  removeIdentification?: boolean
+  /** `true` arma el cuerpo de `PATCH /sale/:id`; `false`, el de `POST /sale`. */
+  isEditing?: boolean
 }
 
 /**
- * Arma el `FormData` que espera `POST /sale`.
+ * Arma el `FormData` que espera `POST /sale` (creación) o `PATCH /sale/:id`
+ * (actualización).
  *
  * El backend recibe el cliente y la dirección anidados como texto JSON
- * (`multipart/form-data`), y la foto de la cédula en el campo `file`.
+ * (`multipart/form-data`), y la foto de la cédula en el campo `file`. En
+ * actualización no se envía el vendedor: la venta conserva el suyo.
  */
 export function buildSaleFormData({
   form,
@@ -34,13 +40,18 @@ export function buildSaleFormData({
   sale,
   photo,
   sellerId,
+  removeIdentification = false,
+  isEditing = false,
 }: BuildSaleFormDataInput): FormData {
   const data = new FormData()
 
   // Datos de la venta
   data.append("subscriptionPlanId", sale.subscriptionPlanId)
-  data.append("sellerId", String(sellerId))
   data.append("dateOfSale", sale.dateOfSale)
+
+  if (!isEditing) {
+    data.append("sellerId", String(sellerId))
+  }
 
   // Cliente: se crea o actualiza según su identificación
   const secondaryPhone = optionalText(form.secondaryPhoneNumber)
@@ -77,6 +88,8 @@ export function buildSaleFormData({
   // Foto de la cédula: el backend guarda la clave y la asigna al cliente
   if (photo) {
     data.append("file", photo)
+  } else if (isEditing && removeIdentification) {
+    data.append("removeIdentification", "true")
   }
 
   return data

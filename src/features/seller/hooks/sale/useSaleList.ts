@@ -5,7 +5,7 @@ import {
   getNextSaleStatus,
   SALE_STATUS_LABELS,
 } from "@/shared/config/common";
-import { useSaleMutations, useSalesBySellerList } from "./useSale";
+import { useSaleMutations, useSalesBySellerList, useSalesList } from "./useSale";
 import type { SaleStatus } from "@/shared/config/enum";
 import type { Sale } from "@/shared/types";
 
@@ -13,21 +13,25 @@ import type { Sale } from "@/shared/types";
 export const SALES_LIST_LIMIT = 6;
 
 export type UseSaleListOptions = {
-  /** Identificador del vendedor cuyas ventas se listan. */
+  /** Identificador del vendedor cuyas ventas se listan (modo vendedor). */
   sellerId?: number;
+  /** `seller`: ventas del vendedor; `admin`: todas las ventas del sistema. */
+  mode?: "seller" | "admin";
   limit?: number;
   /** Permite posponer la carga mientras no se conoce el vendedor. */
   enabled?: boolean;
 };
 
 /**
- * Estado y acciones del listado paginado de ventas de un vendedor.
+ * Estado y acciones del listado paginado de ventas.
  *
- * Centraliza búsqueda, filtro de estado y paginación. La carga y la
- * invalidación de la caché las resuelve TanStack Query.
+ * En modo `seller` consulta las ventas de un vendedor; en modo `admin`
+ * consulta todas las ventas registradas. Centraliza búsqueda, filtro de
+ * estado, paginación, avance de estado y eliminación (administrador).
  */
 export function useSaleList({
   sellerId,
+  mode = "seller",
   limit = SALES_LIST_LIMIT,
   enabled = true,
 }: UseSaleListOptions = {}) {
@@ -36,7 +40,9 @@ export function useSaleList({
   const [page, setPage] = useState(1);
   const debouncedQuery = useDebouncedValue(query);
 
-  // Parámetros que-travel al backend (búsqueda y estado)
+  const isAdminView = mode === "admin";
+
+  // Parámetros que viajan al backend (búsqueda y estado)
   const params = {
     page,
     limit,
@@ -44,8 +50,16 @@ export function useSaleList({
     status: statusFilter || undefined,
   };
 
-  const source = useSalesBySellerList(sellerId, params, enabled);
-  const { changeSaleStatus } = useSaleMutations();
+  // Solo se habilita la consulta del listado que corresponde al modo actual
+  const adminSource = useSalesList(params, enabled && isAdminView);
+  const sellerSource = useSalesBySellerList(
+    sellerId,
+    params,
+    enabled && !isAdminView,
+  );
+  const source = isAdminView ? adminSource : sellerSource;
+
+  const { changeSaleStatus, deleteSale } = useSaleMutations();
 
   // Si el backend devuelve menos páginas de las que había, retrocedo
   useEffect(() => {
@@ -59,8 +73,9 @@ export function useSaleList({
   const firstItem = source.total === 0 ? 0 : (currentPage - 1) * limit + 1;
   const lastItem = Math.min(currentPage * limit, source.total);
   const isFiltered = query.trim() !== "" || statusFilter !== "";
-  const isListLoading = enabled && Boolean(sellerId) ? source.isPending : false;
-  const error = enabled && sellerId ? source.error : null;
+  const listEnabled = enabled && (isAdminView || Boolean(sellerId));
+  const isListLoading = listEnabled ? source.isPending : false;
+  const error = listEnabled ? source.error : null;
 
   const setQuery = useCallback((value: string) => {
     setQueryState(value);
@@ -117,6 +132,48 @@ export function useSaleList({
     [changeSaleStatus],
   );
 
+  const handleDelete = useCallback(
+    async (sale: Sale) => {
+      const clientName = sale.client?.nameClient?.trim() || "este cliente";
+
+      const confirmation = await SweetAlert.confirm(
+        "Eliminar venta",
+        `¿Estás seguro de que deseas eliminar la venta de "${clientName}"? Esta acción no se puede deshacer.`,
+      );
+
+      if (!confirmation.isConfirmed) return;
+
+      try {
+        const response = await deleteSale(sale.id);
+
+        if (!response.success) {
+          await SweetAlert.error(
+            "No se pudo eliminar la venta",
+            "Inténtalo de nuevo en unos segundos.",
+          );
+          return;
+        }
+      } catch {
+        await SweetAlert.error(
+          "No se pudo eliminar la venta",
+          "Inténtalo de nuevo en unos segundos.",
+        );
+        return;
+      }
+
+      // Si era el único registro de la página, retrocedo para no quedar en una página vacía
+      if (source.sales.length === 1 && page > 1) {
+        setPage((current) => Math.max(1, current - 1));
+      }
+
+      await SweetAlert.success(
+        "Venta eliminada",
+        "La venta se eliminó correctamente.",
+      );
+    },
+    [deleteSale, page, source.sales.length],
+  );
+
   return {
     sales: source.sales,
     total: source.total,
@@ -129,6 +186,7 @@ export function useSaleList({
     clearFilters,
     reload,
     handleAdvanceStatus,
+    handleDelete,
     isListLoading,
     isFiltered,
     error,
