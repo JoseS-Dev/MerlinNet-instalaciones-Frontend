@@ -1,14 +1,41 @@
 import { API_URL } from "@/shared/config/constant"
+import type { User } from "@/shared/types"
 
 const REFRESH_ENDPOINT = "/sessions/refresh"
+const SESSION_HINT_KEY = "merlin:session"
 const REFRESH_LEEWAY_MS = 60_000
 const MIN_REFRESH_DELAY_MS = 5_000
 const REFRESH_TIMEOUT_MS = 8_000
 
 let accessToken: string | null = null
 let sessionUserId: number | null = null
+let sessionUser: User | null = null
 let refreshPromise: Promise<boolean> | null = null
 let refreshTimer: ReturnType<typeof setTimeout> | null = null
+
+
+export function hasSessionHint(): boolean {
+    try {
+        return localStorage.getItem(SESSION_HINT_KEY) === "1"
+    } catch {
+        return false
+    }
+}
+
+function setSessionHint(active: boolean): void {
+    try {
+        if (active) localStorage.setItem(SESSION_HINT_KEY, "1")
+        else localStorage.removeItem(SESSION_HINT_KEY)
+    } catch {
+        // Sin acceso a localStorage la marca es opcional: se ignora.
+    }
+}
+
+// Perfil resumido que el backend puede devolver junto al token en /sessions/refresh.
+// Si llega, evita la petición extra de getUserById en el arranque.
+export function getSessionUser(): User | null {
+    return sessionUser
+}
 
 
 export function getSessionUserId(): number | null {
@@ -22,12 +49,15 @@ export function getAccessToken(): string | null {
 export function setAccessToken(token: string | null): void {
     accessToken = token
     clearRefreshTimer()
+    setSessionHint(Boolean(token))
     if (token) scheduleRefresh(token)
 }
 
 export function clearSession(): void {
     accessToken = null
     sessionUserId = null
+    sessionUser = null
+    setSessionHint(false)
     clearRefreshTimer()
 }
 
@@ -97,12 +127,15 @@ async function requestRefresh(): Promise<boolean> {
         }
 
         const payload = (await response.json().catch(() => null)) as {
-            data?: { accessToken?: string, userId?: number }
+            data?: { accessToken?: string, userId?: number, user?: User }
             accessToken?: string
+            user?: User
         } | null
         const token = payload?.data?.accessToken ?? payload?.accessToken ?? null
-        const userId = payload?.data?.userId ?? null
+        const user = payload?.data?.user ?? payload?.user ?? null
+        const userId = payload?.data?.userId ?? user?.id ?? null
         if (typeof userId === "number") sessionUserId = userId
+        if (user) sessionUser = user
         if (token) setAccessToken(token)
         return true
     } catch (error) {
